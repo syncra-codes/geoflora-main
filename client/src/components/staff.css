@@ -22,10 +22,13 @@
   --staff-danger-edge: #a36962;
   --staff-warning-bg: #f4e8cf;
   --staff-warning-text: #65440e;
+  --staff-warning-edge: #96723e;
   --staff-info-bg: #dfebef;
   --staff-info-text: #294f65;
+  --staff-info-edge: #607d89;
   --staff-success-bg: #e3ede1;
   --staff-success-text: #27523a;
+  --staff-success-edge: #668167;
   --staff-heading: Poppins, system-ui, sans-serif;
   color-scheme: light;
   color: var(--staff-text);
@@ -246,21 +249,39 @@
 .staff-button.staff-subtle:disabled { background: transparent; }
 .staff-unavailable { color: var(--staff-muted); }
 .staff-notice {
+  --staff-notice-stroke: 1.5px;
   display: flex;
   align-items: start;
   gap: 10px;
-  padding: 11px 12px;
-  border: 1.5px solid transparent;
+  padding: calc(12px + var(--staff-notice-stroke));
   border-radius: 10px;
+  box-shadow: inset 0 0 0 var(--staff-notice-stroke) var(--staff-notice-edge, transparent);
+  font-size: 12px;
+  line-height: 18px;
 }
-.staff-notice img { margin-top: 2px; }
-.staff-danger { background: var(--staff-danger-bg); color: var(--staff-danger-text); border-color: var(--staff-danger-edge); }
-.staff-warning { background: var(--staff-warning-bg); color: var(--staff-warning-text); border-color: #9d762b; }
-.staff-info { background: var(--staff-info-bg); color: var(--staff-info-text); }
-.staff-success { background: var(--staff-success-bg); color: var(--staff-success-text); }
-.staff-neutral { background: var(--staff-neutral); color: var(--staff-muted); }
+.staff-notice > img { margin-top: 2px; }
+.staff-notice > div { min-width: 0; }
+.staff-notice strong {
+  display: block;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.staff-notice strong + p { margin-top: 2px; }
+.staff-danger { --staff-notice-edge: var(--staff-danger-edge); background: var(--staff-danger-bg); color: var(--staff-danger-text); }
+.staff-warning { --staff-notice-edge: var(--staff-warning-edge); background: var(--staff-warning-bg); color: var(--staff-warning-text); }
+.staff-info { --staff-notice-edge: var(--staff-info-edge); background: var(--staff-info-bg); color: var(--staff-info-text); }
+.staff-success { --staff-notice-edge: var(--staff-success-edge); background: var(--staff-success-bg); color: var(--staff-success-text); }
+.staff-neutral { --staff-notice-edge: transparent; background: var(--staff-neutral); color: var(--staff-muted); }
 .staff-danger-text { color: var(--staff-danger-text); }
 .staff-warning-text { color: var(--staff-warning-text); }
+
+@media (forced-colors: active) {
+  .staff-notice {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
 
 .staff-editor-grid {
   display: grid;

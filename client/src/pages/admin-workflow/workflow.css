@@ -22,8 +22,6 @@
 .workflow-heading p { margin-top: 5px; }
 .workflow-live { min-height: 56px; padding: 12px 14px; }
 .workflow-live .staff-inline > strong { font: 600 17px/25px var(--staff-heading); }
-.workflow-notice.staff-info { border-color: var(--staff-focus); }
-.workflow-notice.staff-success { border-color: var(--staff-primary); }
 .workflow-columns {
   display: grid;
   gap: 16px;

@@ -173,7 +173,7 @@ export function ReleaseResult({ state }) {
   return (
     <>
       <PublishHeading state={state} current="Release published" description="View the live release and its contents." />
-      <div className="staff-notice staff-success workflow-notice" role="status">
+      <div className="staff-notice staff-success" role="status">
         <img src={releaseCheck} alt="" /><div><strong>Version {release.version} is live</strong><p>The sample release is recorded in version history.</p></div>
       </div>
       <Panel title="Release contents">
