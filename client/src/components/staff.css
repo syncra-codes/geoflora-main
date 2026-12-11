@@ -4,6 +4,7 @@
   --staff-rail-text: #fcfaf0;
   --staff-rail-muted: #b9c9b7;
   --staff-rail-selected: #2a412f;
+  --staff-control-height: 42px;
   --staff-surface: #fff;
   --staff-text: #192820;
   --staff-muted: #4c5047;
@@ -112,7 +113,7 @@
   letter-spacing: .65px;
 }
 .staff-rail nav { display: grid; gap: 4px; }
-.staff-rail nav :is(a, span) {
+.staff-rail nav > :is(a, span) {
   position: relative;
   display: flex;
   align-items: center;
@@ -124,6 +125,8 @@
   text-decoration: none;
   font-weight: 700;
 }
+.staff-rail nav > [aria-disabled="true"] { color: #91a297; }
+.staff-rail nav > [aria-disabled="true"] img { opacity: .72; }
 .staff-rail nav [aria-current] { color: var(--staff-rail-text); background: var(--staff-rail-selected); }
 .staff-rail nav [aria-current]::before {
   content: "";
@@ -225,7 +228,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: var(--staff-control-height);
   padding: 7px 14px;
   border: 1px solid var(--staff-control);
   border-radius: 10px;
@@ -240,6 +243,7 @@
 .staff-button.staff-subtle { border-color: transparent; background: transparent; }
 .staff-button:disabled { background: var(--staff-neutral); color: var(--staff-muted); cursor: default; }
 .staff-button.staff-subtle:disabled { background: transparent; }
+.staff-unavailable { color: var(--staff-muted); }
 .staff-notice {
   display: flex;
   align-items: start;
@@ -285,7 +289,7 @@
 .staff-field { display: grid; min-width: 0; gap: 6px; font-weight: 700; }
 .staff-field :is(input, select, textarea) {
   width: 100%;
-  min-height: 42px;
+  min-height: var(--staff-control-height);
   padding: 9px 12px;
   border: 1px solid var(--staff-control);
   border-radius: 8px;

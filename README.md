@@ -19,7 +19,7 @@ Serving as the central data hub and expert workspace of the system, this reposit
 
 ## ✨ Key Features
 
-The first staff frontend preview is available at `/catalog/oleander/edit` via **Catalog → Edit Oleander sample**. It includes the staff workspace, editable sample record, profile preview, and source picker. Draft fields and citations save locally in the browser. See [the developer guide](GUIDE.md#staff-frontend-preview) for setup.
+The staff preview opens **Plant Data** at `/catalog`. Choose **Edit Oleander sample** to open the editor, profile preview, and source picker. Draft fields and citations save locally in the browser. See [the developer guide](GUIDE.md#staff-frontend-preview) for setup.
 
 The connected Oleander Admin preview starts at `/admin/review`. It covers review, release checks, publishing, version history, and restoring v1.2.0. The sample release history and rollback record are saved locally.
 

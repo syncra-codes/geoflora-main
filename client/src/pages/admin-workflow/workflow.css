@@ -74,6 +74,7 @@
 
 .workflow-filters {
   display: grid;
+  align-items: end;
   grid-template-columns: minmax(0, 400px) minmax(0, 245px);
   gap: 12px;
 }

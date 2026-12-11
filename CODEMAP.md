@@ -48,13 +48,13 @@ geoflora-web-backend/
 ## Module Responsibilities
 
 ### Client (Frontend)
-- **components/AppShell.jsx** — Layout wrapper with AppBar and theme
+- **components/AppShell.jsx** — Original portal scaffold retained as reference
 - **components/StaffShell.jsx**, **components/staff.css** — Staff navigation and light palette, layout and controls
 - **components/PageHeader.jsx** — Page title/subtitle component
 - **components/ProtectedRoute.jsx** — Route guard placeholder
-- **pages/Dashboard.jsx** — Overview dashboard
-- **pages/VerificationQueue.jsx** — Submission review table
-- **pages/Catalog.jsx** — Flora catalog management
+- **pages/Dashboard.jsx** — Unrouted overview scaffold
+- **pages/VerificationQueue.jsx** — Unrouted submission review scaffold
+- **pages/Catalog.jsx** — Plant Data entry point for the Oleander editor and Admin Review preview
 - **pages/plant-editor/PlantEditor.jsx** — Oleander sample editor at `/catalog/oleander/edit`
 - **pages/plant-editor/SourcePicker.jsx** — Search, filter and link illustrative citations by editor section
 - **pages/plant-editor/oleander.js** — Sample draft and evidence data, with browser-local draft loading
@@ -62,9 +62,9 @@ geoflora-web-backend/
 - **pages/admin-workflow/Review.jsx** — Admin review queue and Oleander review
 - **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
-- **pages/MapView.jsx** — Geospatial dashboard placeholder
-- **pages/AdminPanel.jsx** — Admin controls placeholder
-- **App.jsx** — Routing and navigation shell
+- **pages/MapView.jsx** — Unrouted geospatial scaffold
+- **pages/AdminPanel.jsx** — Unrouted account-management scaffold
+- **App.jsx** — Routes for the implemented staff preview. The root and retired scaffold URLs redirect to `/catalog`.
 - **theme.js** — Material UI theme (primary green palette)
 - **services/index.js** — API base URL configuration
 - **utils/index.js** — Date formatting helper
@@ -93,7 +93,7 @@ geoflora-web-backend/
 2. **Flora CRUD:** Client → /api/flora/* → Server validates RBAC → Mongoose queries MongoDB Atlas
 3. **Submissions:** Client → POST /api/submissions → Server stores → Review queue → Verification
 4. **GIS:** Client → GET /api/gis/heatmap|provinces → Server queries 2dsphere index → GeoJSON response
-5. **Sample editor:** Catalog → edit Oleander → link illustrative evidence → save draft in browser storage
+5. **Sample editor:** Plant Data → edit Oleander → link illustrative evidence → save draft in browser storage
 6. **Sample Admin workflow:** `/admin/review` → `/admin/review/oleander` → `/admin/publish` → `/admin/publish/result` → `/admin/publish/history` and `/admin/publish/history/:version`. The approved sample and release history use browser storage.
 
 ## Technologies

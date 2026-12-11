@@ -270,7 +270,9 @@ export default function PlantEditor() {
             <p className="staff-caption" id="summary-count">Shown on the brief card · {draft.summary.length} / 160</p>
             {field('description', 'What it is *', { multiline: true, required: true })}
             {field('habitat', 'Where it grows *', { multiline: true, required: true })}
-            <Link className="staff-inline" to="/map" onClick={goBack}><img src={map} alt="" />Open plant locations in GIS</Link>
+            <span className="staff-inline staff-unavailable" aria-disabled="true">
+              <img src={map} alt="" />Plant locations in GIS · Unavailable
+            </span>
             {field('season', 'When', { multiline: true, placeholder: 'Enter sourced flowering or fruiting information.' })}
             {evidence('overview', 'Overview')}
           </EditorSection>

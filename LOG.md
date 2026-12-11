@@ -8,6 +8,15 @@
 
 ## 📋 Changelog Entries
 
+### `[2026-12-11 21:39 PHT]` — Disable unavailable staff navigation and align controls
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Fix`
+* **Summary:** Rendered Dashboard, GIS, Sources Library, and Account Management as unavailable labels. Disabled the editor’s GIS destination. Plant Data uses the staff shell and opens the working Oleander and Admin Review previews. Retired scaffold URLs redirect to Plant Data. Review filters share a control height with staff buttons and align at desktop and narrow widths.
+* **Files Changed:** `client/src/App.jsx`, `client/src/components/StaffShell.jsx`, `client/src/components/staff.css`, `client/src/pages/Catalog.jsx`, `client/src/pages/plant-editor/PlantEditor.jsx`, `client/src/pages/admin-workflow/workflow.css`, `CODEMAP.md`, `GUIDE.md`, `README.md`, and `LOG.md`.
+* **Validation:** Lint and the production build passed. Playwright at 1440 px and 390 px verified that unavailable items have no link or tab stop, supported pages open, retired URLs redirect, filters align, and the viewport has no horizontal overflow. The full Oleander review, publish, and rollback walkthrough passed at both widths. Browser checks returned no console errors or failed requests.
+* **Branch / Commit Ref:** `fix/harry-staff-navigation` from `4feb634`
+
 ### `[2026-12-11 21:31 PHT]` — Check Oleander frontend integration readiness
 
 * **Author / Contributor:** Harry (with Codex)

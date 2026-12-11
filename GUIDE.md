@@ -39,7 +39,7 @@
 
 ### Staff frontend preview
 
-Install the client with `npm ci --prefix client --workspaces=false`, then run `npm run dev:client`. Open **Catalog → Edit Oleander sample** or visit `/catalog/oleander/edit`.
+Install the client with `npm ci --prefix client --workspaces=false`, then run `npm run dev:client`. Open **Plant Data → Edit Oleander sample** or visit `/catalog/oleander/edit`. The root opens Plant Data. Dashboard, GIS, Sources Library, and Account Management are unavailable in this preview.
 
 The editor uses sample data and browser storage for draft fields and linked citations. Image previews last for the current session. Review submission requires a future API integration. The preview runs without a backend or MongoDB connection.
 
@@ -62,6 +62,7 @@ The repository is a monorepo with two workspaces:
 4. Run the narrowest applicable validation after code changes.
 5. Record every action in `LOG.md` with date, action, affected paths, and result.
 6. Keep `CODEMAP.md`, `GUIDE.md`, and `README.md` in sync with structural changes.
+7. Keep navigation and actions for unimplemented screens non-interactive and out of the keyboard tab order. Use the shared control height and alignment for staff filter rows, and check that controls align and wrap at desktop and narrow widths.
 
 ## Key Directories
 

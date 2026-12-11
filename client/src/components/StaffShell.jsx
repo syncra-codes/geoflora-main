@@ -17,13 +17,13 @@ import '@fontsource/poppins/latin-700.css'
 import './staff.css'
 
 const navigation = [
-  ['Dashboard', dashboard, '/'],
+  ['Dashboard', dashboard],
   ['Plant Data', leaf, '/catalog'],
-  ['GIS', map, '/map'],
+  ['GIS', map],
   ['Sources Library', library],
   ['Review Queue', review, '/admin/review'],
   ['Publish', publish, '/admin/publish'],
-  ['Account Management', users, '/admin'],
+  ['Account Management', users],
 ]
 
 export default function StaffShell({ area, children, onNavigate }) {
@@ -35,7 +35,7 @@ export default function StaffShell({ area, children, onNavigate }) {
       <a className="staff-skip" href="#staff-main">Skip to content</a>
       <aside className="staff-rail">
         <div className="staff-rail-header">
-          <Link className="staff-brand" to="/" onClick={onNavigate}><img src={brand} width="22" height="30" alt="" />GeoFlora</Link>
+          <Link className="staff-brand" to="/catalog" onClick={onNavigate}><img src={brand} width="22" height="30" alt="" />GeoFlora</Link>
           <button className="staff-menu" aria-label="Admin navigation" aria-expanded={menuOpen}
             aria-controls="staff-navigation" onClick={() => setMenuOpen(!menuOpen)}>
             <MenuIcon fontSize="small" />
@@ -51,7 +51,11 @@ export default function StaffShell({ area, children, onNavigate }) {
                   onNavigate?.(event)
                   if (!event.defaultPrevented && path !== pathname) setMenuOpen(false)
                 }} aria-current={label === area ? 'location' : undefined}>{content}</Link>
-              ) : <span key={label} aria-disabled="true">{content}</span>
+              ) : (
+                <span key={label} aria-disabled="true">
+                  {content}<span className="staff-visually-hidden"> (unavailable)</span>
+                </span>
+              )
             })}
           </nav>
           <div className="staff-account">
