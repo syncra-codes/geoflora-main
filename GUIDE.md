@@ -63,6 +63,7 @@ The repository is a monorepo with two workspaces:
 5. Record every action in `LOG.md` with date, action, affected paths, and result.
 6. Keep `CODEMAP.md`, `GUIDE.md`, and `README.md` in sync with structural changes.
 7. Keep navigation and actions for unimplemented screens non-interactive and out of the keyboard tab order. Use the shared control height and alignment for staff filter rows, and check that controls align and wrap at desktop and narrow widths.
+8. Reuse `.staff-segment` for mutually exclusive staff views. Keep the control border around the warm track and the forest border around the selected segment. Use `aria-current` for links and `aria-pressed` for local view buttons.
 
 ## Key Directories
 

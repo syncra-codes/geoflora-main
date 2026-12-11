@@ -8,6 +8,15 @@
 
 ## 📋 Changelog Entries
 
+### `[2026-12-11 21:56 PHT]` — Clarify the staff segmented control
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Fix`
+* **Summary:** Added a warm track and visible control outline to Publish, Version History, Review Queue, and the profile preview controls. Selected segments use a white fill and forest border. The collapsed narrow staff rail now takes its content height on short pages. Updated the Harry and Bruce Figma guides with examples from their respective pages and saved a design version.
+* **Files Changed:** `client/src/components/staff.css`, `client/src/pages/admin-workflow/workflow.css`, `CODEMAP.md`, `GUIDE.md`, and `LOG.md`.
+* **Validation:** Lint and production build passed. Verified selected states, track dimensions, keyboard navigation, and narrow header sizing at 1440 px and 390 px. The full Oleander walkthrough passed at both widths. The track border measures 4.15:1 against the warm page and 3.63:1 against its fill using the specified colors.
+* **Branch / Commit Ref:** `fix/harry-staff-segment-contrast` from `f7711d6`.
+
 ### `[2026-12-11 21:39 PHT]` — Disable unavailable staff navigation and align controls
 
 * **Author / Contributor:** Harry (with Codex)

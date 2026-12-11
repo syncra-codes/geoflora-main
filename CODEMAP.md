@@ -49,7 +49,7 @@ geoflora-web-backend/
 
 ### Client (Frontend)
 - **components/AppShell.jsx** — Original portal scaffold retained as reference
-- **components/StaffShell.jsx**, **components/staff.css** — Staff navigation and light palette, layout and controls
+- **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, layout, and shared controls including the outlined segmented track
 - **components/PageHeader.jsx** — Page title/subtitle component
 - **components/ProtectedRoute.jsx** — Route guard placeholder
 - **pages/Dashboard.jsx** — Unrouted overview scaffold
