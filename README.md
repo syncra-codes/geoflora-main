@@ -19,6 +19,10 @@ Serving as the central data hub and expert workspace of the system, this reposit
 
 ## ✨ Key Features
 
+The first staff frontend preview is available at `/catalog/oleander/edit` via **Catalog → Edit Oleander sample**. It includes the staff workspace, editable sample record, profile preview, and source picker. Draft fields and citations save locally in the browser. See [the developer guide](GUIDE.md#staff-frontend-preview) for setup.
+
+The connected Oleander Admin preview starts at `/admin/review`. It covers review, release checks, publishing, version history, and restoring v1.2.0. The sample release history and rollback record are saved locally.
+
 * **Geospatial Provenance & Abundance Mapping:** Visualizes where medicinal plants originate and tracks regional distribution densities across Luzon provinces using Mapbox GL JS, Turf.js, and administrative shapefiles.
 * **Expert Verification Queue:** Structured moderation workflow for researchers and curators to validate leaf submissions pre-screened by the mobile app's computer vision model (MobileNetV3).
 * **Medicinal Flora Catalog Management:** Full CRUD interface for managing taxonomic data, local vernacular names, traditional therapeutic preparations, plant parts utilized, and regional abundance metrics.

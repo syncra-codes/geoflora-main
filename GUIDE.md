@@ -3,7 +3,7 @@
 ## Getting Started
 
 ### Prerequisites
-- Node.js (v18+)
+- Node.js 20.19+ or 22.12+ for Vite 8
 - npm or yarn
 - MongoDB Atlas account (for database)
 
@@ -36,6 +36,16 @@
 | `npm run dev:server` | Start Express dev server (server) |
 | `npm run build:client` | Build client for production |
 | `npm run lint` | Run ESLint on client |
+
+### Staff frontend preview
+
+Install the client with `npm ci --prefix client --workspaces=false`, then run `npm run dev:client`. Open **Catalog → Edit Oleander sample** or visit `/catalog/oleander/edit`.
+
+The editor uses sample data and browser storage for draft fields and linked citations. Image previews last for the current session. Review submission requires a future API integration. The preview runs without a backend or MongoDB connection.
+
+Open **Review Queue** from the editor or go to `/admin/review` to walk through the resubmitted sample. Open Oleander, complete the review, and send it to the Verifier. **View Verifier-approved example** loads the illustrative handoff. In Publish, try **View blocked validation example** or publish the passing sample. Open **Version history**, choose **Roll back** for v1.2.0, and provide a reason of at least 10 characters. The restored version details show the rollback and the retained Oleander draft.
+
+The Admin walkthrough uses the browser storage key `geoflora:oleander-admin-preview:v1`. A fresh browser context starts at Awaiting admin. Publishing and rollback update the local sample history.
 
 ## Project Structure
 

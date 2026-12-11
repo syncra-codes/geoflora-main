@@ -8,6 +8,45 @@
 
 ## 📋 Changelog Entries
 
+### `[2026-12-11 21:31 PHT]` — Check Oleander frontend integration readiness
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Docs`
+* **Summary:** Compared the connected Admin preview with the team server at `dev` commit `5f18dac`. Flora, submission, authentication, and role handlers return `501` in the checked source. The mounted routers do not cover catalog releases, version history, or rollback. The demo retains browser-local state.
+* **Files Inspected:** `server/server.js`, `server/routes/`, `server/controllers/`, `server/middleware/`, `server/models/`, and `client/src/services/index.js`.
+* **Result:** The first integration dependency is a read-only catalog review queue and submitted revision contract, including revision IDs and section citations.
+* **Validation:** Lint, production build, and the 1440 px and 390 px Chromium walkthrough passed again before the local checkpoint.
+* **Branch / Commit Ref:** `feat/harry-staff-plant-editor`
+
+### `[2026-12-11 20:30 PHT]` — Connect Oleander Admin Review, Publish, and Rollback
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Feat`
+* **Summary:** Implemented the approved Admin review queue, Oleander review, publish checks and confirmation, release result, version history, and rollback. The sample keeps a sequential review and release history in browser storage, including the previous release, rollback reason, and retained Oleander draft.
+* **Files Changed:**
+  * `ADDED`: `client/src/pages/admin-workflow/` — Review, Publish, Version History, Version Details, and local workflow transitions.
+  * `ADDED`: `client/src/assets/staff/workflow-*.svg` — Figma icons used in release and review controls.
+  * `MODIFIED`: `client/src/App.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/Catalog.jsx` — Connected routes and entry links.
+  * `MODIFIED`: `CODEMAP.md`, `GUIDE.md`, `README.md`, `LOG.md` — Route map, walkthrough, and validation.
+* **Validation:** `rtk npm run lint`, `rtk npm run build:client`, and the local Chromium/Playwright walkthrough passed at 1440 px and 390 px. Checked search and empty queue, review checks and comments, return notes, Verifier gating, blocked evidence, release validation, publish, version details, rollback cancellation and reason validation, and persistence after reload. No console errors, warnings, or failed requests in that walkthrough.
+* **Limits:** Verifier approval, publish, and rollback are sample transitions. API authorization, real audit storage, and distribution to phones need integration.
+* **Branch / Commit Ref:** `feat/harry-staff-plant-editor` (local working changes)
+
+### `[2026-12-11 20:17 PHT]` — Add Oleander staff editor and source picker
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Feat`
+* **Summary:** Implemented the first approved staff frontend slice from Harry's Figma page. Catalog opens the sample Oleander editor at `/catalog/oleander/edit`. It supports section navigation, an editable draft, brief and full profile previews, citation search and linking, and browser-local draft saving.
+* **Files Changed:**
+  * `ADDED`: `client/src/components/StaffShell.jsx`, `client/src/components/staff.css`, `client/src/assets/staff/` — Staff navigation, light styles, and Figma assets.
+  * `ADDED`: `client/src/pages/plant-editor/` — Oleander editor, source picker, and sample data.
+  * `MODIFIED`: `client/src/App.jsx`, `client/src/components/AppShell.jsx`, `client/src/components/ProtectedRoute.jsx`, `client/src/pages/Catalog.jsx` — Entry route, catalog link, scaffold imports, and existing lint cleanup.
+  * `MODIFIED`: `client/package.json`, `client/package-lock.json` — Added the two design fonts, corrected the Turf dependency name, and synced the client lockfile.
+  * `MODIFIED`: `CODEMAP.md`, `GUIDE.md`, `README.md`, `LOG.md` — Preview setup, route map, and validation.
+* **Validation:** `rtk npm run lint` and `rtk npm run build:client` passed. Chromium/Playwright at 1440 px and 390 px verified the Catalog entry, section focus, keyboard dialog and focus return, search empty state, linking and removing safety evidence, draft reload, disabled submission, preview switch, and narrow navigation. Console and request capture found zero errors and failed requests.
+* **Limits:** The route uses illustrative data with browser-local draft fields and citations. Images preview for the current session. Review submission and live persistence require API integration.
+* **Branch / Commit Ref:** `feat/harry-staff-plant-editor` (local working changes)
+
 ### `[2026-11-13 18:05 PHT]` — Scaffold backend and frontend structure, populate documentation
 * **Author / Contributor:** *[Your Name / GitHub Handle]*
 * **Category:** `Feat`
