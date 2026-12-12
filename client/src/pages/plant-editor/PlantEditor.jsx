@@ -155,6 +155,7 @@ export default function PlantEditor() {
   const [savedDraft, setSavedDraft] = useState(draft)
   const [saveStatus, setSaveStatus] = useState('')
   const [section, setSection] = useState('basic')
+  const selectedByLink = useRef(false)
   const [picker, setPicker] = useState(null)
   const [preview, setPreview] = useState('Brief')
   const [openPanels, setOpenPanels] = useState({ profile: true, readiness: true })
@@ -188,6 +189,50 @@ export default function PlantEditor() {
       ? { kind: 'complete', label: 'Complete' } : { kind: 'missing', label: 'Needs source' },
     notes: { kind: 'optional', label: 'No notes' },
   }
+
+  useEffect(() => {
+    let frame = 0
+    const updateActiveSection = () => {
+      frame = 0
+      if (selectedByLink.current) return
+      const breadcrumb = document.querySelector('.staff-breadcrumb')
+      const threshold = Math.max(0, breadcrumb?.getBoundingClientRect().bottom ?? 0) + 30
+      const nodes = sections.map(([id]) => document.getElementById(id)).filter(Boolean)
+      if (!nodes.length) return
+      let active = nodes[0]
+      for (const node of nodes) {
+        if (node.getBoundingClientRect().top <= threshold) active = node
+        else break
+      }
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+      if (atBottom && nodes[nodes.length - 1].getBoundingClientRect().top < window.innerHeight) active = nodes[nodes.length - 1]
+      setSection(current => current === active.id ? current : active.id)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(updateActiveSection)
+    }
+    const resumeTracking = () => { selectedByLink.current = false; schedule() }
+    const observer = new ResizeObserver(schedule)
+    const content = document.querySelector('.staff-editor-sections')
+    if (content) observer.observe(content)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.addEventListener('wheel', resumeTracking, { passive: true })
+    window.addEventListener('touchmove', resumeTracking, { passive: true })
+    window.addEventListener('keydown', resumeTracking)
+    window.addEventListener('pointerdown', resumeTracking)
+    schedule()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('wheel', resumeTracking)
+      window.removeEventListener('touchmove', resumeTracking)
+      window.removeEventListener('keydown', resumeTracking)
+      window.removeEventListener('pointerdown', resumeTracking)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
 
   useEffect(() => {
     if (!dirty) return
@@ -282,6 +327,7 @@ export default function PlantEditor() {
           <h2 className="staff-panel-title">Sections</h2>
           {sections.map(([id, title]) => (
             <a key={id} href={`#${id}`} aria-current={section === id ? 'location' : undefined} onClick={event => {
+              selectedByLink.current = true
               setSection(id)
               setOpenSections(current => ({ ...current, [id]: true }))
               focusHeading(event, `${id}-heading`)

@@ -8,6 +8,15 @@
 
 ## 📋 Changelog Entries
 
+### `[2026-12-12 PHT]` — Track the visible Plant Editor section
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Feat`
+* **Summary:** Updated the editor section navigation to follow document scrolling and layout changes, while retaining the selected target after a section link is clicked. Tracking resumes on the next user scroll or interaction; the final section can be selected at the bottom of the page.
+* **Files Changed:** `client/src/pages/plant-editor/PlantEditor.jsx`, `LOG.md`.
+* **Validation:** Lint and client build passed. Playwright checked all section links and resumed scroll tracking at 1440 × 900 and 390 × 844; `git diff --check` passed. Sample data and Figma parity limitations remain as recorded in draft PR #6.
+* **Branch / Commit Ref:** `feat/web/staff-editor-scroll-controls`, draft PR #6.
+
 ### `[2026-12-12 14:05 PHT]` — Improve Harry staff readability across screen sizes
 
 * **Author / Contributor:** Harry (with Codex)
