@@ -12,6 +12,11 @@ These instructions apply to all development work in this repository (both human 
 ## Development rules
 
 - Inspect the relevant existing files before editing.
+- For staff frontend routes, render the working page immediately on refresh. Do not add a transient full-screen "Loading plant editor" or similar route placeholder when the page is available synchronously; reserve loading states for real asynchronous work.
+- On long staff forms, keep the rail and breadcrumb visible during document scroll. Give each content section and each support card its own accessible disclosure button; do not collapse the entire support column at once. Bound independent side-column scrolling and draw a branded progress indicator instead of exposing the browser's default scrollbar. Keep the signed-in account separate from navigation at the bottom of the rail.
+- Derive section completion labels and readiness checks from the current form values and linked evidence. Update them as the user edits; never use static checkmarks as a substitute for state. Display the Tagalog name in parentheses immediately after the English name when both are present. Keep the sticky breadcrumb visually distinct from the page surface with a clear edge and link treatment.
+- For staff queues with mutually exclusive views, place the shared segmented view switch above the content panel. Keep labeled search, stage, and sort controls together inside the panel, align their control bottoms, and provide a clear reset that restores the default order. Filter and sort the displayed rows, including empty-state and result-count feedback.
+- Check staff web screens at 1440 × 900, 1920 × 1080, 1600 × 900, and 1366 × 768, plus 768 px tablet and 390 px phone widths. Inspect a 75% zoom-out view on desktop for readable text, visible actions, wrapping, sticky navigation, and horizontal overflow. Keep body and supporting labels legible as the available width and height change; let long content scroll instead of clipping it.
 - Prefer small, focused changes that preserve existing behavior.
 - Follow the conventions already used by the project.
 - Run the narrowest applicable validation command after code changes.

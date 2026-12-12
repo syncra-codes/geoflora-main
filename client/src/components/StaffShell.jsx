@@ -58,9 +58,12 @@ export default function StaffShell({ area, children, onNavigate }) {
               )
             })}
           </nav>
-          <div className="staff-account">
-            <span className="staff-avatar" aria-hidden="true">MS</span>
-            <div><strong>Maria Santos</strong><small>Admin · Sample</small></div>
+          <div className="staff-account-area">
+            <div className="staff-account">
+              <span className="staff-avatar" aria-hidden="true">H</span>
+              <div><strong>Harry</strong><small>Admin · Sample</small></div>
+            </div>
+            <span className="staff-logout" aria-disabled="true">Log out · Unavailable in preview</span>
           </div>
         </div>
       </aside>

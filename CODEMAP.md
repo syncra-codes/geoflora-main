@@ -53,17 +53,17 @@ geoflora-web-backend/
 
 ### Client (Frontend)
 - **components/AppShell.jsx** — Original portal scaffold retained as reference
-- **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, layout, outlined segments, and shared notice colors and geometry
+- **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
 - **components/PageHeader.jsx** — Page title/subtitle component
 - **components/ProtectedRoute.jsx** — Route guard placeholder
 - **pages/Dashboard.jsx** — Unrouted overview scaffold
 - **pages/VerificationQueue.jsx** — Unrouted submission review scaffold
 - **pages/Catalog.jsx** — Plant Data entry point for the Oleander editor and Admin Review preview
-- **pages/plant-editor/PlantEditor.jsx** — Oleander sample editor at `/catalog/oleander/edit`
+- **pages/plant-editor/PlantEditor.jsx** — Oleander sample editor at `/catalog/oleander/edit`, with field-driven section status, independent section and support-card toggles, and a bounded preview/checks column with a custom scroll progress rail
 - **pages/plant-editor/SourcePicker.jsx** — Search, filter and link illustrative citations by editor section
 - **pages/plant-editor/oleander.js** — Sample draft and evidence data, with browser-local draft loading
 - **pages/admin-workflow/AdminWorkflow.jsx** — Admin routes and shared local state
-- **pages/admin-workflow/Review.jsx** — Admin review queue and Oleander review
+- **pages/admin-workflow/Review.jsx** — Admin review queue with search, stage filtering, date/name sorting, reset, and Oleander review
 - **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
 - **pages/admin-workflow/workflowUi.jsx**, **pages/admin-workflow/workflow.css** — Shared Admin workflow UI primitives (badges, notices, panels, dialogs) and layout styles
@@ -72,7 +72,7 @@ geoflora-web-backend/
 - **pages/verifier/verifierData.js**, **assets/verifier/** — Illustrative B1 records/checks and exact Figma navigation assets
 - **pages/MapView.jsx** — Unrouted geospatial scaffold
 - **pages/AdminPanel.jsx** — Unrouted account-management scaffold
-- **App.jsx** — Routes for the implemented staff preview. `/verification/*` loads Bruce's B1 module; the root and retired scaffold URLs redirect to `/catalog`.
+- **App.jsx** — Eagerly rendered Admin and Verifier staff routes without route-level loading flashes. `/verification/*` loads Bruce's B1 module; the root and retired scaffold URLs redirect to `/catalog`.
 - **theme.js** — Material UI theme (primary green palette)
 - **services/index.js** — API base URL configuration
 - **utils/index.js** — Date formatting helper

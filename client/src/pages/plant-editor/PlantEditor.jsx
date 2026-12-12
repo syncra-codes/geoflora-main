@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
 import SourcePicker from './SourcePicker'
@@ -25,20 +25,29 @@ import eye from '../../assets/staff/editor-icon-eye.svg'
 const parts = ['Leaf', 'Fruit', 'Flower', 'Seed', 'Bark', 'Root', 'Stem', 'Whole plant']
 
 function focusHeading(event, headingId) {
-  const heading = document.getElementById(headingId)
-  if (!heading || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
   event.preventDefault()
   window.history.replaceState(window.history.state, '', event.currentTarget.hash)
-  heading.focus({ preventScroll: true })
-  heading.closest('section')?.scrollIntoView({ block: 'start' })
+  requestAnimationFrame(() => {
+    const heading = document.getElementById(headingId)
+    heading?.focus({ preventScroll: true })
+    heading?.closest('section')?.scrollIntoView({ block: 'start' })
+  })
 }
 
-function EditorSection({ id, title, description, children }) {
+function EditorSection({ id, title, description, status, expanded, onToggle, children }) {
   return (
     <section id={id} className="staff-panel staff-editor-section" aria-labelledby={`${id}-heading`}>
-      <h2 id={`${id}-heading`} tabIndex={-1}>{title}</h2>
-      <p>{description}</p>
-      {children}
+      <h2 id={`${id}-heading`} tabIndex={-1}>
+        <button type="button" className="staff-section-toggle" aria-expanded={expanded}
+          aria-controls={`${id}-body`} onClick={onToggle}>
+          <span>{title}</span><span className="staff-section-title-meta"><span className="staff-section-status" data-status={status.kind}>{status.label}</span><span className="staff-collapse-chevron" aria-hidden="true" /></span>
+        </button>
+      </h2>
+      <div id={`${id}-body`} className="staff-editor-section-body" hidden={!expanded}>
+        <p>{description}</p>
+        {children}
+      </div>
     </section>
   )
 }
@@ -67,11 +76,37 @@ function SectionEvidence({ links = {}, label, onOpen }) {
   )
 }
 
-function ProfilePreview({ draft, image, mode, onMode, checks }) {
+function ProfilePreview({ draft, image, mode, onMode, checks, openPanels, onToggle }) {
+  const scrollRef = useRef(null)
+  const [scrollIndicator, setScrollIndicator] = useState({ visible: false, top: 0, size: 100 })
+
+  useEffect(() => {
+    const node = scrollRef.current
+    if (!node) return undefined
+    const update = () => {
+      const range = node.scrollHeight - node.clientHeight
+      const size = Math.min(100, Math.max(16, node.clientHeight / node.scrollHeight * 100))
+      setScrollIndicator({ visible: range > 2, size, top: range > 0 ? node.scrollTop / range * (100 - size) : 0 })
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    for (const child of node.children) observer.observe(child)
+    node.addEventListener('scroll', update, { passive: true })
+    update()
+    return () => { observer.disconnect(); node.removeEventListener('scroll', update) }
+  }, [mode, openPanels, image])
+
   return (
     <aside className="staff-preview-column" aria-label="Preview and review readiness">
+      <div className="staff-preview-scroll" ref={scrollRef}>
       <section className="staff-panel" id="profile-preview">
-        <h2 className="staff-panel-title" id="profile-preview-heading" tabIndex={-1}>Profile preview <img src={eye} alt="" /></h2>
+        <h2 className="staff-panel-title" id="profile-preview-heading" tabIndex={-1}>
+          <button type="button" className="staff-section-toggle" aria-expanded={openPanels.profile}
+            aria-controls="profile-preview-body" onClick={() => onToggle('profile')}>
+            <span className="staff-inline">Profile preview <img src={eye} alt="" /></span><span className="staff-collapse-chevron" aria-hidden="true" />
+          </button>
+        </h2>
+        <div id="profile-preview-body" className="staff-preview-body" hidden={!openPanels.profile}>
         <div className="staff-segment" role="group" aria-label="Profile preview layout">
           {['Brief', 'Full'].map(view => <button type="button" key={view} aria-pressed={mode === view}
             onClick={() => onMode(view)}>{view}</button>)}
@@ -81,7 +116,7 @@ function ProfilePreview({ draft, image, mode, onMode, checks }) {
           {image ? <img className="staff-profile-image" src={image} alt={draft.english || 'Draft plant'} /> : (
             <div className="staff-profile-placeholder"><img src={emptyPhoto} alt="" />No image uploaded</div>
           )}
-          <h3>{draft.english || 'Unnamed plant'}</h3>
+          <h3>{draft.english || 'Unnamed plant'}{draft.tagalog.trim() && <span className="staff-tagalog"> ({draft.tagalog.trim()})</span>}</h3>
           <p className="staff-scientific">{draft.scientific}</p>
           <div className="staff-notice staff-danger">
             <img src={profileWarning} alt="" />
@@ -90,19 +125,27 @@ function ProfilePreview({ draft, image, mode, onMode, checks }) {
           {mode === 'Full' && <div className="staff-profile-copy"><p>{draft.summary}</p><p>{draft.description}</p><p>{draft.habitat}</p></div>}
           <p className="staff-caption">Overview · Care · Sources</p>
         </div>
+        </div>
       </section>
       <section className="staff-panel">
-        <h2 className="staff-panel-title">Review readiness</h2>
+        <h2 className="staff-panel-title">
+          <button type="button" className="staff-section-toggle" aria-expanded={openPanels.readiness}
+            aria-controls="review-readiness-body" onClick={() => onToggle('readiness')}>
+            <span>Review readiness</span><span className="staff-collapse-chevron" aria-hidden="true" />
+          </button>
+        </h2>
+        <div id="review-readiness-body" className="staff-preview-body" hidden={!openPanels.readiness}>
         <ul className="staff-checklist">
           {checks.map(([done, pass, fail]) => (
             <li key={pass} data-done={done}><img src={done ? ready : missing} alt="" />{done ? pass : fail}</li>
           ))}
         </ul>
+        </div>
       </section>
-      <section className="staff-panel">
-        <h2 className="staff-panel-title">Illustrative entry</h2>
-        <p className="staff-caption">Sample details and citation are for the design walkthrough.</p>
-      </section>
+      </div>
+      {scrollIndicator.visible && <div className="staff-preview-indicator" aria-hidden="true">
+        <span style={{ height: `${scrollIndicator.size}%`, top: `${scrollIndicator.top}%` }} />
+      </div>}
     </aside>
   )
 }
@@ -112,8 +155,11 @@ export default function PlantEditor() {
   const [savedDraft, setSavedDraft] = useState(draft)
   const [saveStatus, setSaveStatus] = useState('')
   const [section, setSection] = useState('basic')
+  const selectedByLink = useRef(false)
   const [picker, setPicker] = useState(null)
   const [preview, setPreview] = useState('Brief')
+  const [openPanels, setOpenPanels] = useState({ profile: true, readiness: true })
+  const [openSections, setOpenSections] = useState(() => Object.fromEntries(sections.map(([id]) => [id, true])))
   const [image, setImage] = useState(null)
   const [imageError, setImageError] = useState('')
   const [editUse, setEditUse] = useState(Boolean(draft.reportedUses))
@@ -128,6 +174,65 @@ export default function PlantEditor() {
   const completionItems = [...checks.map(([done]) => done), Boolean(draft.description.trim()),
     Boolean(draft.habitat.trim()), Boolean(Object.keys(draft.evidence.basic ?? {}).length)]
   const completion = Math.round(completionItems.filter(Boolean).length / completionItems.length * 100)
+  const hasEvidence = id => Boolean(Object.keys(draft.evidence[id] ?? {}).length)
+  const optionalStatus = (filled, id) => !filled ? { kind: 'optional', label: 'Optional' } : hasEvidence(id)
+    ? { kind: 'complete', label: 'Complete' } : { kind: 'missing', label: 'Needs source' }
+  const requiredStatus = (filled, sourced) => !filled ? { kind: 'missing', label: 'Needs info' } : sourced
+    ? { kind: 'complete', label: 'Complete' } : { kind: 'missing', label: 'Needs source' }
+  const sectionStatus = {
+    basic: requiredStatus(draft.english.trim() && draft.tagalog.trim() && draft.scientific.trim() && draft.plantParts.length, hasEvidence('basic')),
+    overview: requiredStatus(draft.summary.trim() && draft.description.trim() && draft.habitat.trim(), hasEvidence('overview')),
+    care: optionalStatus(['planting', 'light', 'water', 'soil', 'maintenance', 'pests', 'harvest', 'leaves', 'fruit'].some(key => draft[key].trim()), 'care'),
+    uses: optionalStatus(Boolean(draft.reportedUses.trim()), 'uses'),
+    safety: requiredStatus(draft.warning.trim(), safetyLinked),
+    sources: safetyLinked && hasEvidence('basic') && hasEvidence('overview')
+      ? { kind: 'complete', label: 'Complete' } : { kind: 'missing', label: 'Needs source' },
+    notes: { kind: 'optional', label: 'No notes' },
+  }
+
+  useEffect(() => {
+    let frame = 0
+    const updateActiveSection = () => {
+      frame = 0
+      if (selectedByLink.current) return
+      const breadcrumb = document.querySelector('.staff-breadcrumb')
+      const threshold = Math.max(0, breadcrumb?.getBoundingClientRect().bottom ?? 0) + 30
+      const nodes = sections.map(([id]) => document.getElementById(id)).filter(Boolean)
+      if (!nodes.length) return
+      let active = nodes[0]
+      for (const node of nodes) {
+        if (node.getBoundingClientRect().top <= threshold) active = node
+        else break
+      }
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+      if (atBottom && nodes[nodes.length - 1].getBoundingClientRect().top < window.innerHeight) active = nodes[nodes.length - 1]
+      setSection(current => current === active.id ? current : active.id)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(updateActiveSection)
+    }
+    const resumeTracking = () => { selectedByLink.current = false; schedule() }
+    const observer = new ResizeObserver(schedule)
+    const content = document.querySelector('.staff-editor-sections')
+    if (content) observer.observe(content)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.addEventListener('wheel', resumeTracking, { passive: true })
+    window.addEventListener('touchmove', resumeTracking, { passive: true })
+    window.addEventListener('keydown', resumeTracking)
+    window.addEventListener('pointerdown', resumeTracking)
+    schedule()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('wheel', resumeTracking)
+      window.removeEventListener('touchmove', resumeTracking)
+      window.removeEventListener('keydown', resumeTracking)
+      window.removeEventListener('pointerdown', resumeTracking)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
 
   useEffect(() => {
     if (!dirty) return
@@ -192,7 +297,7 @@ export default function PlantEditor() {
       </nav>
       <header className="staff-panel staff-editor-header">
         <div>
-          <div className="staff-title-row"><h1>{draft.english || 'Unnamed plant'}</h1><span className="staff-badge">Draft</span></div>
+          <div className="staff-title-row"><h1>{draft.english || 'Unnamed plant'}{draft.tagalog.trim() && <span className="staff-tagalog"> ({draft.tagalog.trim()})</span>}</h1><span className="staff-badge">Draft</span></div>
           <p className="staff-scientific">{draft.scientific}</p>
           <div className="staff-completion">
             <label htmlFor="editor-completion">{completion}% complete</label>
@@ -201,7 +306,10 @@ export default function PlantEditor() {
         </div>
         <div className="staff-header-actions">
           <div className="staff-button-row">
-            <a className="staff-button" href="#profile-preview" onClick={event => focusHeading(event, 'profile-preview-heading')}>Preview</a>
+            <a className="staff-button" href="#profile-preview" onClick={event => {
+              setOpenPanels(current => ({ ...current, profile: true }))
+              focusHeading(event, 'profile-preview-heading')
+            }}>Preview</a>
             <button type="button" className="staff-button staff-primary" onClick={saveDraft}>Save draft</button>
             <button type="button" className="staff-button" disabled aria-describedby="submit-status">Submit for review</button>
           </div>
@@ -219,15 +327,19 @@ export default function PlantEditor() {
           <h2 className="staff-panel-title">Sections</h2>
           {sections.map(([id, title]) => (
             <a key={id} href={`#${id}`} aria-current={section === id ? 'location' : undefined} onClick={event => {
+              selectedByLink.current = true
               setSection(id)
+              setOpenSections(current => ({ ...current, [id]: true }))
               focusHeading(event, `${id}-heading`)
             }}>
-              <img src={id === section ? activeArrow : id === 'safety' && !safetyLinked ? missing : check} alt="" />{title}
+              <img src={id === section ? activeArrow : sectionStatus[id].kind === 'missing' ? missing : check} alt="" />
+              <span className="staff-section-link-label">{title}<small data-status={sectionStatus[id].kind}>{sectionStatus[id].label}</small></span>
             </a>
           ))}
         </nav>
         <div className="staff-editor-sections">
-          <EditorSection id="basic" title="Basic Information" description="Names, taxonomy, relevant plant parts and the profile image.">
+          <EditorSection id="basic" title="Basic Information" status={sectionStatus.basic} description="Names, taxonomy, relevant plant parts and the profile image."
+            expanded={openSections.basic} onToggle={() => setOpenSections(current => ({ ...current, basic: !current.basic }))}>
             <h3>Names and taxonomy</h3>
             <div className="staff-fields staff-fields-two">
               {field('english', 'English name *', { required: true })}
@@ -265,7 +377,8 @@ export default function PlantEditor() {
             <p className="staff-caption">{image ? 'Image added to this preview session.' : 'Image credit and license appear after an image is uploaded.'}</p>
             {evidence('basic', 'Basic Information')}
           </EditorSection>
-          <EditorSection id="overview" title="Overview" description="These details are used in the brief and full plant profile.">
+          <EditorSection id="overview" title="Overview" status={sectionStatus.overview} description="These details are used in the brief and full plant profile."
+            expanded={openSections.overview} onToggle={() => setOpenSections(current => ({ ...current, overview: !current.overview }))}>
             {field('summary', 'Brief summary *', { multiline: true, maxLength: 160, required: true, 'aria-describedby': 'summary-count' })}
             <p className="staff-caption" id="summary-count">Shown on the brief card · {draft.summary.length} / 160</p>
             {field('description', 'What it is *', { multiline: true, required: true })}
@@ -276,7 +389,8 @@ export default function PlantEditor() {
             {field('season', 'When', { multiline: true, placeholder: 'Enter sourced flowering or fruiting information.' })}
             {evidence('overview', 'Overview')}
           </EditorSection>
-          <EditorSection id="care" title="Growing and Care" description="Optional details for home growers. Add evidence for information you enter.">
+          <EditorSection id="care" title="Growing and Care" status={sectionStatus.care} description="Optional details for home growers. Add evidence for information you enter."
+            expanded={openSections.care} onToggle={() => setOpenSections(current => ({ ...current, care: !current.care }))}>
             {field('planting', 'How to plant it', { multiline: true, placeholder: 'Enter sourced planting information.' })}
             <div className="staff-fields staff-fields-three">
               {field('light', 'Light', { placeholder: 'Add details' })}
@@ -290,14 +404,16 @@ export default function PlantEditor() {
             {field('fruit', 'When it bears fruit', { multiline: true, placeholder: 'Enter sourced fruiting details.' })}
             {evidence('care', 'Growing and Care')}
           </EditorSection>
-          <EditorSection id="uses" title="Reported Uses" description="Document reported traditional uses with a source.">
+          <EditorSection id="uses" title="Reported Uses" status={sectionStatus.uses} description="Document reported traditional uses with a source."
+            expanded={openSections.uses} onToggle={() => setOpenSections(current => ({ ...current, uses: !current.uses }))}>
             {editUse ? field('reportedUses', 'Reported use', { multiline: true }) : (
               <div className="staff-evidence-row"><p>No reported uses added</p><button type="button" className="staff-button" onClick={() => setEditUse(true)}>Add use</button></div>
             )}
             <div className="staff-notice staff-neutral"><img src={lock} alt="" /><div><strong>Preparation notes</strong><p>Unavailable for toxic plants.</p></div></div>
             {evidence('uses', 'Reported Uses')}
           </EditorSection>
-          <EditorSection id="safety" title="Safety" description="Review the warning and link evidence before submitting.">
+          <EditorSection id="safety" title="Safety" status={sectionStatus.safety} description="Review the warning and link evidence before submitting."
+            expanded={openSections.safety} onToggle={() => setOpenSections(current => ({ ...current, safety: !current.safety }))}>
             <div className="staff-evidence-row"><strong className="staff-inline"><img src={safetyIcon} alt="" />Toxic plant</strong><span className="staff-badge staff-danger">On</span></div>
             <div className="staff-inline"><strong>Toxic parts</strong><span className="staff-badge staff-success">Whole plant</span></div>
             {field('warning', 'Warning text *', { multiline: true, required: true })}
@@ -305,7 +421,8 @@ export default function PlantEditor() {
             {field('cautions', 'Who should be careful', { multiline: true, placeholder: 'Add sourced notes when applicable.' })}
             {evidence('safety', 'Safety')}
           </EditorSection>
-          <EditorSection id="sources" title="Sources" description="Review evidence across this draft.">
+          <EditorSection id="sources" title="Sources" status={sectionStatus.sources} description="Review evidence across this draft."
+            expanded={openSections.sources} onToggle={() => setOpenSections(current => ({ ...current, sources: !current.sources }))}>
             {!safetyLinked && <div className="staff-notice staff-warning">
               <img src={sourceWarning} alt="" /><div><strong>Safety source needed</strong><p>Link evidence to the Safety section before submitting for review.</p></div>
             </div>}
@@ -322,7 +439,8 @@ export default function PlantEditor() {
             )))}
             <div><button type="button" className="staff-button" onClick={() => setPicker('safety')}>Add safety source</button></div>
           </EditorSection>
-          <EditorSection id="notes" title="Review Notes" description="Reviewer comments and status history appear here.">
+          <EditorSection id="notes" title="Review Notes" status={sectionStatus.notes} description="Reviewer comments and status history appear here."
+            expanded={openSections.notes} onToggle={() => setOpenSections(current => ({ ...current, notes: !current.notes }))}>
             <p>No review notes yet.</p>
           </EditorSection>
           <div className="staff-evidence-row staff-editor-footer">
@@ -331,7 +449,8 @@ export default function PlantEditor() {
           </div>
           <p className="staff-caption" aria-hidden="true">{saveStatus}</p>
         </div>
-        <ProfilePreview draft={draft} image={image} mode={preview} onMode={setPreview} checks={checks} />
+        <ProfilePreview draft={draft} image={image} mode={preview} onMode={setPreview} checks={checks}
+          openPanels={openPanels} onToggle={id => setOpenPanels(current => ({ ...current, [id]: !current[id] }))} />
       </div>
       {picker && <SourcePicker section={sections.find(([id]) => id === picker)?.[1]} existing={draft.evidence[picker] ?? {}}
         onClose={() => setPicker(null)} onLink={links => { changeEvidence(picker, links); setPicker(null) }} />}

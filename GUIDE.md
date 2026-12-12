@@ -44,7 +44,13 @@ Install the client with `npm ci --prefix client --workspaces=false`, then run `n
 
 The editor uses sample data and browser storage for draft fields and linked citations. Image previews last for the current session. Review submission requires a future API integration. The preview runs without a backend or MongoDB connection.
 
+The staff rail stays in view on desktop and places the sample account, Harry, at its bottom. The Plant Data → Plant Editor breadcrumb remains available while scrolling and has a clear border and linked parent. Each editor section, Profile preview, and Review readiness has its own disclosure; the right column has no outer collapse control or Illustrative entry card. The bounded right column uses a branded scroll progress rail instead of a native scrollbar. Section labels and checks reflect current field values and evidence links. The Tagalog name appears in parentheses beside the English name. On narrow screens, the rail becomes a compact sticky header, the breadcrumb remains sticky, and the editor panels join the document flow. Staff routes render without a transient route-level loading screen on refresh. Logout is only a disabled preview label until authentication is connected.
+
 Open **Review Queue** from the editor or go to `/admin/review` to walk through the resubmitted sample. Open Oleander, complete the review, and send it to the Verifier. **View Verifier-approved example** loads the illustrative handoff. In Publish, try **View blocked validation example** or publish the passing sample. Open **Version history**, choose **Roll back** for v1.2.0, and provide a reason of at least 10 characters. The restored version details show the rollback and the retained Oleander draft.
+
+The Review Queue puts the Catalog/GIS view switch above its white content panel, matching Publish. Catalog has search by plant or scientific name, a stage filter, and sort by submission date or plant name. These controls combine; **Clear filters** restores the initial rows and oldest-first order. GIS currently has no sample records, so it shows its empty state without catalog filters.
+
+Staff text uses a 16–18 px responsive body scale, with supporting labels at least 14 px in the current frontend. The editor header stacks its actions below the plant title when the viewport is 1199 px or narrower. Review at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 px tablet, and 390 px phone; also inspect a 75% desktop zoom-out view for text, controls, sticky regions, and overflow. The current Figma editor and queue frames still need a design sync for these newer frontend revisions.
 
 The Admin walkthrough uses the browser storage key `geoflora:oleander-admin-preview:v1`. A fresh browser context starts at Awaiting admin. Publishing and rollback update the local sample history.
 
@@ -71,6 +77,8 @@ The repository is a monorepo with two workspaces:
 8. Reuse `.staff-segment` for mutually exclusive staff views. Keep the control border around the warm track and the forest border around the selected segment. Use `aria-current` for links and `aria-pressed` for local view buttons.
 9. Reuse `.staff-notice` with the staff danger, warning, information, or success class. Use the Figma palette with a uniform 1.5 px inset outline, 10 px corner radius, 12 px padding inside the outline, 10 px icon gap, and Manrope 13 px bold titles with 12 px medium messages. Let notices grow when text wraps.
 10. Follow the Syncra branching, commit message, secrets protection, and PR template rules in [INSTRUCTIONS.md](INSTRUCTIONS.md#version-control--workflow-rules-syncra).
+11. For new staff frontend work, use the shared sticky rail and clearly edged breadcrumb where a page scrolls, and keep account actions separated at the rail bottom. Put accessible, independent collapse controls on each long content section and support card, not on the entire support column. Give side columns a bounded height and branded scroll progress rail; avoid trapping document scroll on narrow screens. Derive completion indicators from current fields and evidence, and show the Tagalog name in parentheses beside the English name.
+12. Do not show a route-level loading placeholder for a synchronously available staff page on refresh. Show loading feedback only for actual asynchronous operations.
 
 ## Version Control & PR Workflow
 
