@@ -8,6 +8,15 @@
 
 ## 📋 Changelog Entries
 
+### `[2026-12-12 13:31 PHT]` — Push Harry staff branch and open draft PR #6
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Docs`
+* **Summary:** Pushed the three scoped staff commits to the official repository and opened [draft PR #6](https://github.com/syncra-codes/geoflora-main/pull/6) from `feat/web/staff-editor-scroll-controls` into `dev` using the full team template. The PR includes four current desktop/phone screenshots and states the pending Figma sync, English-only preview, and sample-data limits.
+* **Files Changed:** `LOG.md` (delivery record). The PR covers the Admin editor/rail, Review Queue, screenshots, and synchronized guides listed below.
+* **Validation:** Git push succeeded; the PR reports lint, client build, diff check, editor and queue browser checks at 1440 px and 390 px, and the Verifier route smoke check. GitHub checks and design approval remain pending.
+* **Branch / Commit Ref:** `feat/web/staff-editor-scroll-controls`; PR #6; initial commits `2b0e3af`, `cd155dd`, `2f48171`.
+
 ### `[2026-12-12 13:25 PHT]` — Prepare Harry staff controls for draft PR
 
 * **Author / Contributor:** Harry (with Codex)
