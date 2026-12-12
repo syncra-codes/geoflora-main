@@ -301,6 +301,13 @@
 * **Limits:** B1 data, citations, and decisions are local preview fixtures. The server has no complete Verifier decision API, and this module does not update Harry's separate Admin preview state. The user's pre-existing untracked root `package-lock.json` was left intact.
 * **Branch:** `feat/web/b1-verifier-ui` (uncommitted).
 
+### `[2026-12-12 PHT]` — Align B1 verifier placements with Admin workspace
+* **Category:** `Style`
+* **Summary:** Compared Admin and Verifier staff layouts and aligned the B1 breadcrumb, page heading, rail account, segmented queue navigation, and queue filter placement with the Admin reference. Kept Verifier actions and local preview state intact.
+* **Files changed:** `client/src/pages/verifier/VerifierWorkflow.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/pages/verifier/verifier.css`, `CODEMAP.md`, `LOG.md`.
+* **Validation:** `npm run lint --prefix client`, `npm run build --prefix client`, and `git diff --check` passed. Visual viewport review remains pending.
+* **Branch:** `style/web/b1-admin-layout-reference` (uncommitted).
+
 ## 📝 Entry Template (Copy & Paste for Future Updates)
 
 ```markdown
