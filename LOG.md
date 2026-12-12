@@ -8,6 +8,22 @@
 
 ## 📋 Changelog Entries
 
+### `[2026-12-12 08:38 PHT]` — Add Syncra version control workflow guide and PR template
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** `Docs`
+* **Summary:** Added `.github/PULL_REQUEST_TEMPLATE.md` and documented the full Syncra Git branching, commit message, secrets protection, review, and post-merge workflow across the repository Markdown guides as a reference example for contributors and agents.
+* **Files Changed:**
+  * `ADDED`: `.github/PULL_REQUEST_TEMPLATE.md` — Standard Syncra pull request template with required sections and checklist.
+  * `MODIFIED`: `INSTRUCTIONS.md` — Added Syncra version control, branching, commit type table, PR template rules, and review/post-merge rules.
+  * `MODIFIED`: `GUIDE.md` — Added PR workflow quick reference, client `npm ci` note, and rule cross-reference.
+  * `MODIFIED`: `CODEMAP.md` — Added `.github/PULL_REQUEST_TEMPLATE.md`, `client/README.md`, `workflowUi.jsx`, and `workflow.css`.
+  * `MODIFIED`: `README.md` — Updated repository tree and added Contributing & Version Control summary.
+  * `MODIFIED`: `client/README.md` — Replaced Vite starter template with GeoFlora client setup, routes, and contributor guide links.
+  * `MODIFIED`: `LOG.md` — Recorded this update and aligned entry template categories with Syncra commit types.
+* **Validation:** `git diff --check`, `npm run lint`, and `npm run build:client` passed on `docs/web/syncra-workflow-guide`.
+* **Branch / Commit Ref:** `docs/web/syncra-workflow-guide` from `f224ba7`.
+
 ### `[2026-12-11 22:12 PHT]` — Match Figma staff notice styles
 
 * **Author / Contributor:** Harry (with Codex)
@@ -210,7 +226,7 @@
 ```markdown
 ### `[YYYY-MM-DD HH:MM PHT]` — <Short Action Title>
 * **Author / Contributor:** <Name / GitHub Handle>
-* **Category:** `<Feat API Chore DB Docs Fix GIS Refactor |>`
+* **Category:** `<Feat | Fix | Update | Style | Refactor | Test | Docs | Chore>`
 * **Summary:** <1–2 concise sentences explaining what was done and why.>
 * **Files Changed:**
   * `ADDED`: `/path/to/new-file.js` — <Brief purpose>

@@ -1,16 +1,33 @@
-# React + Vite
+# GeoFlora Web Portal Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite + Material UI frontend workspace for the GeoFlora curation portal and geospatial dashboard.
 
-Currently, two official plugins are available:
+## Setup & Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Install dependencies from the repository root (without workspace hoisting conflicts):
 
-## React Compiler
+```bash
+npm ci --prefix client --workspaces=false
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Available scripts (run via `npm run <script> --prefix client` or from root):
 
-## Expanding the ESLint configuration
+- `dev` (`npm run dev:client` from root) — Start Vite development server
+- `lint` (`npm run lint` from root) — Run ESLint across `client/`
+- `build` (`npm run build:client` from root) — Build production bundle into `client/dist/`
+- `preview` — Preview the built bundle locally
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Current Staff Preview Routes
+
+- `/catalog` — Plant Data entry point
+- `/catalog/oleander/edit` — Oleander Plant Editor, profile preview, and citation source picker
+- `/admin/review` — Admin Review Queue (and `/admin/review/oleander`)
+- `/admin/publish` — Publish validation, release result, and version history (`/admin/publish/history`)
+
+## Contributor Guidelines
+
+Before making changes or opening a pull request, read the root documentation:
+
+- [../INSTRUCTIONS.md](../INSTRUCTIONS.md) — Syncra branching (`<type>/web/<short-description>` from `dev`), commit message prefixes, secrets protection, and required PR template rules
+- [../GUIDE.md](../GUIDE.md) — Full developer setup, UI conventions, and PR workflow quick reference
+- [../CODEMAP.md](../CODEMAP.md) — Module responsibilities and data flows

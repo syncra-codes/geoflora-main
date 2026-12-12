@@ -52,13 +52,17 @@ The connected Oleander Admin preview starts at `/admin/review`. It covers review
 
 ```text
 geoflora-web-backend/
+├── .github/
+│   └── PULL_REQUEST_TEMPLATE.md  # Required PR template for all modules
 ├── client/                 # React Web Curation & GIS Portal
 │   ├── public/
 │   ├── src/
-│   │   ├── components/     # Reusable UI & Map components
-│   │   ├── pages/          # Dashboard, Verification Queue, Catalog, Map Views
+│   │   ├── assets/staff/   # Figma brand and icon assets for staff screens
+│   │   ├── components/     # Reusable UI, StaffShell, & Map components
+│   │   ├── pages/          # Catalog, plant editor, admin workflow, & scaffolds
 │   │   ├── services/       # Axios/Fetch API wrappers
 │   │   └── utils/          # GeoJSON & Turf.js helpers
+│   ├── README.md
 │   └── package.json
 │
 ├── server/                 # Node.js / Express REST API
@@ -69,9 +73,27 @@ geoflora-web-backend/
 │   ├── routes/             # Express API route definitions
 │   └── server.js           # Entry point
 │
+├── docs/                   # Module planning docs
+├── CODEMAP.md              # Codebase structure index
+├── GUIDE.md                # Developer setup & PR quick reference
+├── INSTRUCTIONS.md         # Repo maintenance & Syncra Git/PR workflow rules
+├── LOG.md                  # Chronological development log
+├── PROJECT-SPECS.md        # Capstone project specifications
 ├── .env.example
 ├── .gitignore
 ├── LICENSE
 ├── package.json
 └── README.md
 ```
+
+---
+
+## 🤝 Contributing & Version Control
+
+All contributors and coding agents follow the **Syncra Version Control & PR Rules** documented in [INSTRUCTIONS.md](INSTRUCTIONS.md#version-control--workflow-rules-syncra) and [GUIDE.md](GUIDE.md#version-control--pr-workflow):
+
+* **One module, one branch, one PR:** Branch from `dev` using `<type>/web/<short-description>` (e.g., `feat/web/plant-category-section`, `fix/web/staff-notice-styles`, `docs/web/syncra-workflow-guide`). Never commit directly to `main` or `dev`.
+* **Commit format:** Prefix commits with `feat`, `fix`, `update`, `style`, `refactor`, `test`, `docs`, or `chore` and a clear summary.
+* **Required PR template:** Complete every section of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) before requesting review.
+* **Protect secrets:** Never commit `.env` files, keys, tokens, or personal planning `.md` notes (add personal planning `.md` files to `.gitignore`).
+* **Reviews & merge:** Add teammates as reviewers, ensure all checks pass, reply to all comments, and have **Yhvhan** or **Kyle** merge into `dev`. Pull `dev` and delete the module branch after merging.
