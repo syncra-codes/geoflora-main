@@ -221,6 +221,14 @@
 
 ---
 
+### `[2026-12-12 PHT]` — Bruce B1 Verifier frontend preview
+* **Category:** `Feat`
+* **Summary:** Inspected the React/Vite staff preview, repository rules, Admin UI primitives, backend route stubs, shared vault checklist, and approved Bruce Figma frames. Created `feat/web/b1-verifier-ui` from `dev` and implemented a separate Verifier workspace with Harry Light tokens and Figma navigation assets. Added dashboard, Catalog/GIS queues, entry/distribution reviews, source and reason dialogs, check gating, comments, decision outcomes, ten-second undo, and sample status variants. Corrected the narrow-screen rail height and undo navigation discovered during browser checks.
+* **Files changed:** `client/src/App.jsx`; new `client/src/pages/verifier/` and `client/src/assets/verifier/`; `CODEMAP.md`, `GUIDE.md`, `README.md`, and `client/README.md`.
+* **Validation:** Final `npm run lint --prefix client`, `npm run build --prefix client`, and `git diff --check` passed. Initial lint found an unused import and an impure render initializer; both were corrected. Browser checks covered desktop entry/distribution layouts, 390 px entry layout without horizontal overflow, mobile navigation, source preview, check gating, reason validation, flag outcome, successful undo back to the record, and the connection-error variant. All downloaded Verifier assets are non-empty.
+* **Limits:** B1 data, citations, and decisions are local preview fixtures. The server has no complete Verifier decision API, and this module does not update Harry's separate Admin preview state. The user's pre-existing untracked root `package-lock.json` was left intact.
+* **Branch:** `feat/web/b1-verifier-ui` (uncommitted).
+
 ## 📝 Entry Template (Copy & Paste for Future Updates)
 
 ```markdown
