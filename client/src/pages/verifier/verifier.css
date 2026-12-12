@@ -1,29 +1,9 @@
-.verifier-shell .staff-main { gap: 12px; }
-.verifier-shell .staff-rail { min-height: 100svh; }
-.verifier-shell .staff-rail nav > [aria-disabled="true"] { color: var(--staff-rail-muted); }
-.verifier-shell .staff-rail nav [aria-current] { padding-left: 16px; }
-.verifier-shell .staff-rail nav [aria-current]::before { left: 5px; }
-.verifier-shell .staff-account { border-top-color: var(--staff-line); }
-.verifier-shell .staff-panel { border-width: 1px; }
-.verifier-shell .workflow-panel { gap: 12px; }
 .verifier-shell .staff-notice { --staff-notice-stroke: 1px; }
-.verifier-appbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  min-height: 56px; padding: 8px 16px; border: 1px solid var(--staff-line);
-  border-radius: 10px; background: #fff; font-weight: 700;
-}
-.verifier-appbar a { text-decoration: none; }
-.verifier-intro { display: grid; gap: 8px; padding: 20px; }
-.verifier-intro > p { color: var(--staff-muted); }
-.verifier-intro .staff-button-row { margin-top: 2px; }
+.verifier-shell .workflow-tabs { width: min(500px, 100%); }
 .verifier-stage { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .verifier-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 12px; border: 1px solid var(--staff-line); border-radius: 8px; }
 .verifier-row > div:first-child { display: grid; gap: 4px; min-width: 0; }
 .verifier-row .staff-inline { flex: none; }
-.verifier-filters { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; }
-.verifier-filters .staff-field { width: min(440px, 100%); }
-.verifier-filters input { width: 100%; }
-.verifier-shell .staff-button[aria-current="page"] { background: var(--staff-accent-soft); border-color: var(--staff-edge); }
 .verifier-empty { padding: 28px 14px; border: 1px dashed var(--staff-line); border-radius: 8px; }
 .verifier-empty p { color: var(--staff-muted); }
 .verifier-entry-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(250px, 316px); align-items: start; gap: 16px; }
@@ -64,14 +44,8 @@
   .verifier-entry-layout, .verifier-record-layout { grid-template-columns: 1fr; }
   .verifier-entry-actions { grid-column: 1; }
 }
-@media (max-width: 960px) {
-  .verifier-shell .staff-rail { min-height: 0; }
-}
 @media (max-width: 680px) {
-  .verifier-shell .staff-main { padding: 14px; }
-  .verifier-appbar { flex-wrap: wrap; }
   .verifier-row { align-items: stretch; flex-direction: column; }
   .verifier-row .staff-inline { justify-content: space-between; }
-  .verifier-intro { padding: 16px; }
   .verifier-sections { display: none; }
 }
