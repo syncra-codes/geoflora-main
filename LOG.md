@@ -8,6 +8,51 @@
 
 ## 📋 Changelog Entries
 
+### `[2026-12-12 13:25 PHT]` — Prepare Harry staff controls for draft PR
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Docs`
+* **Summary:** Captured current desktop and phone screenshots for the editor and Review Queue after rebasing on merged Verifier work. Split the implementation into focused editor/rail and queue commits, then updated the repository guides for the shared staff behavior. The PR will target `dev` and disclose the pending Figma sync and sample-only English content.
+* **Files Changed:** `docs/screenshots/harry-editor-desktop.webp`, `docs/screenshots/harry-editor-mobile.webp`, `docs/screenshots/harry-review-queue-desktop.webp`, `docs/screenshots/harry-review-queue-mobile.webp`, `CODEMAP.md`, `GUIDE.md`, `INSTRUCTIONS.md`, `README.md`, and `LOG.md`.
+* **Validation:** `rtk npm run lint`, `rtk npm run build:client`, and `git diff --check` passed on the merged `dev` base. Playwright screenshots cover `/catalog/oleander/edit` and `/admin/review` at 1440 × 900 and 390 × 844. Existing interaction and Chrome DevTools checks are recorded below.
+* **Branch / Commit Ref:** `feat/web/staff-editor-scroll-controls`; code commits `2b0e3af` and `cd155dd`. PR creation and remote checks are recorded in the pull request.
+
+### `[2026-12-12 13:18 PHT]` — Label the sample Admin account Harry and prepare the staff PR
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Update`
+* **Summary:** Changed the shared Admin rail account display from Maria Santos / MS to Harry / H while keeping the historical sample reviewer attribution in the Oleander record. Reviewed merged staff PRs #2–#4, Bruce's B1 PR #5, the repository PR template, and the shared vault's Syncra rules before delivery. Fetched the newly merged B1 `dev` head `9396567`, fast-forwarded the local feature branch, reapplied the uncommitted staff changes, and resolved route and code-map conflicts. The Admin and Verifier routes now render synchronously without transient route-level loading screens.
+* **Files Changed:** `client/src/components/StaffShell.jsx`, `client/src/App.jsx`, `CODEMAP.md`, `GUIDE.md`, and `LOG.md`, alongside the previously recorded local staff changes. The shared vault handoff records the PR analysis.
+* **Validation:** `rtk npm run lint`, `rtk npm run build:client`, and `git diff --check` passed on the new `dev` base. Playwright checked the Harry account at `/admin/review` at 1440 × 768 and 390 × 844 with no horizontal overflow, and the merged `/verification` route at 390 × 844 without a route loading message or overflow. Chrome DevTools found no console warnings/errors and no failed requests among 95 loads on `/verification`.
+* **Branch / Commit Ref:** `feat/web/staff-editor-scroll-controls` now based on `origin/dev` (`9396567`); local changes remain uncommitted and unpushed. No PR was opened during this analysis.
+
+### `[2026-12-12 12:52 PHT]` — Add Review Queue sorting and align its view switch with Publish
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Feat`
+* **Summary:** Moved the Catalog/GIS segmented switch above the Review Queue card to match Publish. Kept plant/scientific search and stage filtering inside the card, added submission-date and plant-name sorting, and added Clear filters to restore the default oldest-first view. Catalog controls combine and update the visible rows and count; GIS retains its zero-record empty state. Recorded the queue control placement in repository instructions and the shared vault. The existing blue Figma queue represents the previously pushed version and needs design sync for this newer local iteration.
+* **Files Changed:** `client/src/pages/admin-workflow/Review.jsx`, `client/src/pages/admin-workflow/workflow.css`, `INSTRUCTIONS.md`, `GUIDE.md`, `CODEMAP.md`, `README.md`, `LOG.md`; shared vault `DESIGN.md`, `HANDOFF.md`, and `HF-H2-Review.md`.
+* **Validation:** `rtk npm run lint`, `rtk npm run build:client`, and `git diff --check` passed. Playwright checked `/admin/review` at 1440 × 768 and 390 × 844: pill outside card, oldest/newest ordering, combined search/stage empty state, reset, GIS empty state, alignment, and no horizontal overflow. Chrome DevTools checked the same route at 1440 × 768 and a browser-minimum 500 × 844 after requesting 390 px: no console warnings/errors, no failed requests among 86 loads, and no horizontal overflow.
+* **Branch / Commit Ref:** `feat/web/staff-editor-scroll-controls` from `origin/dev` (`b2bdf0b`); local, uncommitted, not pushed.
+
+### `[2026-12-12 10:45 PHT]` — Refine staff editor support cards and live status
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Feat`
+* **Summary:** Replaced the whole-column Preview & checks toggle with separate Profile preview and Review readiness disclosures; removed the Illustrative entry card. Added a branded side scroll progress rail, a clearer sticky breadcrumb, field/evidence-driven section labels and readiness states, and Tagalog in parentheses beside English. Applied the future staff frontend pattern to `INSTRUCTIONS.md` and contributor guides. The shared vault records the same universal rule. Historical pushed-code audit marked 23 Harry source frames and their 23 Complete Frames copies blue; Bruce's uncoded B1 and the locally revised editor remain green.
+* **Files Changed:** `client/src/pages/plant-editor/PlantEditor.jsx`, `client/src/components/staff.css`, `INSTRUCTIONS.md`, `GUIDE.md`, `CODEMAP.md`, `README.md`, `LOG.md`; shared vault design/status notes, Complete Frames index, and code-status ledger.
+* **Validation:** `rtk npm run lint` and `rtk npm run build:client` passed. Playwright checked the live editor at 1440 × 768 and 390 × 844: independent support disclosures, custom scroll rail in Full mode, Tagalog editing, missing-name status transition, and no horizontal overflow. Chrome DevTools checked the same route at 1440 × 768 and a browser-minimum 500 × 844 (390 requested): no console warnings or errors, no observed failed requests, no horizontal overflow. The official `origin/dev` and pushed staff implementation `f224ba767c7aebabef8a20fc0360d893d410abbe` were checked against the mapped routes and states before blue marks; Figma version `2431886138845943332` saved. The editor Figma frame still shows the previous right-column composition and needs design sync before exact visual parity can be claimed.
+* **Branch / Commit Ref:** `feat/web/staff-editor-scroll-controls` from `origin/dev` (`b2bdf0b`); local, uncommitted, not pushed.
+
+### `[2026-12-12 09:29 PHT]` — Keep staff editor navigation available while scrolling
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Feat`
+* **Summary:** Removed the transient staff route loading fallback, made the shared rail and editor breadcrumb sticky, separated the sample account at the bottom of the rail, and added accessible collapsible editor sections and a collapsible, independently scrolling preview/checks column with Illustrative entry first. Updated Harry’s Figma editor, its Complete Frames copy, and both split design guides; native Figma prototype variables toggle the sections and side panel in both frames.
+* **Files Changed:** `client/src/App.jsx`, `client/src/components/StaffShell.jsx`, `client/src/components/staff.css`, `client/src/pages/plant-editor/PlantEditor.jsx`, `INSTRUCTIONS.md`, `GUIDE.md`, `CODEMAP.md`, `README.md`, and `LOG.md`.
+* **Validation:** `rtk npm run lint` and `rtk npm run build:client` passed. Playwright checked section and right-panel toggles, section-link reopening, sticky rail/breadcrumb/side columns, independent right-panel scrolling, and no horizontal overflow at 1440 px and 390 px. The old Desktop checkout had been serving port 5173, so its Vite preview was stopped and this worktree's Vite preview was started at `http://localhost:5173/catalog/oleander/edit`; Playwright confirmed seven collapse controls, Illustrative entry first, and sticky desktop regions there. Chrome DevTools found no console errors or warnings and no failed requests on the updated 5173 editor route. Logout remains a disabled preview label; no authentication action was added.
+* **Branch / Commit Ref:** `feat/web/staff-editor-scroll-controls` from `origin/dev` (`b2bdf0b`); local, uncommitted, not pushed.
+
 ### `[2026-12-12 08:38 PHT]` — Add Syncra version control workflow guide and PR template
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
