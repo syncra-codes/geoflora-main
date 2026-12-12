@@ -23,7 +23,7 @@ export function Stage({ stage }) {
 
 export function Notice({ tone, title, children }) {
   return (
-    <div className={`staff-notice staff-${tone} workflow-notice`}>
+    <div className={`staff-notice staff-${tone}`}>
       {icons[tone] && <img src={tone === 'info' ? infoNoticeIcon : icons[tone]} alt="" />}
       <div><strong>{title}</strong>{children && <p>{children}</p>}</div>
     </div>

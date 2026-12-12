@@ -8,6 +8,15 @@
 
 ## 📋 Changelog Entries
 
+### `[2026-12-11 22:12 PHT]` — Match Figma staff notice styles
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Fix`
+* **Summary:** Matched the shared staff danger, warning, information, and success notices to the Figma fills, text colors, and 1.5 px outline on all sides. Used an inset stroke so Chromium preserves the fractional width, with a visible outline in forced-colors mode. Removed workflow-specific color overrides.
+* **Files Changed:** `client/src/components/staff.css`, `client/src/pages/admin-workflow/Publishing.jsx`, `client/src/pages/admin-workflow/workflow.css`, `client/src/pages/admin-workflow/workflowUi.jsx`, `CODEMAP.md`, `GUIDE.md`, and `LOG.md`.
+* **Validation:** Lint and the client production build passed. Playwright checked all four notice styles, wrapping, forced-colors mode, and the full Oleander editor, review, publish, history, and rollback walkthrough at 1440 px and 390 px. No browser errors or failed requests were reported. Reviewed both Admin Review screenshots with agent-browser.
+* **Branch / Commit Ref:** `fix/harry-staff-notice-styles` from `df0cc92`.
+
 ### `[2026-12-11 21:56 PHT]` — Clarify the staff segmented control
 
 * **Author / Contributor:** Harry (with Codex)
