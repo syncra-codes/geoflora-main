@@ -10,8 +10,9 @@ geoflora-web-backend/
 │   ├── public/             # Static assets (favicon, icons)
 │   ├── src/
 │   │   ├── components/     # Portal components and staff shell
-│   │   ├── pages/          # Portal views, plant editor, and Admin workflow
+│   │   ├── pages/          # Portal views, plant editor, Admin and Verifier workflows
 │   │   ├── assets/staff/   # Figma brand and icons used by staff screens
+│   │   ├── assets/verifier/ # Bruce B1 Figma navigation assets
 │   │   ├── services/       # API service wrappers
 │   │   ├── utils/          # Helper utilities
 │   │   ├── App.jsx         # Application shell with routing
@@ -66,9 +67,12 @@ geoflora-web-backend/
 - **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
 - **pages/admin-workflow/workflowUi.jsx**, **pages/admin-workflow/workflow.css** — Shared Admin workflow UI primitives (badges, notices, panels, dialogs) and layout styles
+- **pages/verifier/VerifierWorkflow.jsx** — Bruce B1 dashboard, queues, catalog entry review, distribution record review, source/reason dialogs, comments, decision outcomes, and preview state variants; sample decisions persist locally
+- **pages/verifier/VerifierShell.jsx**, **pages/verifier/verifier.css** — Verifier navigation and responsive Harry Light layout, separate from Admin navigation; reuses shared staff tokens and workflow UI primitives
+- **pages/verifier/verifierData.js**, **assets/verifier/** — Illustrative B1 records/checks and exact Figma navigation assets
 - **pages/MapView.jsx** — Unrouted geospatial scaffold
 - **pages/AdminPanel.jsx** — Unrouted account-management scaffold
-- **App.jsx** — Routes for the implemented staff preview. The root and retired scaffold URLs redirect to `/catalog`.
+- **App.jsx** — Routes for the implemented staff preview. `/verification/*` loads Bruce's B1 module; the root and retired scaffold URLs redirect to `/catalog`.
 - **theme.js** — Material UI theme (primary green palette)
 - **services/index.js** — API base URL configuration
 - **utils/index.js** — Date formatting helper

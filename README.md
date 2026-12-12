@@ -23,6 +23,8 @@ The staff preview opens **Plant Data** at `/catalog`. Choose **Edit Oleander sam
 
 The connected Oleander Admin preview starts at `/admin/review`. It covers review, release checks, publishing, version history, and restoring v1.2.0. The sample release history and rollback record are saved locally.
 
+Bruce's B1 Verifier frontend preview starts at `/verification`. It follows the approved light Figma split across dashboard, Catalog/GIS queues, entry and distribution review, reason dialogs, comments, and decision outcomes. It uses illustrative local records and browser storage; server-side verification and the Admin handoff are still integration work. See [the developer guide](GUIDE.md#staff-frontend-preview).
+
 * **Geospatial Provenance & Abundance Mapping:** Visualizes where medicinal plants originate and tracks regional distribution densities across Luzon provinces using Mapbox GL JS, Turf.js, and administrative shapefiles.
 * **Expert Verification Queue:** Structured moderation workflow for researchers and curators to validate leaf submissions pre-screened by the mobile app's computer vision model (MobileNetV3).
 * **Medicinal Flora Catalog Management:** Full CRUD interface for managing taxonomic data, local vernacular names, traditional therapeutic preparations, plant parts utilized, and regional abundance metrics.
@@ -57,7 +59,8 @@ geoflora-web-backend/
 ├── client/                 # React Web Curation & GIS Portal
 │   ├── public/
 │   ├── src/
-│   │   ├── assets/staff/   # Figma brand and icon assets for staff screens
+│   │   ├── assets/staff/   # Figma brand and icon assets for Admin screens
+│   │   ├── assets/verifier/ # Figma assets for Bruce B1 navigation
 │   │   ├── components/     # Reusable UI, StaffShell, & Map components
 │   │   ├── pages/          # Catalog, plant editor, admin workflow, & scaffolds
 │   │   ├── services/       # Axios/Fetch API wrappers

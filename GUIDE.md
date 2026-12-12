@@ -48,6 +48,10 @@ Open **Review Queue** from the editor or go to `/admin/review` to walk through t
 
 The Admin walkthrough uses the browser storage key `geoflora:oleander-admin-preview:v1`. A fresh browser context starts at Awaiting admin. Publishing and rollback update the local sample history.
 
+Bruce's B1 Verifier preview starts at `/verification`. The dashboard leads to Catalog and GIS queues, Oleander/Pandan entry review, and named distribution review. Check all four requirements to enable approval; Request changes, Reject, and Flag require at least 10 characters. Source preview, comments, decision outcomes, and a ten-second undo are interactive. The Verifier preview uses `geoflora:b1-verifier-preview:v1` in browser storage. Use `?preview=loading`, `empty`, `error`, `no-results`, `readonly`, `saving`, or `save-error` on a Verifier URL to inspect the Figma status variants.
+
+The B1 records, citations, and decisions are illustrative. This module has no Verifier API or role enforcement yet, and its local decisions do not change the separate Admin workflow state or publish anything. Replace sample evidence and connect the H1 → B1 → H2 handoff before release acceptance.
+
 ## Project Structure
 
 The repository is a monorepo with two workspaces:

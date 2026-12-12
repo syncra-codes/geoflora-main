@@ -91,14 +91,14 @@ export function ContentsSummary({ plant = true }) {
   )
 }
 
-export function ActionDialog({ title, children, onClose, onConfirm, confirm, disabled, destructive, error }) {
+export function ActionDialog({ title, children, onClose, onConfirm, confirm, disabled, destructive, error, className = '', dismissLabel }) {
   const form = useRef(null)
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   return (
     <Dialog open onClose={onClose} maxWidth={false} aria-labelledby="workflow-dialog-title"
       transitionDuration={reduceMotion ? 0 : undefined}
       slotProps={{
-        paper: { className: 'staff staff-dialog workflow-dialog' },
+        paper: { className: `staff staff-dialog workflow-dialog ${className}`.trim() },
         transition: { onEntered: () => (form.current?.querySelector('[data-initial-focus]') ?? form.current?.querySelector('button'))?.focus() },
       }}>
       <form ref={form} onSubmit={event => {
@@ -110,7 +110,7 @@ export function ActionDialog({ title, children, onClose, onConfirm, confirm, dis
         {error && <p role="alert" className="staff-danger-text">{error}</p>}
         <div className="staff-dialog-actions">
           <button type="button" className="staff-button" onClick={onClose}>
-            {confirm ? 'Cancel' : 'Back to checks'}
+            {dismissLabel ?? (confirm ? 'Cancel' : 'Back to checks')}
           </button>
           {confirm && <button type="submit" className={`staff-button ${destructive ? 'workflow-destructive' : 'staff-primary'}`} disabled={disabled}>{confirm}</button>}
         </div>
