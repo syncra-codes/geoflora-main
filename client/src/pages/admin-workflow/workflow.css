@@ -32,6 +32,7 @@
 .workflow-review-columns { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); }
 .workflow-publish-columns { grid-template-columns: minmax(0, 1.7fr) minmax(278px, 1fr); }
 .workflow-tabs { width: min(326px, 100%); }
+.workflow-filter-area { display: grid; gap: 12px; }
 
 .workflow-jumps { display: grid; gap: 8px; padding: 12px; border-radius: 10px; }
 .workflow-jumps > div { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -56,9 +57,10 @@
 .workflow-filters {
   display: grid;
   align-items: end;
-  grid-template-columns: minmax(0, 400px) minmax(0, 245px);
+  grid-template-columns: minmax(180px, 2fr) minmax(150px, 1fr) minmax(160px, 1fr) auto;
   gap: 12px;
 }
+.workflow-clear-filters { white-space: nowrap; }
 
 .workflow-table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .workflow-table :is(th, td) { padding: 14px 16px; text-align: start; }
@@ -127,11 +129,13 @@
 
 @media (max-width: 1000px) {
   .workflow-columns { grid-template-columns: minmax(0, 1fr); }
+  .workflow-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 680px) {
   .workflow-panel { padding: 14px; }
   .workflow-filters { grid-template-columns: minmax(0, 1fr); }
+  .workflow-clear-filters { justify-self: start; }
   .workflow-table { display: block; }
   .workflow-table thead {
     position: absolute;

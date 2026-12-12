@@ -14,30 +14,53 @@ export function ReviewQueue({ state }) {
   const [view, setView] = useState('catalog')
   const [query, setQuery] = useState('')
   const [stage, setStage] = useState('')
+  const [sort, setSort] = useState('oldest')
   const rows = [
-    { plant: 'Oleander', scientific: scientificName, stage: state.stage, date: 'Dec 9, 2026', waiting: state.stage === 'submitted' ? '1 day' : '—', path: oleanderReview },
-    { plant: 'Pandan', scientific: 'Pandanus amaryllifolius', stage: 'awaiting', date: 'Dec 10, 2026', waiting: 'Today' },
+    { plant: 'Oleander', scientific: scientificName, stage: state.stage, date: 'Dec 9, 2026', submittedAt: '2026-12-09', waiting: state.stage === 'submitted' ? '1 day' : '—', path: oleanderReview },
+    { plant: 'Pandan', scientific: 'Pandanus amaryllifolius', stage: 'awaiting', date: 'Dec 10, 2026', submittedAt: '2026-12-10', waiting: 'Today' },
   ]
   const matching = view === 'catalog' ? rows.filter(row => (
     (!stage || row.stage === stage) && `${row.plant} ${row.scientific}`.toLowerCase().includes(query.trim().toLowerCase())
-  )) : []
+  )).sort((a, b) => {
+    if (sort === 'newest') return b.submittedAt.localeCompare(a.submittedAt)
+    if (sort === 'plant-asc') return a.plant.localeCompare(b.plant)
+    if (sort === 'plant-desc') return b.plant.localeCompare(a.plant)
+    return a.submittedAt.localeCompare(b.submittedAt)
+  }) : []
+
+  function clearFilters() {
+    setQuery('')
+    setStage('')
+    setSort('oldest')
+  }
 
   return (
     <>
       <Breadcrumb area="Review Queue" to={reviewPath} current={view === 'catalog' ? 'Catalog' : 'GIS'} />
       <PageTitle title="Review Queue" description="Review catalog entries and GIS records before publication." />
+      <div className="staff-segment workflow-tabs" role="group" aria-label="Review categories">
+        <button type="button" aria-pressed={view === 'catalog'} onClick={() => setView('catalog')}>Catalog (2)</button>
+        <button type="button" aria-pressed={view === 'gis'} onClick={() => setView('gis')}>GIS (0)</button>
+      </div>
       <section className="staff-panel workflow-panel" aria-label="Review entries">
-        <div className="staff-segment workflow-tabs" role="group" aria-label="Review categories">
-          <button type="button" aria-pressed={view === 'catalog'} onClick={() => setView('catalog')}>Catalog (2)</button>
-          <button type="button" aria-pressed={view === 'gis'} onClick={() => setView('gis')}>GIS (0)</button>
-        </div>
-        {view === 'catalog' && <div className="workflow-filters">
-          <label className="staff-field">Search<input type="search" name="plant" autoComplete="off" placeholder="Plant name"
-            value={query} onChange={event => setQuery(event.target.value)} /></label>
-          <label className="staff-field">Stage<select name="stage" value={stage} onChange={event => setStage(event.target.value)}>
-            <option value="">All stages</option>
-            {Object.entries(stages).map(([id, option]) => <option key={id} value={id}>{option.label}</option>)}
-          </select></label>
+        {view === 'catalog' && <div className="workflow-filter-area">
+          <h2 className="staff-panel-title">Search and filter</h2>
+          <div className="workflow-filters" role="search">
+            <label className="staff-field">Search<input type="search" name="plant" autoComplete="off" placeholder="Plant name"
+              value={query} onChange={event => setQuery(event.target.value)} /></label>
+            <label className="staff-field">Stage<select name="stage" value={stage} onChange={event => setStage(event.target.value)}>
+              <option value="">All stages</option>
+              {Object.entries(stages).map(([id, option]) => <option key={id} value={id}>{option.label}</option>)}
+            </select></label>
+            <label className="staff-field">Sort by<select name="sort" value={sort} onChange={event => setSort(event.target.value)}>
+              <option value="oldest">Oldest submitted</option>
+              <option value="newest">Newest submitted</option>
+              <option value="plant-asc">Plant A–Z</option>
+              <option value="plant-desc">Plant Z–A</option>
+            </select></label>
+            <button type="button" className="staff-button staff-subtle workflow-clear-filters" onClick={clearFilters}
+              disabled={!query && !stage && sort === 'oldest'}>Clear filters</button>
+          </div>
         </div>}
         <table className="workflow-table">
           <caption className="staff-visually-hidden">{view === 'catalog' ? 'Catalog review entries' : 'GIS review records'}</caption>
