@@ -14,6 +14,7 @@
    ```bash
    npm run install:all
    ```
+   *(If working only in the client workspace with the root monorepo config present, use `npm ci --prefix client --workspaces=false`.)*
 3. Copy `.env.example` to `.env` and fill in your values:
    ```bash
    cp .env.example .env
@@ -65,6 +66,33 @@ The repository is a monorepo with two workspaces:
 7. Keep navigation and actions for unimplemented screens non-interactive and out of the keyboard tab order. Use the shared control height and alignment for staff filter rows, and check that controls align and wrap at desktop and narrow widths.
 8. Reuse `.staff-segment` for mutually exclusive staff views. Keep the control border around the warm track and the forest border around the selected segment. Use `aria-current` for links and `aria-pressed` for local view buttons.
 9. Reuse `.staff-notice` with the staff danger, warning, information, or success class. Use the Figma palette with a uniform 1.5 px inset outline, 10 px corner radius, 12 px padding inside the outline, 10 px icon gap, and Manrope 13 px bold titles with 12 px medium messages. Let notices grow when text wraps.
+10. Follow the Syncra branching, commit message, secrets protection, and PR template rules in [INSTRUCTIONS.md](INSTRUCTIONS.md#version-control--workflow-rules-syncra).
+
+## Version Control & PR Workflow
+
+See [INSTRUCTIONS.md](INSTRUCTIONS.md#version-control--workflow-rules-syncra) for the full Syncra specification. Quick reference for contributors and agents:
+
+1. **Create a module branch from `dev`:**
+   ```bash
+   git checkout dev
+   git pull origin dev
+   git checkout -b <type>/web/<short-description>
+   ```
+   Use one module per branch and PR (e.g., `feat/web/plant-category-section`, `fix/web/staff-notice-styles`, `docs/web/syncra-workflow-guide`).
+2. **Reuse components & test locally:** Check `client/src/components/` before creating new UI primitives, verify desktop and phone viewports (and all 3 languages when applicable), and confirm `npm run lint` and `npm run build:client` pass. Never commit `.env` files, keys, tokens, or personal planning `.md` files.
+3. **Commit with a valid Syncra type prefix:** `feat`, `fix`, `update`, `style`, `refactor`, `test`, `docs`, or `chore` (e.g., `feat(home): add the partner logos to the logo bar`).
+4. **Open a PR against `dev`:** Complete every section of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) (Description + Jira link, How is it tested? + screenshots, Dependencies, Notes, Blockers, and Checklist with `(not applicable)` where needed). Add reviewers and wait for checks and review feedback before **Yhvhan** or **Kyle** merges to `dev`.
+5. **Sync if `dev` moves ahead & clean up after merge:**
+   ```bash
+   # If conflicts occur while PR is open
+   git pull origin dev
+   # Resolve conflicts, re-test, commit, and push
+
+   # After PR is merged into dev
+   git checkout dev
+   git pull origin dev
+   git branch -d <type>/web/<short-description>
+   ```
 
 ## Key Directories
 

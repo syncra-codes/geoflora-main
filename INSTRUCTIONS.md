@@ -1,6 +1,6 @@
 # Repository Instructions
 
-These instructions apply to all development work in this repository.
+These instructions apply to all development work in this repository (both human contributors and coding agents).
 
 ## Documentation maintenance rules
 
@@ -16,3 +16,64 @@ These instructions apply to all development work in this repository.
 - Follow the conventions already used by the project.
 - Run the narrowest applicable validation command after code changes.
 - Report validation results and any known limitations in `LOG.md`.
+
+---
+
+## Version Control & Workflow Rules (Syncra)
+
+For the entirety of the GeoFlora capstone project (both Mobile and Web repositories), all contributors and agents must follow these rules:
+
+1. **One module, one branch, one pull request:** Every assigned module must be built on a separate branch created from `dev`. Never work or commit directly on `main` or `dev`.
+2. **Follow the existing code:** Before writing something new, inspect the codebase for a component or helper that already exists. If the project already has a UI pattern (e.g., a dropdown, notice, or segmented control), extract or reuse a shared component under `client/src/components/` rather than redeclaring it per page.
+3. **Test before asking for review:** Verify in all three supported languages (once localization is active) and on both desktop and phone viewport sizes. Compare the implementation against the module requirements and confirm the UI matches the Figma design 1:1 and works locally before opening a PR.
+4. **Protect secrets:** Never commit `.env` files, API keys, tokens, or personal planning `.md` files. If you create a personal planning `.md` file for a module, add it to `.gitignore` and exclude it from the PR.
+5. **Ask early:** If you encounter any blockers requiring input from other team members, communicate early so subsequent sprints are not delayed.
+
+## Branching
+
+- `main` — Default release branch.
+- `dev` — Integration and PR testing branch.
+- `<type>/<platform>/<short-description>` — Module branches created from `dev` for each assigned task.
+  - Examples: `feat/web/plant-category-section`, `fix/web/plant-category-section`, `docs/web/syncra-workflow-guide`
+
+## Commit Messages
+
+Start every commit message with a type prefix from the table below, followed by an optional scope and a clear summary of what the change does (and why, if useful). Someone reading the history should understand the change without opening the code.
+
+| Type (branch and commit) | Use it when you |
+| --- | --- |
+| `feat` | Add a new page, section, component, or feature |
+| `fix` | Fix a bug |
+| `update` | Change existing text, metadata, or content |
+| `style` | Change only the look (spacing, colors, layout) |
+| `refactor` | Restructure code without changing what it does |
+| `test` | Add or change tests |
+| `docs` | Change documentation |
+| `chore` | Change tooling, packages, or configuration |
+
+Examples:
+- **Good:** `fix: keep the footer logo sharp on high-resolution screens`
+- **Good:** `feat(home): add the partner logos to the logo bar`
+- **Bad:** `fix: stuff`
+- **Bad:** `update`
+
+## Pull Request Template (Required)
+
+Every pull request must use [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md). **Every section must be completed**; incomplete PRs will not be reviewed.
+
+| Section | What to write |
+| --- | --- |
+| **Description** | What changed and why in 2–3 sentences, plus the Jira link, Related Task / Issue, Module, and Platform (`Web` / `Mobile` / `Both`). |
+| **How is it tested?** | The pages and languages checked, desktop and phone viewport results, and screenshots for any visual change. |
+| **Dependencies** | Anything else required for the change to work (related PRs, packages, APIs, env/config), or `N/A`. |
+| **Notes** | Limitations, open questions, or follow-up tickets. Write `None` if there are none. |
+| **Blockers** | Unresolved bugs, missing requirements, or pending dependencies preventing completion, review, or merging. Write `None` if there are none. |
+| **Checklist** | Tick only what you actually completed. If an item does not apply, write `(not applicable)` next to it. |
+
+## Reviews & After Merging
+
+1. Add the other developers as reviewers on the PR; **Yhvhan** or **Kyle** merges approved PRs into `dev`.
+2. Wait for GitHub checks (lint and tests) to pass. If a check fails, inspect Details, fix the issue, commit, and push to the same branch.
+3. Read all review comments, reply to every comment with a fix or question, and push fixes as new commits on the same branch.
+4. If `dev` has moved ahead and your branch has conflicts, run `git pull origin dev`, resolve conflicts locally, re-test, and push.
+5. **After merging:** Once a module branch is merged into `dev`, switch to `dev`, pull the latest changes, and delete the merged module branch locally and remotely.

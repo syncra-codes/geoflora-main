@@ -4,6 +4,8 @@
 
 ```
 geoflora-web-backend/
+├── .github/
+│   └── PULL_REQUEST_TEMPLATE.md  # Required Syncra pull request template
 ├── client/                 # React Web Curation & GIS Portal (Vite + React + MUI)
 │   ├── public/             # Static assets (favicon, icons)
 │   ├── src/
@@ -16,6 +18,7 @@ geoflora-web-backend/
 │   │   ├── theme.js        # Material UI theme configuration
 │   │   ├── index.css       # Global styles
 │   │   └── main.jsx        # React entry point
+│   ├── README.md           # Client workspace setup and preview notes
 │   ├── index.html          # Vite HTML template
 │   ├── package.json        # Client dependencies
 │   └── vite.config.js      # Vite configuration
@@ -34,8 +37,8 @@ geoflora-web-backend/
 │   └── frontend/PLAN-F-00.md
 │
 ├── CODEMAP.md              # This file — codebase structure index
-├── GUIDE.md                # Developer guide
-├── INSTRUCTIONS.md         # Repository development instructions
+├── GUIDE.md                # Developer guide and PR workflow quick reference
+├── INSTRUCTIONS.md         # Repository rules & Syncra Git/PR workflow standard
 ├── LOG.md                  # Development changelog
 ├── PROJECT-SPECS.md        # Project specifications
 ├── README.md               # Project overview & setup
@@ -62,6 +65,7 @@ geoflora-web-backend/
 - **pages/admin-workflow/Review.jsx** — Admin review queue and Oleander review
 - **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
+- **pages/admin-workflow/workflowUi.jsx**, **pages/admin-workflow/workflow.css** — Shared Admin workflow UI primitives (badges, notices, panels, dialogs) and layout styles
 - **pages/MapView.jsx** — Unrouted geospatial scaffold
 - **pages/AdminPanel.jsx** — Unrouted account-management scaffold
 - **App.jsx** — Routes for the implemented staff preview. The root and retired scaffold URLs redirect to `/catalog`.
