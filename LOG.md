@@ -8,6 +8,72 @@
 
 ## 📋 Changelog Entries
 
+### `[2026-12-11 22:12 PHT]` — Match Figma staff notice styles
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Fix`
+* **Summary:** Matched the shared staff danger, warning, information, and success notices to the Figma fills, text colors, and 1.5 px outline on all sides. Used an inset stroke so Chromium preserves the fractional width, with a visible outline in forced-colors mode. Removed workflow-specific color overrides.
+* **Files Changed:** `client/src/components/staff.css`, `client/src/pages/admin-workflow/Publishing.jsx`, `client/src/pages/admin-workflow/workflow.css`, `client/src/pages/admin-workflow/workflowUi.jsx`, `CODEMAP.md`, `GUIDE.md`, and `LOG.md`.
+* **Validation:** Lint and the client production build passed. Playwright checked all four notice styles, wrapping, forced-colors mode, and the full Oleander editor, review, publish, history, and rollback walkthrough at 1440 px and 390 px. No browser errors or failed requests were reported. Reviewed both Admin Review screenshots with agent-browser.
+* **Branch / Commit Ref:** `fix/harry-staff-notice-styles` from `df0cc92`.
+
+### `[2026-12-11 21:56 PHT]` — Clarify the staff segmented control
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Fix`
+* **Summary:** Added a warm track and visible control outline to Publish, Version History, Review Queue, and the profile preview controls. Selected segments use a white fill and forest border. The collapsed narrow staff rail now takes its content height on short pages. Updated the Harry and Bruce Figma guides with examples from their respective pages and saved a design version.
+* **Files Changed:** `client/src/components/staff.css`, `client/src/pages/admin-workflow/workflow.css`, `CODEMAP.md`, `GUIDE.md`, and `LOG.md`.
+* **Validation:** Lint and production build passed. Verified selected states, track dimensions, keyboard navigation, and narrow header sizing at 1440 px and 390 px. The full Oleander walkthrough passed at both widths. The track border measures 4.15:1 against the warm page and 3.63:1 against its fill using the specified colors.
+* **Branch / Commit Ref:** `fix/harry-staff-segment-contrast` from `f7711d6`.
+
+### `[2026-12-11 21:39 PHT]` — Disable unavailable staff navigation and align controls
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Fix`
+* **Summary:** Rendered Dashboard, GIS, Sources Library, and Account Management as unavailable labels. Disabled the editor’s GIS destination. Plant Data uses the staff shell and opens the working Oleander and Admin Review previews. Retired scaffold URLs redirect to Plant Data. Review filters share a control height with staff buttons and align at desktop and narrow widths.
+* **Files Changed:** `client/src/App.jsx`, `client/src/components/StaffShell.jsx`, `client/src/components/staff.css`, `client/src/pages/Catalog.jsx`, `client/src/pages/plant-editor/PlantEditor.jsx`, `client/src/pages/admin-workflow/workflow.css`, `CODEMAP.md`, `GUIDE.md`, `README.md`, and `LOG.md`.
+* **Validation:** Lint and the production build passed. Playwright at 1440 px and 390 px verified that unavailable items have no link or tab stop, supported pages open, retired URLs redirect, filters align, and the viewport has no horizontal overflow. The full Oleander review, publish, and rollback walkthrough passed at both widths. Browser checks returned no console errors or failed requests.
+* **Branch / Commit Ref:** `fix/harry-staff-navigation` from `4feb634`
+
+### `[2026-12-11 21:31 PHT]` — Check Oleander frontend integration readiness
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Docs`
+* **Summary:** Compared the connected Admin preview with the team server at `dev` commit `5f18dac`. Flora, submission, authentication, and role handlers return `501` in the checked source. The mounted routers do not cover catalog releases, version history, or rollback. The demo retains browser-local state.
+* **Files Inspected:** `server/server.js`, `server/routes/`, `server/controllers/`, `server/middleware/`, `server/models/`, and `client/src/services/index.js`.
+* **Result:** The first integration dependency is a read-only catalog review queue and submitted revision contract, including revision IDs and section citations.
+* **Validation:** Lint, production build, and the 1440 px and 390 px Chromium walkthrough passed again before the local checkpoint.
+* **Branch / Commit Ref:** `feat/harry-staff-plant-editor`
+
+### `[2026-12-11 20:30 PHT]` — Connect Oleander Admin Review, Publish, and Rollback
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Feat`
+* **Summary:** Implemented the approved Admin review queue, Oleander review, publish checks and confirmation, release result, version history, and rollback. The sample keeps a sequential review and release history in browser storage, including the previous release, rollback reason, and retained Oleander draft.
+* **Files Changed:**
+  * `ADDED`: `client/src/pages/admin-workflow/` — Review, Publish, Version History, Version Details, and local workflow transitions.
+  * `ADDED`: `client/src/assets/staff/workflow-*.svg` — Figma icons used in release and review controls.
+  * `MODIFIED`: `client/src/App.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/Catalog.jsx` — Connected routes and entry links.
+  * `MODIFIED`: `CODEMAP.md`, `GUIDE.md`, `README.md`, `LOG.md` — Route map, walkthrough, and validation.
+* **Validation:** `rtk npm run lint`, `rtk npm run build:client`, and the local Chromium/Playwright walkthrough passed at 1440 px and 390 px. Checked search and empty queue, review checks and comments, return notes, Verifier gating, blocked evidence, release validation, publish, version details, rollback cancellation and reason validation, and persistence after reload. No console errors, warnings, or failed requests in that walkthrough.
+* **Limits:** Verifier approval, publish, and rollback are sample transitions. API authorization, real audit storage, and distribution to phones need integration.
+* **Branch / Commit Ref:** `feat/harry-staff-plant-editor` (local working changes)
+
+### `[2026-12-11 20:17 PHT]` — Add Oleander staff editor and source picker
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Feat`
+* **Summary:** Implemented the first approved staff frontend slice from Harry's Figma page. Catalog opens the sample Oleander editor at `/catalog/oleander/edit`. It supports section navigation, an editable draft, brief and full profile previews, citation search and linking, and browser-local draft saving.
+* **Files Changed:**
+  * `ADDED`: `client/src/components/StaffShell.jsx`, `client/src/components/staff.css`, `client/src/assets/staff/` — Staff navigation, light styles, and Figma assets.
+  * `ADDED`: `client/src/pages/plant-editor/` — Oleander editor, source picker, and sample data.
+  * `MODIFIED`: `client/src/App.jsx`, `client/src/components/AppShell.jsx`, `client/src/components/ProtectedRoute.jsx`, `client/src/pages/Catalog.jsx` — Entry route, catalog link, scaffold imports, and existing lint cleanup.
+  * `MODIFIED`: `client/package.json`, `client/package-lock.json` — Added the two design fonts, corrected the Turf dependency name, and synced the client lockfile.
+  * `MODIFIED`: `CODEMAP.md`, `GUIDE.md`, `README.md`, `LOG.md` — Preview setup, route map, and validation.
+* **Validation:** `rtk npm run lint` and `rtk npm run build:client` passed. Chromium/Playwright at 1440 px and 390 px verified the Catalog entry, section focus, keyboard dialog and focus return, search empty state, linking and removing safety evidence, draft reload, disabled submission, preview switch, and narrow navigation. Console and request capture found zero errors and failed requests.
+* **Limits:** The route uses illustrative data with browser-local draft fields and citations. Images preview for the current session. Review submission and live persistence require API integration.
+* **Branch / Commit Ref:** `feat/harry-staff-plant-editor` (local working changes)
+
 ### `[2026-11-13 18:05 PHT]` — Scaffold backend and frontend structure, populate documentation
 * **Author / Contributor:** *[Your Name / GitHub Handle]*
 * **Category:** `Feat`
