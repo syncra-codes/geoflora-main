@@ -50,6 +50,8 @@ Open **Review Queue** from the editor or go to `/admin/review` to walk through t
 
 The Review Queue puts the Catalog/GIS view switch above its white content panel, matching Publish. Catalog has search by plant or scientific name, a stage filter, and sort by submission date or plant name. These controls combine; **Clear filters** restores the initial rows and oldest-first order. GIS currently has no sample records, so it shows its empty state without catalog filters.
 
+Staff text uses a 16–18 px responsive body scale, with supporting labels at least 14 px in the current frontend. The editor header stacks its actions below the plant title when the viewport is 1199 px or narrower. Review at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 px tablet, and 390 px phone; also inspect a 75% desktop zoom-out view for text, controls, sticky regions, and overflow. The current Figma editor and queue frames still need a design sync for these newer frontend revisions.
+
 The Admin walkthrough uses the browser storage key `geoflora:oleander-admin-preview:v1`. A fresh browser context starts at Awaiting admin. Publishing and rollback update the local sample history.
 
 Bruce's B1 Verifier preview starts at `/verification`. The dashboard leads to Catalog and GIS queues, Oleander/Pandan entry review, and named distribution review. Check all four requirements to enable approval; Request changes, Reject, and Flag require at least 10 characters. Source preview, comments, decision outcomes, and a ten-second undo are interactive. The Verifier preview uses `geoflora:b1-verifier-preview:v1` in browser storage. Use `?preview=loading`, `empty`, `error`, `no-results`, `readonly`, `saving`, or `save-error` on a Verifier URL to inspect the Figma status variants.

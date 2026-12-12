@@ -114,7 +114,7 @@
 }
 
 .workflow-rule .workflow-metrics { margin-top: 10px; }
-.workflow-metrics dt { color: var(--staff-muted); font-size: 12px; }
+.workflow-metrics dt { color: var(--staff-muted); font-size: 14px; }
 .workflow-metrics dd { margin: 3px 0 0; font-weight: 700; }
 .staff.staff-dialog.workflow-dialog { width: min(560px, calc(100% - 32px)); }
 .workflow-dialog textarea { min-height: 88px; }
@@ -160,7 +160,7 @@
     content: attr(data-label);
     display: block;
     color: var(--staff-muted);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
   }
 }

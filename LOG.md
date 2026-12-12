@@ -8,6 +8,15 @@
 
 ## 📋 Changelog Entries
 
+### `[2026-12-12 14:05 PHT]` — Improve Harry staff readability across screen sizes
+
+* **Author / Contributor:** Harry (with Codex)
+* **Category:** `Style`
+* **Summary:** Raised the shared Admin staff body from 13 px to a responsive 16–18 px scale, increased small labels and notices, and stacked editor actions below the title at narrower desktop/tablet widths. This keeps text and controls readable at the requested 1080p, 900p, 768p, and 1440 px layouts and when viewing more content at reduced zoom. Added the size matrix to the staff development guide and repository instructions.
+* **Files Changed:** `client/src/components/staff.css`, `client/src/pages/admin-workflow/workflow.css`, `INSTRUCTIONS.md`, `GUIDE.md`, and `LOG.md`.
+* **Validation:** `rtk npm run lint`, `rtk npm run build:client`, and `git diff --check` passed. Playwright checked Editor, Review Queue, Oleander Admin review, Publish, and Version History at 1440 × 900, 1920 × 1080, 1600 × 900, and 1366 × 768 with a 75% CSS zoom simulation; 768 × 768, 1024 × 768, and 390 × 844 were also checked. No horizontal overflow; the rail and breadcrumb retain sticky positioning. Screenshots of the 1366, 768, 390, and simulated 75% editor layouts were inspected. Chrome DevTools found no console warnings/errors or failed requests on the editor and Review Queue.
+* **Branch / Commit Ref:** `feat/web/staff-editor-scroll-controls`, draft PR #6; responsive follow-up prepared on this branch.
+
 ### `[2026-12-12 13:31 PHT]` — Push Harry staff branch and open draft PR #6
 
 * **Author / Contributor:** Harry (with Codex)
