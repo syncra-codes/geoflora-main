@@ -102,3 +102,6 @@ All contributors and coding agents follow the **Syncra Version Control & PR Rule
 * **Required PR template:** Complete every section of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) before requesting review.
 * **Protect secrets:** Never commit `.env` files, keys, tokens, or personal planning `.md` notes (add personal planning `.md` files to `.gitignore`).
 * **Reviews & merge:** Add teammates as reviewers, ensure all checks pass, reply to all comments, and have **Yhvhan** or **Kyle** merge into `dev`. Pull `dev` and delete the module branch after merging.
+# AD-2.2 local preview
+
+Run `npm run dev:client` and visit `/catalog/oleander/revise` to review the green Oleander revision flow. See `GUIDE.md` for testing steps. Backend submission is not connected.

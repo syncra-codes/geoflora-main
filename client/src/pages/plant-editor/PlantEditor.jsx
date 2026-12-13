@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
+import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } from '../admin-workflow/workflowUi'
+import '../admin-workflow/workflow.css'
 import SourcePicker from './SourcePicker'
-import { draftKey, readDraft, sections, sourceOptions, warningTemplate } from './oleander'
+import { draftKey, initialDraft, readDraft, sections, sourceOptions, warningTemplate } from './oleander'
 import arrow from '../../assets/staff/editor-icon-chevron-right.svg'
 import activeArrow from '../../assets/staff/editor-icon-chevron-right1.svg'
 import back from '../../assets/staff/editor-icon-chevron-left.svg'
@@ -150,8 +152,17 @@ function ProfilePreview({ draft, image, mode, onMode, checks, openPanels, onTogg
   )
 }
 
-export default function PlantEditor() {
-  const [draft, setDraft] = useState(readDraft)
+export default function PlantEditor({ revision = false }) {
+  const [confirmRevision, setConfirmRevision] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+  const [draft, setDraft] = useState(() => {
+    if (!revision) return readDraft()
+    try {
+      const saved = JSON.parse(localStorage.getItem('geoflora:oleander-revision:v1'))
+      return saved?.draft ? { ...initialDraft, ...saved.draft } : structuredClone(initialDraft)
+    } catch { return structuredClone(initialDraft) }
+  })
   const [savedDraft, setSavedDraft] = useState(draft)
   const [saveStatus, setSaveStatus] = useState('')
   const [section, setSection] = useState('basic')
@@ -164,7 +175,8 @@ export default function PlantEditor() {
   const [imageError, setImageError] = useState('')
   const [editUse, setEditUse] = useState(Boolean(draft.reportedUses))
   const dirty = draft !== savedDraft
-  const safetyLinked = Object.hasOwn(draft.evidence.safety ?? {}, 'sample')
+  const toxic = draft.toxic !== false
+  const safetyLinked = toxic && Object.hasOwn(draft.evidence.safety ?? {}, 'sample')
   const checks = [
     [Boolean(draft.english.trim() && draft.tagalog.trim() && draft.scientific.trim() && draft.plantParts.length), 'Names complete', 'Names or plant parts missing'],
     [Boolean(draft.summary.trim()), 'Brief summary written', 'Brief summary missing'],
@@ -187,7 +199,7 @@ export default function PlantEditor() {
     safety: requiredStatus(draft.warning.trim(), safetyLinked),
     sources: safetyLinked && hasEvidence('basic') && hasEvidence('overview')
       ? { kind: 'complete', label: 'Complete' } : { kind: 'missing', label: 'Needs source' },
-    notes: { kind: 'optional', label: 'No notes' },
+    notes: { kind: 'optional', label: revision ? '1 note' : 'No notes' },
   }
 
   useEffect(() => {
@@ -290,6 +302,22 @@ export default function PlantEditor() {
     if (dirty && !window.confirm('Leave this page and discard unsaved changes?')) event.preventDefault()
   }
 
+  if (submitted) return (
+    <StaffShell area="Review Queue">
+      <Breadcrumb area="Review Queue" to="/admin/review" current="Catalog review" />
+      <Link className="staff-button" to="/admin/review">Back to Review Queue</Link>
+      <PageTitle title="Oleander" description="Nerium oleander · Catalog entry · Sample record" />
+      <Notice tone="info" title="Revision resubmitted">Oleander is awaiting Verifier review. Safety source and reviewer note are included.</Notice>
+      <Panel title="Review status" extra={<Badge tone="info">Awaiting verifier</Badge>}>
+        <p><strong>Harry · Admin</strong></p>
+        <p>Revised the Safety source and resubmitted Oleander for Verifier review.</p>
+        <p className="staff-caption">Submitted just now · Awaiting Verifier</p>
+        <div className="staff-evidence-row"><Evidence>Sample et al. · 2025 · p. 14</Evidence><Evidence>Sample et al. · 2025 · {draft.evidence.safety.sample}</Evidence></div>
+        <p className="staff-caption">Publish becomes available only after the Verifier approves.</p>
+      </Panel>
+    </StaffShell>
+  )
+
   return (
     <StaffShell area="Plant Data" onNavigate={goBack}>
       <nav className="staff-panel staff-breadcrumb" aria-label="Breadcrumb">
@@ -311,13 +339,14 @@ export default function PlantEditor() {
               focusHeading(event, 'profile-preview-heading')
             }}>Preview</a>
             <button type="button" className="staff-button staff-primary" onClick={saveDraft}>Save draft</button>
-            <button type="button" className="staff-button" disabled aria-describedby="submit-status">Submit for review</button>
+            <button type="button" className="staff-button" disabled={!revision || !checks.every(([done]) => done)} aria-describedby="submit-status" onClick={() => setConfirmRevision(true)}>{revision ? 'Resubmit for review' : 'Submit for review'}</button>
           </div>
-          <p className="staff-caption staff-warning-text" id="submit-status">{safetyLinked ? 'Review submission is unavailable in this preview.' : 'Safety source needed before submission'}</p>
+          <p className="staff-caption staff-warning-text" id="submit-status">{safetyLinked ? (revision ? 'Safety source ready for resubmission' : 'Review submission is unavailable in this preview.') : 'Safety source needed before submission'}</p>
           <p className="staff-inline staff-caption"><img src={info} alt="" />{dirty ? 'Unsaved changes · Sample record' : 'Sample record'}</p>
           <p className="staff-caption" role="status">{saveStatus}</p>
         </div>
       </header>
+      {revision && <Notice tone={safetyLinked ? 'success' : 'info'} title={safetyLinked ? 'Revision ready · Oleander' : 'Changes requested · Oleander'}>{safetyLinked ? 'Safety source linked. Review the changes before resubmitting.' : 'Reviewer note: Add a reliable source for the toxic-plant warning before resubmitting.'}</Notice>}
       <div className="staff-notice staff-danger">
         <img src={hazard} alt="" />
         <div><strong>Toxic plant</strong><p>A warning appears in the plant profile. Preparation notes are unavailable.</p></div>
@@ -414,10 +443,10 @@ export default function PlantEditor() {
           </EditorSection>
           <EditorSection id="safety" title="Safety" status={sectionStatus.safety} description="Review the warning and link evidence before submitting."
             expanded={openSections.safety} onToggle={() => setOpenSections(current => ({ ...current, safety: !current.safety }))}>
-            <div className="staff-evidence-row"><strong className="staff-inline"><img src={safetyIcon} alt="" />Toxic plant</strong><span className="staff-badge staff-danger">On</span></div>
-            <div className="staff-inline"><strong>Toxic parts</strong><span className="staff-badge staff-success">Whole plant</span></div>
-            {field('warning', 'Warning text *', { multiline: true, required: true })}
-            <div><button type="button" className="staff-button" onClick={() => update('warning', warningTemplate)}>Insert template</button></div>
+            <div className="staff-evidence-row"><strong className="staff-inline"><img src={safetyIcon} alt="" />Toxic plant</strong><select className="staff-button" aria-label="Toxic plant" value={toxic ? 'on' : 'off'} onChange={event => update('toxic', event.target.value === 'on')}><option value="on">On</option><option value="off">Off</option></select></div>
+            <div className="staff-inline"><strong>Toxic parts *</strong><label className="staff-part"><input type="checkbox" checked={draft.wholePlant !== false} onChange={event => update('wholePlant', event.target.checked)} />Whole plant</label></div>
+            {toxic ? field('warning', 'Warning text *', { multiline: true, required: true }) : <p className="staff-caption">Warning fields are inactive while Toxic plant is Off.</p>}
+            {toxic && <div><button type="button" className="staff-button" onClick={() => update('warning', warningTemplate)}>Insert template</button></div>}
             {field('cautions', 'Who should be careful', { multiline: true, placeholder: 'Add sourced notes when applicable.' })}
             {evidence('safety', 'Safety')}
           </EditorSection>
@@ -441,7 +470,7 @@ export default function PlantEditor() {
           </EditorSection>
           <EditorSection id="notes" title="Review Notes" status={sectionStatus.notes} description="Reviewer comments and status history appear here."
             expanded={openSections.notes} onToggle={() => setOpenSections(current => ({ ...current, notes: !current.notes }))}>
-            <p>No review notes yet.</p>
+            <p>{revision ? 'Illustrative Verifier note: Add a reliable source for the toxic-plant warning before resubmitting.' : 'No review notes yet.'}</p>
           </EditorSection>
           <div className="staff-evidence-row staff-editor-footer">
             <Link className="staff-button" to="/catalog" onClick={goBack}>{backLabel}</Link>
@@ -452,7 +481,21 @@ export default function PlantEditor() {
         <ProfilePreview draft={draft} image={image} mode={preview} onMode={setPreview} checks={checks}
           openPanels={openPanels} onToggle={id => setOpenPanels(current => ({ ...current, [id]: !current[id] }))} />
       </div>
-      {picker && <SourcePicker section={sections.find(([id]) => id === picker)?.[1]} existing={draft.evidence[picker] ?? {}}
+      {confirmRevision && <ActionDialog title="Resubmit Oleander for review?" confirm="Send to Verifier" onClose={() => setConfirmRevision(false)} error={submitError} onConfirm={() => {
+        if (!checks.every(([done]) => done)) return
+        try {
+          localStorage.setItem(draftKey, JSON.stringify(draft))
+          localStorage.setItem('geoflora:oleander-revision:v1', JSON.stringify({ draft, stage: 'awaiting-verifier', at: new Date().toISOString() }))
+          setSavedDraft(draft)
+          setConfirmRevision(false)
+          setSubmitted(true)
+          window.scrollTo(0, 0)
+        } catch { setSubmitError('Revision could not be saved. Check browser storage and try again.') }
+      }}>
+        <p>The revised entry returns to the Verifier with the linked safety source and reviewer note.</p>
+        <div className="staff-evidence-row"><Badge tone="warning">Changes requested</Badge><img src={arrow} alt="to" /><Badge tone="info">Awaiting verifier</Badge></div>
+      </ActionDialog>}
+      {picker && <SourcePicker section={sections.find(([id]) => id === picker)?.[1]} existing={draft.evidence[picker] ?? (revision && picker === 'safety' ? { sample: 'p. 21' } : {})}
         onClose={() => setPicker(null)} onLink={links => { changeEvidence(picker, links); setPicker(null) }} />}
     </StaffShell>
   )
