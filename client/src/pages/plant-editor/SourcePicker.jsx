@@ -4,18 +4,20 @@ import checked from '../../assets/staff/picker-icon-check.svg'
 import success from '../../assets/staff/picker-icon-check1.svg'
 import info from '../../assets/staff/picker-icon-info.svg'
 import alert from '../../assets/staff/picker-icon-alert-triangle.svg'
-import { sourceOptions } from './oleander'
+import { Link } from 'react-router-dom'
+import { pickerSources } from '../sources/library'
 
-export default function SourcePicker({ section, existing, onClose, onLink }) {
+export default function SourcePicker({ section, existing, onNavigate, onClose, onLink }) {
   const searchInput = useRef(null)
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [query, setQuery] = useState('')
   const [type, setType] = useState('')
   const [selected, setSelected] = useState(Object.keys(existing))
   const [locator, setLocator] = useState(Object.values(existing)[0] ?? '')
+  const sourceOptions = pickerSources()
   const sources = sourceOptions.filter(source => (
     (!type || type === source.type) &&
-    `${source.title} ${source.year}`.toLowerCase().includes(query.trim().toLowerCase())
+    `${source.title} ${source.description} ${source.year}`.toLowerCase().includes(query.trim().toLowerCase())
   ))
 
   return (
@@ -43,7 +45,7 @@ export default function SourcePicker({ section, existing, onClose, onLink }) {
             Source type
             <select name="source-type" value={type} onChange={event => setType(event.target.value)}>
               <option value="">All source types</option>
-              {sourceOptions.map(source => <option key={source.id}>{source.type}</option>)}
+              {[...new Set(sourceOptions.map(source => source.type))].map(value => <option key={value}>{value}</option>)}
             </select>
           </label>
         </div>
@@ -79,7 +81,7 @@ export default function SourcePicker({ section, existing, onClose, onLink }) {
           <input name="source-locator" autoComplete="off" value={locator} onChange={event => setLocator(event.target.value)} maxLength={100} />
         </label>
         <div className="staff-dialog-actions">
-          <button type="button" className="staff-button staff-subtle" disabled title="Source Library is outside this preview">Add a new source</button>
+          <Link className="staff-button staff-subtle" to="/admin/sources" onClick={onNavigate}>Add a new source</Link>
           <button type="button" className="staff-button" onClick={onClose}>Cancel</button>
           <button type="submit" className="staff-button staff-primary" disabled={selected.length === 0}>Link sources</button>
         </div>

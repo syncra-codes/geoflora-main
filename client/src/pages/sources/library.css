@@ -1,0 +1,9 @@
+.library-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.library-table { min-width: 0; }
+.staff.staff-dialog.workflow-dialog.library-dialog { width: min(480px, calc(100% - 32px)); border-radius: 12px; }
+.library-dialog form { display: flex; flex-direction: column; gap: 16px; min-height: min(618px, calc(100dvh - 36px)); }
+.library-dialog section { display: grid; gap: 8px; margin-block: 8px; }
+.library-dialog .staff-dialog-actions { margin-top: auto; justify-content: space-between; }
+.library-dialog .library-fields { display: grid; gap: 16px; margin-block: 12px; }
+.library-inset { border: 1px solid var(--staff-line); border-radius: 8px; padding: 16px; display: grid; justify-items: start; gap: 10px; }
+.library-table .staff-scientific { font-weight: 400; }

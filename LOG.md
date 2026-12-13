@@ -8,6 +8,12 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-13 PHT — Harry AD-4 Sources Library
+
+* Implemented the seven AD-4 frames on `feat/web/sources-library` for local review. The staff rail and editor picker now open the library. Illustrative source changes persist in browser storage, and a reported problem on the sample safety citation blocks its local release.
+* Affected areas: staff routes and navigation, Sources Library, editor evidence and picker, Admin publish checks, and repository guides.
+* Validation: client ESLint and production build passed. Interactive, responsive, and visual acceptance checks are pending local review.
+
 ### `[2026-12-12 PHT]` — Track the visible Plant Editor section
 
 * **Author / Contributor:** Harry (with Codex)

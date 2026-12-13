@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import releaseLeaf from '../../assets/staff/workflow-release-leaf.svg'
+import { sampleSourceFlagged } from '../sources/library'
 import releaseCheck from '../../assets/staff/workflow-release-check.svg'
 import failedCheck from '../../assets/staff/workflow-release-warning.svg'
 import passedCheck from '../../assets/staff/workflow-check.svg'
@@ -54,7 +55,7 @@ function ReleaseChecks({ included, blocked, onSource }) {
 export function Publish({ state, apply, error, clearError }) {
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const blocked = params.get('example') === 'blocked'
+  const blocked = params.get('example') === 'blocked' || sampleSourceFlagged()
   const [included, setIncluded] = useState(true)
   const [version, setVersion] = useState(suggestedVersion)
   const [changelog, setChangelog] = useState(suggestedChangelog)
@@ -153,7 +154,7 @@ export function Publish({ state, apply, error, clearError }) {
       </ActionDialog>}
       {modal === 'publish' && <ActionDialog title={`Publish version ${version.trim()}?`} confirm="Publish version" onClose={close}
         disabled={!canPublish} error={error} onConfirm={() => {
-          if (apply({ type: 'publish', included, blocked, version: version.trim(), changelog: changelog.trim() })) {
+          if (apply({ type: 'publish', included, blocked: blocked || sampleSourceFlagged(), version: version.trim(), changelog: changelog.trim() })) {
             close()
             navigate(`${publishPath}/result`)
           }

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
+import { pickerSources } from '../sources/library'
 import SourcePicker from './SourcePicker'
-import { draftKey, readDraft, sections, sourceOptions, warningTemplate } from './oleander'
+import { draftKey, readDraft, sections, warningTemplate } from './oleander'
 import arrow from '../../assets/staff/editor-icon-chevron-right.svg'
 import activeArrow from '../../assets/staff/editor-icon-chevron-right1.svg'
 import back from '../../assets/staff/editor-icon-chevron-left.svg'
@@ -61,7 +62,7 @@ function EvidenceChip({ source, locator }) {
   )
 }
 
-function SectionEvidence({ links = {}, label, onOpen }) {
+function SectionEvidence({ sourceOptions, links = {}, label, onOpen }) {
   return (
     <div className="staff-section-evidence">
       <strong>Sources for {label.toLowerCase()}</strong>
@@ -151,6 +152,7 @@ function ProfilePreview({ draft, image, mode, onMode, checks, openPanels, onTogg
 }
 
 export default function PlantEditor() {
+  const sourceOptions = pickerSources()
   const [draft, setDraft] = useState(readDraft)
   const [savedDraft, setSavedDraft] = useState(draft)
   const [saveStatus, setSaveStatus] = useState('')
@@ -284,7 +286,7 @@ export default function PlantEditor() {
     )
   }
 
-  const evidence = (id, label) => <SectionEvidence label={label} links={draft.evidence[id]} onOpen={() => setPicker(id)} />
+  const evidence = (id, label) => <SectionEvidence sourceOptions={sourceOptions} label={label} links={draft.evidence[id]} onOpen={() => setPicker(id)} />
   const backLabel = 'Back to Plant Data'
   const goBack = event => {
     if (dirty && !window.confirm('Leave this page and discard unsaved changes?')) event.preventDefault()
@@ -295,6 +297,7 @@ export default function PlantEditor() {
       <nav className="staff-panel staff-breadcrumb" aria-label="Breadcrumb">
         <Link to="/catalog" onClick={goBack}>Plant Data</Link><img src={arrow} alt="" /><strong>Plant Editor</strong>
       </nav>
+      {sourceOptions.some(source => source.status === 'Problem found' && Object.values(draft.evidence).some(links => source.id in links)) && <p role="status" className="staff-notice staff-warning">A linked source has a reported problem. Review its details in Sources Library.</p>}
       <header className="staff-panel staff-editor-header">
         <div>
           <div className="staff-title-row"><h1>{draft.english || 'Unnamed plant'}{draft.tagalog.trim() && <span className="staff-tagalog"> ({draft.tagalog.trim()})</span>}</h1><span className="staff-badge">Draft</span></div>
@@ -452,7 +455,7 @@ export default function PlantEditor() {
         <ProfilePreview draft={draft} image={image} mode={preview} onMode={setPreview} checks={checks}
           openPanels={openPanels} onToggle={id => setOpenPanels(current => ({ ...current, [id]: !current[id] }))} />
       </div>
-      {picker && <SourcePicker section={sections.find(([id]) => id === picker)?.[1]} existing={draft.evidence[picker] ?? {}}
+      {picker && <SourcePicker onNavigate={goBack} section={sections.find(([id]) => id === picker)?.[1]} existing={draft.evidence[picker] ?? {}}
         onClose={() => setPicker(null)} onLink={links => { changeEvidence(picker, links); setPicker(null) }} />}
     </StaffShell>
   )
