@@ -46,9 +46,9 @@ export default function VerifierShell({ children }) {
             : <span key={label} aria-disabled="true"><img src={icon} width="16" height="16" alt="" />{label}
               <span className="staff-visually-hidden"> (future phase)</span></span>)}
         </nav>
-        <div className="staff-account"><span className="staff-avatar" aria-hidden="true">B</span>
+        <div className="staff-account-area"><div className="staff-account"><span className="staff-avatar" aria-hidden="true">B</span>
           <div><strong>Bruce</strong><small>Verifier · Sample</small></div><img src={chevron} width="14" height="14" alt="" />
-        </div>
+        </div></div>
       </div>
     </aside>
     <main className="staff-main" id="staff-main" tabIndex={-1}>{children}</main>

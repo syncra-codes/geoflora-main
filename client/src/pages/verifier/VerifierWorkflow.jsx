@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ActionDialog, Badge, Evidence, Notice, Panel } from '../admin-workflow/workflowUi'
+import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } from '../admin-workflow/workflowUi'
 import VerifierShell from './VerifierShell'
 import { catalogRows, entryChecks, entrySections, gisRows, recordChecks } from './verifierData'
 import '../admin-workflow/workflow.css'
@@ -20,12 +20,11 @@ function readState() {
 }
 
 function AppBar({ title, back = queuePath }) {
-  return <nav className="verifier-appbar" aria-label="Breadcrumb"><span>Verifier&nbsp; / &nbsp;{title}</span>
-    <Link to={back}>{back === queuePath ? 'Review Queue' : 'Dashboard'}</Link></nav>
+  return <Breadcrumb area={back === queuePath ? 'Review Queue' : 'Dashboard'} to={back} current={title} />
 }
 
 function Intro({ title, description, children }) {
-  return <header className="staff-panel verifier-intro"><h1>{title}</h1><p>{description}</p>{children}</header>
+  return <PageTitle title={title} description={description} action={children} />
 }
 
 function ReviewRow({ row, to, status = 'Awaiting verifier' }) {
@@ -50,31 +49,40 @@ function Dashboard({ state }) {
 function Queue({ state }) {
   const { view = 'catalog' } = useParams()
   const [search, setSearch] = useState('')
-  const [toxicOnly, setToxicOnly] = useState(false)
+  const [stage, setStage] = useState('all')
+  const [sort, setSort] = useState('oldest')
   const rows = (view === 'gis' ? gisRows : catalogRows).filter(row => !state.decisions[`${view === 'gis' ? 'record' : 'entry'}:${row.id}`])
-  const shown = rows.filter(row => `${row.name} ${row.scientific}`.toLowerCase().includes(search.toLowerCase()) && (!toxicOnly || row.toxic))
+  const shown = rows.filter(row => `${row.name} ${row.scientific}`.toLowerCase().includes(search.trim().toLowerCase())
+    && (stage === 'all' || row.id === 'oleander'))
+    .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'newest' ? rows.indexOf(a) - rows.indexOf(b) : rows.indexOf(b) - rows.indexOf(a))
   const adminRows = [...catalogRows, ...gisRows].filter(row => state.decisions[`${gisRows.includes(row) ? 'record' : 'entry'}:${row.id}`])
-  return <><AppBar title={`Review Queue · ${view === 'gis' ? 'GIS' : view === 'admin' ? 'With Admin' : 'Catalog'}`} />
-    <Intro title={`Review Queue · ${view === 'gis' ? 'GIS' : view === 'admin' ? 'With Admin' : 'Catalog'}`} description="Illustrative records · Verifier decisions do not publish" />
-    <div className="staff-button-row"><Link className="staff-button" aria-current={view === 'catalog' ? 'page' : undefined} to={queuePath}>Catalog (3)</Link>
-      <Link className="staff-button" aria-current={view === 'gis' ? 'page' : undefined} to={`${queuePath}/gis`}>GIS (3)</Link>
-      <Link className="staff-button" aria-current={view === 'admin' ? 'page' : undefined} to={`${queuePath}/admin`}>With Admin</Link></div>
-    {view !== 'admin' && <Panel title="Search and filter"><div className="verifier-filters"><label className="staff-field">Search
-      <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="English, Tagalog or scientific name" /></label>
-      {view === 'catalog' && <button type="button" className="staff-button" aria-pressed={toxicOnly} onClick={() => setToxicOnly(!toxicOnly)}>Toxic: {toxicOnly ? 'Yes' : 'All'}</button>}
-      <button type="button" className="staff-button staff-subtle" onClick={() => { setSearch(''); setToxicOnly(false) }}>Clear filters</button></div></Panel>}
-    <Panel title={view === 'admin' ? 'Sent to Admin' : 'Waiting for verification'}>
-      {view !== 'admin' && <p className="staff-caption">{view === 'gis' ? 'Record · Province · Source · Stage' : 'Plant · Toxic flag · Sent · Waiting · Stage'}</p>}
-      {(view === 'admin' ? adminRows : shown).length ? (view === 'admin' ? adminRows : shown).map(row => {
+  const displayed = view === 'admin' ? adminRows : shown
+  return <><AppBar title={view === 'gis' ? 'GIS' : view === 'admin' ? 'With Admin' : 'Catalog'} />
+    <Intro title="Review Queue" description="Review catalog entries and GIS records before returning decisions to Admin." />
+    <nav className="staff-segment workflow-tabs" aria-label="Review categories"><Link aria-current={view === 'catalog' ? 'page' : undefined} to={queuePath}>Catalog ({catalogRows.length})</Link>
+      <Link aria-current={view === 'gis' ? 'page' : undefined} to={`${queuePath}/gis`}>GIS ({gisRows.length})</Link>
+      <Link aria-current={view === 'admin' ? 'page' : undefined} to={`${queuePath}/admin`}>With Admin</Link></nav>
+    <section className="staff-panel workflow-panel" aria-label="Verifier review entries">
+      {view !== 'admin' && <div className="workflow-filter-area"><h2 className="staff-panel-title">Search and filter</h2>
+        <div className="workflow-filters" role="search"><label className="staff-field">Search
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Plant name" /></label>
+          <label className="staff-field">Stage<select value={stage} onChange={event => setStage(event.target.value)}>
+            <option value="all">All waiting</option><option value="resubmitted">Resubmitted</option></select></label>
+          <label className="staff-field">Sort by<select value={sort} onChange={event => setSort(event.target.value)}>
+            <option value="oldest">Oldest submitted</option><option value="newest">Newest submitted</option><option value="name">Plant A–Z</option></select></label>
+          <button type="button" className="staff-button staff-subtle workflow-clear-filters" disabled={!search && stage === 'all' && sort === 'oldest'}
+            onClick={() => { setSearch(''); setStage('all'); setSort('oldest') }}>Clear filters</button></div></div>}
+      <h2 className="staff-panel-title">{view === 'admin' ? 'Sent to Admin' : 'Waiting for verification'}</h2>
+      {displayed.length ? displayed.map(row => {
         const kind = gisRows.includes(row) ? 'record' : 'entry'
         const decision = state.decisions[`${kind}:${row.id}`]
         return <ReviewRow key={`${kind}:${row.id}`} row={row} to={`/verification/${kind}/${row.id}`}
           status={decision ? decision.label : 'Awaiting verifier'} />
-      }) : <div className="verifier-empty"><strong>{search || toxicOnly ? 'No matching records' : view === 'admin' ? 'No items with Admin yet' : 'No records to review'}</strong>
+      }) : <div className="verifier-empty"><strong>{search || stage !== 'all' ? 'No matching records' : view === 'admin' ? 'No items with Admin yet' : 'No records to review'}</strong>
         <p>Adjust the filters or return to the full review queue.</p></div>}
-      <p className="staff-caption">Showing {(view === 'admin' ? adminRows : shown).length} sample records · 20 per page</p>
-      <div className="staff-inline"><button className="staff-button" disabled>Previous</button><span>1</span><button className="staff-button" disabled>Next</button></div>
-    </Panel></>
+      <div className="staff-evidence-row workflow-page-count"><p className="staff-caption" role="status">Showing {displayed.length} sample records</p>
+        {displayed.length > 0 && <div className="staff-inline"><button className="staff-button" disabled>Previous</button><b aria-label="Page 1">1</b><button className="staff-button" disabled>Next</button></div>}</div>
+    </section></>
 }
 
 function SourceButton({ onClick, page = '14' }) {
