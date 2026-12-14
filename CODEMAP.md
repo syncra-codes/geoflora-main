@@ -1,5 +1,7 @@
 # GeoFlora Codebase Map
 
+The AD-4 route `/admin/sources` uses `client/src/pages/sources/` for the library, dialogs, and browser-local source records shared with the editor and publication checks.
+
 ## Repository Layout
 
 ```
