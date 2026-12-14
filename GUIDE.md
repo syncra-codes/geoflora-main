@@ -1,5 +1,9 @@
 # GeoFlora Developer Guide
 
+### AD-2.2 local revision review
+
+Run `npm run dev:client` and open `/catalog/oleander/revise`. In Safety, choose Add source, confirm Sample et al. with `p. 21`, and Link sources. Resubmit for review opens a confirmation; Cancel returns to editing and Send to Verifier shows the local Awaiting Verifier result. A fresh visit starts the illustrative revision again. This preview does not send data to a backend.
+
 ## Getting Started
 
 ### Prerequisites

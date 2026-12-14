@@ -2,6 +2,8 @@
 
 The AD-4 route `/admin/sources` uses `client/src/pages/sources/` for the library, dialogs, and browser-local source records shared with the editor and publication checks.
 
+AD-2.2 local revision preview: `/catalog/oleander/revise` renders `PlantEditor` in revision mode, reusing `SourcePicker` and `admin-workflow/workflowUi` for the confirmation and result. Browser submission evidence is stored at `geoflora:oleander-revision:v1`; this does not update the Verifier backend or publish a record.
+
 ## Repository Layout
 
 ```

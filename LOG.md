@@ -1,5 +1,12 @@
 # GeoFlora (Web & Backend) — Development & Repository Log
 
+## 2026-12-13 — AD-2.2 local revision preview
+
+- Created `feat/web/oleander-revision` from `origin/dev`. User explicitly scoped implementation to the five green revision frames; unmarked Add Plant designs are excluded.
+- Added `/catalog/oleander/revise` using the existing editor, safety source picker, review note, readiness gating, resubmit confirmation and Awaiting Verifier result. Submission stores illustrative browser data only; backend integration remains pending.
+- Lint and production client build passed. Browser interaction and visual checks remain pending; Playwright and Chrome DevTools MCP tools are unavailable in this session. No commit, push or PR.
+- Figma parity audit corrected Safety's On/Off control to a dropdown, Whole plant to a checkbox, revision draft restoration, toxicity-dependent warning controls, linked-source readiness notice, and local submission timestamp. Lint, build, and diff checks pass. A read-only merge-tree audit shows shared-file overlap with AD-4 in `App.jsx` and `PlantEditor.jsx`; the eventual branch must be rebased after AD-4 merges into `dev`.
+
 > **Repository Scope:** React Web Curation & GIS Portal (`/client`) and Node.js/Express REST API (`/server`).  
 > **Project:** *GeoFlora: A Geospatial Information System and Mobile Catalog for Philippine Medicinal Flora with Computer Vision-Based Leaf Species Identification*  
 > **Conventions:** All timestamps are recorded in Philippine Standard Time (`UTC+8`). Entries are ordered chronologically from the newest update at the top (or reverse-chronologically as the team prefers).
