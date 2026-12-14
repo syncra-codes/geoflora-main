@@ -21,6 +21,8 @@ Serving as the central data hub and expert workspace of the system, this reposit
 
 The staff preview opens **Plant Data** at `/catalog`. Choose **Edit Oleander sample** to open the editor, profile preview, and source picker. Draft fields and citations save locally in the browser. See [the developer guide](GUIDE.md#staff-frontend-preview) for setup.
 
+Sources Library at `/admin/sources` supports finding, adding, editing and flagging illustrative sources.
+
 The editor keeps its clearly edged breadcrumb and desktop navigation in view while scrolling. Each long section, Profile preview, and Review readiness collapses independently. The right column has a bounded scroll area with a custom progress rail. Completion labels update with fields and linked evidence, and the Tagalog name appears in parentheses beside English. Staff pages load directly on refresh without a route-level placeholder.
 
 The connected Oleander Admin preview starts at `/admin/review`. Its Catalog queue has combined plant search, stage filtering, date/name sorting, and a reset; the Catalog/GIS switch sits above the queue panel like the Publish view switch. The preview covers review, release checks, publishing, version history, and restoring v1.2.0. The sample release history and rollback record are saved locally.

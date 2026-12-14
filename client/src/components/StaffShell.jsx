@@ -20,7 +20,7 @@ const navigation = [
   ['Dashboard', dashboard],
   ['Plant Data', leaf, '/catalog'],
   ['GIS', map],
-  ['Sources Library', library],
+  ['Sources Library', library, '/admin/sources'],
   ['Review Queue', review, '/admin/review'],
   ['Publish', publish, '/admin/publish'],
   ['Account Management', users],
