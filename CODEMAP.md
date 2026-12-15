@@ -2,6 +2,8 @@
 
 `public-site/` is the imported GeoFlora Next.js App Router public website. Its static export includes `/`, `/map`, `/plants`, the two featured plant profiles, `/scan`, and information pages. `scripts/assemble-web.mjs` combines its export with the existing Vite staff bundle in `dist-web/`; `vercel.json` maps `/admin`, `/catalog`, `/verification`, and `/verifier` to `staff.html`. The client root now points to Admin review when run alone. Separate staff URLs do not provide authentication.
 
+`.github/workflows/web-validation.yml` runs locked installs, lint for both apps, and the combined build on pull requests to `dev`.
+
 The AD-4 route `/admin/sources` uses `client/src/pages/sources/` for the library, dialogs, and browser-local source records shared with the editor and publication checks.
 
 AD-2.2 local revision preview: `/catalog/oleander/revise` renders `PlantEditor` in revision mode, reusing `SourcePicker` and `admin-workflow/workflowUi` for the confirmation and result. Browser submission evidence is stored at `geoflora:oleander-revision:v1`; this does not update the Verifier backend or publish a record.
@@ -11,7 +13,8 @@ AD-2.2 local revision preview: `/catalog/oleander/revise` renders `PlantEditor` 
 ```
 geoflora-web-backend/
 ├── .github/
-│   └── PULL_REQUEST_TEMPLATE.md  # Required Syncra pull request template
+│   ├── PULL_REQUEST_TEMPLATE.md  # Required Syncra pull request template
+│   └── workflows/web-validation.yml # PR lint and combined build
 ├── public-site/            # Public Next.js landing and browsing pages, static export
 ├── scripts/assemble-web.mjs # Combine public HTML and staff bundle
 ├── vercel.json             # Combined static deployment and staff URL rewrites

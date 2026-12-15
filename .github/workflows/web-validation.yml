@@ -1,0 +1,27 @@
+name: Web validation
+
+on:
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install staff client
+        run: npm ci --prefix client --workspaces=false
+      - name: Install public site
+        run: npm ci --prefix public-site --workspaces=false
+      - name: Lint staff client
+        run: npm run lint
+      - name: Lint public site
+        run: npm run lint --prefix public-site
+      - name: Build combined website
+        run: npm run build:web
