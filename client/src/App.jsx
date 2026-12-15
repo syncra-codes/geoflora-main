@@ -11,6 +11,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/catalog" replace />} />
         <Route path="/catalog" element={<Catalog />} />
+        <Route path="/catalog/new" element={<PlantEditor newPlant />} />
         <Route path="/map" element={<Navigate to="/catalog" replace />} />
         <Route path="/verification/*" element={<VerifierWorkflow />} />
         <Route path="/admin" element={<Navigate to="/catalog" replace />} />

@@ -9,6 +9,7 @@ export default function Catalog() {
         <h1>Plant Data</h1>
         <p>Open the Oleander sample to edit the draft or walk through Admin review.</p>
       </header>
+      <p><Link className="staff-button staff-primary" to="/catalog/new">Add plant</Link></p>
       <section className="staff-panel staff-evidence-row" aria-labelledby="catalog-sample">
         <div>
           <h2 className="staff-panel-title" id="catalog-sample">{initialDraft.english}</h2>

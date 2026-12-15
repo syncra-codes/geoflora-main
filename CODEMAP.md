@@ -1,5 +1,7 @@
 # GeoFlora Codebase Map
 
+The local AD-2.2 Add Plant preview at `/catalog/new` reuses `PlantEditor` with separate browser-local draft and submission keys. It does not submit to an API.
+
 The AD-4 route `/admin/sources` uses `client/src/pages/sources/` for the library, dialogs, and browser-local source records shared with the editor and publication checks.
 
 AD-2.2 local revision preview: `/catalog/oleander/revise` renders `PlantEditor` in revision mode, reusing `SourcePicker` and `admin-workflow/workflowUi` for the confirmation and result. Browser submission evidence is stored at `geoflora:oleander-revision:v1`; this does not update the Verifier backend or publish a record.

@@ -1,5 +1,11 @@
 # GeoFlora (Web & Backend) — Development & Repository Log
 
+## 2026-12-16 — AD-2.2 Add Plant local preview
+
+- Added the new-plant editor route and isolated browser-local draft and submission data. Reused the shared editor and source picker, added required-field and evidence checks, toxicity selection, duplicate notice, leave confirmation, save failure feedback, and an illustrative Admin-review outcome.
+- Firefox verified the initial form, validation gate, save, unsaved navigation destination, revision route rendering, seeded ready state, confirmation, submitted outcome, and simulated browser-storage save failure. ESLint, client build and diff checks passed. The build reports a bundle-size warning.
+- Integration with PR #11 conflicts in `client/src/pages/Catalog.jsx`; resolve the Add Plant entry point after that PR merges. Figma parity, full responsive and three-language checks, backend integration, and complete Oleander regression remain open.
+
 ## 2026-12-13 — AD-2.2 local revision preview
 
 - Created `feat/web/oleander-revision` from `origin/dev`. User explicitly scoped implementation to the five green revision frames; unmarked Add Plant designs are excluded.

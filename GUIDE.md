@@ -44,6 +44,8 @@ Run `npm run dev:client` and open `/catalog/oleander/revise`. In Safety, choose 
 
 ### Staff frontend preview
 
+AD-2.2 local preview: open `/catalog/new` to create an illustrative browser-local draft. Fill the required names, plant parts, overview and linked evidence, and select toxicity before submitting. Submission only records a local preview and does not create an Admin queue record. The Add Plant link on the Plant Data page overlaps PR #11 and needs integration when that PR merges.
+
 Install the client with `npm ci --prefix client --workspaces=false`, then run `npm run dev:client`. Open **Plant Data → Edit Oleander sample** or visit `/catalog/oleander/edit`. The root opens Plant Data. Dashboard, GIS, and Account Management are unavailable in this preview.
 
 Open Sources Library at `/admin/sources` to manage illustrative citations and report source problems in browser storage. Saved sources are available in the editor picker.
