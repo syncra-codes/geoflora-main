@@ -1,5 +1,11 @@
 # GeoFlora (Web & Backend) — Development & Repository Log
 
+## 2026-12-15 — AD-2.1 Plant Data local review
+
+Updated Catalog.jsx, catalog.css and the repository guides for Harry’s list, filtered, no-results, empty and load-error frames. Uses illustrative data and the shared staff shell. Add Plant awaits AD-2.2. ESLint and client production build passed (bundle-size warning). Headless Firefox exercised search, clear and retry. All five states fit 1440 px and 390 px viewports without horizontal overflow. English preview only. User visual acceptance and PR review pending.
+
+Rechecked the five Figma prototype interaction sets. Adjusted the desktop table column proportions to match the design. Firefox verified each filter and reset, plus navigation to the existing Oleander editor. Add Plant and sign-out depend on separate flows; list, empty and error states use sample preview data. Three-language testing, backend integration, and complete visual acceptance remain open.
+
 ## 2026-12-13 — AD-2.2 local revision preview
 
 - Created `feat/web/oleander-revision` from `origin/dev`. User explicitly scoped implementation to the five green revision frames; unmarked Add Plant designs are excluded.

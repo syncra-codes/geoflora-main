@@ -19,7 +19,7 @@ Serving as the central data hub and expert workspace of the system, this reposit
 
 ## ✨ Key Features
 
-The staff preview opens **Plant Data** at `/catalog`. Choose **Edit Oleander sample** to open the editor, profile preview, and source picker. Draft fields and citations save locally in the browser. See [the developer guide](GUIDE.md#staff-frontend-preview) for setup.
+The staff preview opens **Plant Data** at `/catalog`. Filter the sample list and choose **Open** for Oleander to reach the editor, profile preview, and source picker. See [the developer guide](GUIDE.md#staff-frontend-preview) for setup.
 
 Sources Library at `/admin/sources` supports finding, adding, editing and flagging illustrative sources.
 

@@ -44,7 +44,7 @@ Run `npm run dev:client` and open `/catalog/oleander/revise`. In Safety, choose 
 
 ### Staff frontend preview
 
-Install the client with `npm ci --prefix client --workspaces=false`, then run `npm run dev:client`. Open **Plant Data → Edit Oleander sample** or visit `/catalog/oleander/edit`. The root opens Plant Data. Dashboard, GIS, and Account Management are unavailable in this preview.
+Run `npm run dev:client` after installing the client dependencies. At `/catalog`, search for Oleander or an unmatched name and clear the filters. Open `/catalog?preview=empty` or `/catalog?preview=error` for the alternate sample states. Try again restores the list. Open the Oleander row for the editor or use Review Queue in the rail. Add Plant is a separate module.
 
 Open Sources Library at `/admin/sources` to manage illustrative citations and report source problems in browser storage. Saved sources are available in the editor picker.
 

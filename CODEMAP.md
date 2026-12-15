@@ -62,7 +62,7 @@ geoflora-web-backend/
 - **components/ProtectedRoute.jsx** — Route guard placeholder
 - **pages/Dashboard.jsx** — Unrouted overview scaffold
 - **pages/VerificationQueue.jsx** — Unrouted submission review scaffold
-- **pages/Catalog.jsx** — Plant Data entry point for the Oleander editor and Admin Review preview
+- **pages/Catalog.jsx**, **pages/catalog.css** — AD-2.1 sample Plant Data list, filters, empty and retry states at `/catalog`. Oleander opens the existing editor.
 - **pages/plant-editor/PlantEditor.jsx** — Oleander sample editor at `/catalog/oleander/edit`, with field-driven section status, independent section and support-card toggles, and a bounded preview/checks column with a custom scroll progress rail
 - **pages/plant-editor/SourcePicker.jsx** — Search, filter and link illustrative citations by editor section
 - **pages/plant-editor/oleander.js** — Sample draft and evidence data, with browser-local draft loading
