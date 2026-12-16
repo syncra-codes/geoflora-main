@@ -44,9 +44,15 @@ Run `npm run dev:client` and open `/catalog/oleander/revise`. In Safety, choose 
 
 ### Staff frontend preview
 
-Run `npm run dev:client` after installing the client dependencies. At `/catalog`, search for Oleander or an unmatched name and clear the filters. Open `/catalog?preview=empty` or `/catalog?preview=error` for the alternate sample states. Try again restores the list. Open the Oleander row for the editor or use Review Queue in the rail. Add Plant is a separate module.
+Install the client with `npm ci --prefix client --workspaces=false`, then run `npm run dev:client`. Open **Plant Data → Open Oleander** for the Figma-linked editor at `/catalog/oleander/edit`. Search or filter the sample records at `/catalog`. Visit `/catalog?preview=empty` or `/catalog?preview=error` to exercise the empty and retry states. The standalone client root opens Admin Review Queue. Dashboard, GIS, and Account Management are unavailable in this preview.
 
 Open Sources Library at `/admin/sources` to manage illustrative citations and report source problems in browser storage. Saved sources are available in the editor picker.
+
+## Public website and combined build
+
+The public Next.js site is under `public-site/`; the staff Vite app remains under `client/`. Install each with `npm ci --prefix public-site --workspaces=false` and `npm ci --prefix client --workspaces=false`. Run `npm run build:web` from the root to export both into `dist-web/`, then `npm run preview:web` to check the combined routes locally at port 4173. The public home and browsing routes use the Next.js HTML. `/admin`, `/catalog`, `/verification`, and `/verifier` load the staff app through the routes in `vercel.json`. Configure a Vercel project with this repository root as its Root Directory so that file applies.
+
+For local iteration, run `npm run dev --prefix public-site` for the public site and `npm run dev:client` for the staff preview on separate ports. The combined deployment routes are checked from `dist-web/` after `npm run build:web`. The public preview uses two featured plants and local source records; download and support destinations are pending release inputs. The staff preview is not authenticated merely because its URL is separate.
 
 The editor uses sample data and browser storage for draft fields and linked citations. Image previews last for the current session. Review submission requires a future API integration. The preview runs without a backend or MongoDB connection.
 

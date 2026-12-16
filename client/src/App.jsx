@@ -9,11 +9,12 @@ function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
-        <Route path="/" element={<Navigate to="/catalog" replace />} />
+        <Route path="/" element={<Navigate to="/admin" replace />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/map" element={<Navigate to="/catalog" replace />} />
         <Route path="/verification/*" element={<VerifierWorkflow />} />
-        <Route path="/admin" element={<Navigate to="/catalog" replace />} />
+        <Route path="/verifier/*" element={<Navigate to="/verification" replace />} />
+        <Route path="/admin" element={<Navigate to="/admin/review" replace />} />
         <Route path="/catalog/oleander/edit" element={<PlantEditor />} />
         <Route path="/catalog/oleander/revise" element={<PlantEditor key="revision" revision />} />
         <Route path="/admin/sources" element={<SourcesLibrary />} />

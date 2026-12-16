@@ -5,6 +5,7 @@ node_modules/
 
 # Build outputs
 dist/
+dist-web/
 build/
 .next/
 out/
@@ -41,3 +42,4 @@ yarn-error.log*
 .cache/
 coverage/
 *.tsbuildinfo
+next-env.d.ts

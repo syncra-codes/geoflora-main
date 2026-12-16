@@ -1,11 +1,5 @@
 # GeoFlora (Web & Backend) — Development & Repository Log
 
-## 2026-12-15 — AD-2.1 Plant Data local review
-
-Updated Catalog.jsx, catalog.css and the repository guides for Harry’s list, filtered, no-results, empty and load-error frames. Uses illustrative data and the shared staff shell. Add Plant awaits AD-2.2. ESLint and client production build passed (bundle-size warning). Headless Firefox exercised search, clear and retry. All five states fit 1440 px and 390 px viewports without horizontal overflow. English preview only. User visual acceptance and PR review pending.
-
-Rechecked the five Figma prototype interaction sets. Adjusted the desktop table column proportions to match the design. Firefox verified each filter and reset, plus navigation to the existing Oleander editor. Add Plant and sign-out depend on separate flows; list, empty and error states use sample preview data. Three-language testing, backend integration, and complete visual acceptance remain open.
-
 ## 2026-12-13 — AD-2.2 local revision preview
 
 - Created `feat/web/oleander-revision` from `origin/dev`. User explicitly scoped implementation to the five green revision frames; unmarked Add Plant designs are excluded.
@@ -20,6 +14,24 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
 ---
 
 ## 📋 Changelog Entries
+
+### 2026-12-16 PHT — Resolve PR #11 verifier feedback
+
+* **Author / Contributor:** Mark (cwossant), with Codex
+* **Category:** Fix
+* **Branch / Commit Ref:** `feat/web/plant-data-list`
+* **Summary:** Scoped desktop widths to column headers, computed the footer from visible rows, and disabled reset at defaults. Confirmed the Figma Open interaction on 451:6291 targets 24:108, the existing Oleander editor. Reconciled the staff guide and README with the combined public/staff build.
+* **Validation:** Staff lint, production build and diff whitespace checks passed. Vite retained the existing bundle-size warning. Chromium exercised the module states, desktop widths 1366, 1440, 1600 and 1920, tablet 768 and phone 390, and a simulated 75% desktop zoom. Screenshots are under `docs/screenshots/plant-data-*.webp`. Staff UI is English-only. Browser fixtures use illustrative local records.
+
+### 2026-12-15 — AD-2.1 Plant Data local review
+
+* **Author / Contributor:** Mark (cwossant), with Codex
+* **Category:** Feature / review fix
+* **Branch / Commit Ref:** `feat/web/plant-data-list`
+
+Updated Catalog.jsx, catalog.css and the repository guides for Harry’s list, filtered, no-results, empty and load-error frames. Uses illustrative data and the shared staff shell. Add Plant awaits AD-2.2. ESLint and client production build passed (bundle-size warning). Headless Firefox exercised search, clear and retry. All five states fit 1440 px and 390 px viewports without horizontal overflow. English preview only. User visual acceptance and PR review pending.
+
+Rechecked the five Figma prototype interaction sets. Adjusted the desktop table column proportions to match the design. Firefox verified each filter and reset, plus navigation to the existing Oleander editor. Add Plant and sign-out depend on separate flows; list, empty and error states use sample preview data. Three-language testing, backend integration, and complete visual acceptance remain open.
 
 ### 2026-12-13 PHT — Harry AD-4 Sources Library
 
@@ -326,6 +338,20 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
 * **Files changed:** `client/src/pages/verifier/VerifierWorkflow.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/pages/verifier/verifier.css`, `CODEMAP.md`, `LOG.md`.
 * **Validation:** `npm run lint --prefix client`, `npm run build --prefix client`, and `git diff --check` passed. Visual viewport review remains pending.
 * **Branch:** `style/web/b1-admin-layout-reference` (uncommitted).
+
+### `[2026-12-15 23:30 PHT]` — Add the public website alongside the staff portal
+* **Category:** `Feat`
+* **Summary:** Imported the existing Next.js public landing codebase into `public-site/`, preserving its pages, content and assets. Added a static export and combined it with the existing Vite staff client so `/` opens the public site while `/admin` and `/verifier` remain staff entry points. Added Next route-data aliases for static client navigation and adjusted the landing metadata to describe the current preview accurately.
+* **Files changed:** `public-site/`, `scripts/assemble-web.mjs`, `scripts/preview-web.mjs`, `vercel.json`, `package.json`, `.gitignore`, `client/src/App.jsx`, `client/index.html`, `docs/screenshots/public-landing-desktop.png`, `docs/screenshots/public-landing-mobile.png`, `README.md`, `GUIDE.md`, `CODEMAP.md`, `client/README.md`, and `LOG.md`.
+* **Validation:** Locked installs completed. `rtk npm run build:web`, `rtk npm run lint --prefix public-site`, `rtk npm run lint`, and `git diff --check` passed. The Next export generated 15 static pages. Playwright checked the combined site at `/` (1440, 390, 360, 768 px), `/map` (360), `/plants` (390), `/plants/lagundi` (768), `/scan` (390), `/admin` (1440, 390), and `/verifier` (1440, 390), with direct loads, page headings, visible image status, and no horizontal overflow. Map-to-scan client navigation worked. Chrome DevTools checked `/`, `/map`, `/admin`, and `/verifier`; after fixing exported route-data aliases, Console had no errors or warnings and Network had no failed requests. Agent-browser checked the public home at 1440 and 390 px; the 390 px screenshot and interactive snapshots matched the existing design. The staff apps are still illustrative previews without authentication; final app download links, support destination, published catalog data, and institutional credits remain release inputs. Vercel deployment was not changed or tested.
+* **Branch:** `feat/web/public-landing` from `dev`.
+
+### `[2026-12-16 01:19 PHT]` — Audit PR requirements and add web validation check
+* **Category:** `Chore`
+* **Summary:** Audited PR #10 against `INSTRUCTIONS.md` and the required PR template. Added a pull-request workflow that installs both locked apps, lints both, and builds the combined website. Expanded Admin Review Queue and Verifier dashboard viewport checks to the repository's required desktop, tablet, and phone widths. The public design has no current Figma frame set; Harry confirmed Figma work comes later. No Jira ticket was supplied for this request. Both are recorded as not applicable to this integration review rather than treated as completed comparisons or a fabricated ticket.
+* **Files changed:** `.github/workflows/web-validation.yml`, `CODEMAP.md`, `README.md`, and `LOG.md`.
+* **Validation:** Playwright direct loads at 1440×900, 1920×1080, 1600×900, 1366×768, 768×900, and 390×844 for `/admin/review` and `/verification`; both had headings, visible actions, and zero horizontal overflow. At 1366×768, a 75% CSS zoom inspection showed the rail, text, controls, and actions without clipping or overflow. The existing implementation has no active localization layer, so three-language validation does not yet apply. CI status is pending this commit's GitHub run.
+* **Branch:** `feat/web/public-landing` from `dev`.
 
 ## 📝 Entry Template (Copy & Paste for Future Updates)
 

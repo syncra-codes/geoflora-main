@@ -1,10 +1,10 @@
 .catalog-secondary { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); gap: 12px; }
 .catalog-table { table-layout: fixed; }
-.catalog-table th:nth-child(1) { width: 30%; }
-.catalog-table th:nth-child(2) { width: 16%; }
-.catalog-table th:nth-child(3) { width: 21%; }
-.catalog-table th:nth-child(4) { width: 12%; }
-.catalog-table th:nth-child(5) { width: 21%; }
+.catalog-table thead th:nth-child(1) { width: 30%; }
+.catalog-table thead th:nth-child(2) { width: 16%; }
+.catalog-table thead th:nth-child(3) { width: 21%; }
+.catalog-table thead th:nth-child(4) { width: 12%; }
+.catalog-table thead th:nth-child(5) { width: 21%; }
 .catalog-table th, .catalog-table td { overflow-wrap: anywhere; }
 .catalog-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .catalog-message { display: grid; justify-items: start; gap: 12px; padding-block: 36px; }

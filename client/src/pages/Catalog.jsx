@@ -25,7 +25,7 @@ function PlantTable({ rows }) {
           : <button className="staff-button" disabled>Open</button>}</td>
       </tr>)}</tbody>
     </table>
-    <footer className="catalog-footer"><small role="status">{rows.length === 1 ? 'Showing 1 matching sample plant' : 'Showing 2 sample plants'}</small>
+    <footer className="catalog-footer"><small role="status">{rows.length === 1 ? 'Showing 1 matching sample plant' : `Showing ${rows.length} sample plants`}</small>
       <div className="staff-inline"><button className="staff-button" disabled>Previous</button>1<button className="staff-button" disabled>Next</button></div>
     </footer>
   </>
@@ -54,7 +54,7 @@ function PlantList() {
       <label className="staff-field">Search<input type="search" placeholder="English, Tagalog or scientific name" value={filters.search} onChange={e => update('search', e.target.value)} /></label>
       {select('Status', 'status', ['Changes requested', 'Awaiting admin'])}
       {select('Toxic', 'toxic', ['Toxic', 'Not toxic'])}
-      <button className="staff-button staff-subtle" onClick={clear}>Clear filters</button>
+      <button className="staff-button staff-subtle" disabled={Object.keys(defaults).every(key => filters[key] === defaults[key])} onClick={clear}>Clear filters</button>
     </div>
     <div className="catalog-secondary">
       {select('Completeness', 'completeness', ['Incomplete', 'Complete'])}

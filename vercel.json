@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix client --workspaces=false && npm ci --prefix public-site --workspaces=false",
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "dist-web",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/admin", "destination": "/staff.html" },
+    { "source": "/admin/:path*", "destination": "/staff.html" },
+    { "source": "/catalog", "destination": "/staff.html" },
+    { "source": "/catalog/:path*", "destination": "/staff.html" },
+    { "source": "/verification", "destination": "/staff.html" },
+    { "source": "/verification/:path*", "destination": "/staff.html" },
+    { "source": "/verifier", "destination": "/staff.html" },
+    { "source": "/verifier/:path*", "destination": "/staff.html" }
+  ]
+}
