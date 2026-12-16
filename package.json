@@ -7,7 +7,9 @@
     "dev:client": "npm run dev --prefix client",
     "dev:server": "npm run dev --prefix server",
     "build:client": "npm run build --prefix client",
-    "install:all": "npm install && npm install --prefix client && npm install --prefix server",
+    "build:web": "npm run build --prefix public-site && npm run build:client && node scripts/assemble-web.mjs",
+    "preview:web": "node scripts/preview-web.mjs",
+    "install:all": "npm install && npm install --prefix client && npm install --prefix public-site && npm install --prefix server",
     "lint": "npm run lint --prefix client"
   },
   "workspaces": [
