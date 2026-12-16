@@ -2,7 +2,7 @@
 
 **GeoFlora: A Geospatial Information System and Mobile Catalog for Philippine Medicinal Flora with Computer Vision-Based Leaf Species Identification**
 
-> *Note: This repository strictly houses the **React Web Curation & Analytics Portal** and the **Node.js/Express Backend API** for the GeoFlora capstone project. The Flutter mobile application resides in a separate repository.*
+> This repository houses the public GeoFlora website, the React staff portal, and the Node.js/Express API. The Flutter mobile application resides in a separate repository.
 
 ---
 
@@ -12,12 +12,19 @@ GeoFlora is a digital ethnobotanical catalog and Geospatial Information System (
 
 Serving as the central data hub and expert workspace of the system, this repository powers:
 
-1. **The Expert Curation & Analytics Web Portal (React):** Allows ethnobotanists, researchers, and administrators to review AI pre-screened leaf submissions, manage the medicinal flora catalog, and visualize Luzon-wide regional provenance and abundance heatmaps.
-2. **The Core RESTful API & Geospatial Engine (Node.js/Express):** Handles authentication, role-based access control, image metadata sanitization, geospatial queries, and data synchronization with the companion Flutter mobile app.
+1. **The public website (Next.js static export):** Opens at `/` with the landing experience, two featured plant profiles, a Luzon record map, scanner preview, and information pages.
+2. **The staff portal (React/Vite):** Opens at `/admin` or `/verifier` for the current Admin and Verifier previews.
+3. **The Core RESTful API & Geospatial Engine (Node.js/Express):** Handles authentication, role-based access control, image metadata sanitization, geospatial queries, and data synchronization with the companion Flutter mobile app.
 
 ---
 
 ## ✨ Key Features
+
+The public site is in [`public-site/`](public-site/) and is built alongside the existing staff client. From the repository root, install with `npm ci --prefix public-site --workspaces=false` and `npm ci --prefix client --workspaces=false`, then run `npm run build:web`. The combined static output is `dist-web/`. For a Vercel project, set the repository root as the Root Directory; [`vercel.json`](vercel.json) builds the combined output and maps staff URLs to the staff bundle. Public assets and pages remain separate from staff scripts and styles.
+
+The public catalog currently shows two featured plants and illustrative browsing/scan experiences. App download URLs, final institutional credit, support contact, and approved publication data remain release inputs. Staff URL placement is navigation only; the current staff previews are not protected by authentication.
+
+Pull requests to `dev` run the locked staff and public installs, both lint commands, and the combined build in GitHub Actions.
 
 The staff preview opens **Plant Data** at `/catalog`. Choose **Edit Oleander sample** to open the editor, profile preview, and source picker. Draft fields and citations save locally in the browser. See [the developer guide](GUIDE.md#staff-frontend-preview) for setup.
 
@@ -41,6 +48,9 @@ Bruce's B1 Verifier frontend preview starts at `/verification`. It follows the a
 
 ## 🛠️ Tech Stack
 
+### Public website
+* **Framework:** Next.js App Router with static export, React, and TypeScript
+
 ### Frontend (Web Portal)
 * **Framework:** React (deployed on Vercel)
 * **GIS & Spatial Visualization:** Mapbox GL JS (`react-map-gl`), Turf.js
@@ -60,6 +70,9 @@ Bruce's B1 Verifier frontend preview starts at `/verification`. It follows the a
 geoflora-web-backend/
 ├── .github/
 │   └── PULL_REQUEST_TEMPLATE.md  # Required PR template for all modules
+├── public-site/            # Next.js public landing, atlas, catalog preview, information pages
+├── scripts/                # Combined build and local preview helpers
+├── vercel.json             # Root deployment build and staff route rewrites
 ├── client/                 # React Web Curation & GIS Portal
 │   ├── public/
 │   ├── src/

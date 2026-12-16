@@ -321,6 +321,20 @@
 * **Validation:** `npm run lint --prefix client`, `npm run build --prefix client`, and `git diff --check` passed. Visual viewport review remains pending.
 * **Branch:** `style/web/b1-admin-layout-reference` (uncommitted).
 
+### `[2026-12-15 23:30 PHT]` — Add the public website alongside the staff portal
+* **Category:** `Feat`
+* **Summary:** Imported the existing Next.js public landing codebase into `public-site/`, preserving its pages, content and assets. Added a static export and combined it with the existing Vite staff client so `/` opens the public site while `/admin` and `/verifier` remain staff entry points. Added Next route-data aliases for static client navigation and adjusted the landing metadata to describe the current preview accurately.
+* **Files changed:** `public-site/`, `scripts/assemble-web.mjs`, `scripts/preview-web.mjs`, `vercel.json`, `package.json`, `.gitignore`, `client/src/App.jsx`, `client/index.html`, `docs/screenshots/public-landing-desktop.png`, `docs/screenshots/public-landing-mobile.png`, `README.md`, `GUIDE.md`, `CODEMAP.md`, `client/README.md`, and `LOG.md`.
+* **Validation:** Locked installs completed. `rtk npm run build:web`, `rtk npm run lint --prefix public-site`, `rtk npm run lint`, and `git diff --check` passed. The Next export generated 15 static pages. Playwright checked the combined site at `/` (1440, 390, 360, 768 px), `/map` (360), `/plants` (390), `/plants/lagundi` (768), `/scan` (390), `/admin` (1440, 390), and `/verifier` (1440, 390), with direct loads, page headings, visible image status, and no horizontal overflow. Map-to-scan client navigation worked. Chrome DevTools checked `/`, `/map`, `/admin`, and `/verifier`; after fixing exported route-data aliases, Console had no errors or warnings and Network had no failed requests. Agent-browser checked the public home at 1440 and 390 px; the 390 px screenshot and interactive snapshots matched the existing design. The staff apps are still illustrative previews without authentication; final app download links, support destination, published catalog data, and institutional credits remain release inputs. Vercel deployment was not changed or tested.
+* **Branch:** `feat/web/public-landing` from `dev`.
+
+### `[2026-12-16 01:19 PHT]` — Audit PR requirements and add web validation check
+* **Category:** `Chore`
+* **Summary:** Audited PR #10 against `INSTRUCTIONS.md` and the required PR template. Added a pull-request workflow that installs both locked apps, lints both, and builds the combined website. Expanded Admin Review Queue and Verifier dashboard viewport checks to the repository's required desktop, tablet, and phone widths. The public design has no current Figma frame set; Harry confirmed Figma work comes later. No Jira ticket was supplied for this request. Both are recorded as not applicable to this integration review rather than treated as completed comparisons or a fabricated ticket.
+* **Files changed:** `.github/workflows/web-validation.yml`, `CODEMAP.md`, `README.md`, and `LOG.md`.
+* **Validation:** Playwright direct loads at 1440×900, 1920×1080, 1600×900, 1366×768, 768×900, and 390×844 for `/admin/review` and `/verification`; both had headings, visible actions, and zero horizontal overflow. At 1366×768, a 75% CSS zoom inspection showed the rail, text, controls, and actions without clipping or overflow. The existing implementation has no active localization layer, so three-language validation does not yet apply. CI status is pending this commit's GitHub run.
+* **Branch:** `feat/web/public-landing` from `dev`.
+
 ## 📝 Entry Template (Copy & Paste for Future Updates)
 
 ```markdown
