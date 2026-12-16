@@ -15,6 +15,24 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-16 PHT — Resolve PR #12 verifier feedback
+
+* **Author / Contributor:** Mark (cwossant), with Codex
+* **Category:** Fix
+* **Branch / Commit Ref:** `feat/web/add-plant`
+* **Summary:** Isolated route state, applied toxic-only requirements conditionally, counted each readiness criterion once, restored the submitted snapshot and updated error recovery. Aligned header actions, notices and confirmation copy with the nine Add Plant frames. Reconciled the staff guide and code map with the combined public/staff build.
+* **Validation:** Staff lint, production build and diff whitespace checks passed. Vite retained the existing bundle-size warning. Chromium exercised the module states, desktop widths 1366, 1440, 1600 and 1920, tablet 768 and phone 390, and a simulated 75% desktop zoom. Screenshots are under `docs/screenshots/add-plant-*.webp`. Staff UI is English-only. Browser fixtures use illustrative local records.
+
+### 2026-12-16 — AD-2.2 Add Plant local preview
+
+* **Author / Contributor:** Mark (cwossant), with Codex
+* **Category:** Feature / review fix
+* **Branch / Commit Ref:** `feat/web/add-plant`
+
+- Added the new-plant editor route and isolated browser-local draft and submission data. Reused the shared editor and source picker, added required-field and evidence checks, toxicity selection, duplicate notice, leave confirmation, save failure feedback, and an illustrative Admin-review outcome.
+- Firefox verified the initial form, validation gate, save, unsaved navigation destination, revision route rendering, seeded ready state, confirmation, submitted outcome, and simulated browser-storage save failure. ESLint, client build and diff checks passed. The build reports a bundle-size warning.
+- Integration with PR #11 conflicts in `client/src/pages/Catalog.jsx`; resolve the Add Plant entry point after that PR merges. Figma parity, full responsive and three-language checks, backend integration, and complete Oleander regression remain open.
+
 ### 2026-12-16 PHT — Resolve PR #11 verifier feedback
 
 * **Author / Contributor:** Mark (cwossant), with Codex

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
 import { pickerSources } from '../sources/library'
 import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } from '../admin-workflow/workflowUi'
@@ -79,7 +79,7 @@ function SectionEvidence({ sourceOptions, links = {}, label, onOpen }) {
   )
 }
 
-function ProfilePreview({ draft, image, mode, onMode, checks, openPanels, onToggle }) {
+function ProfilePreview({ newPlant, draft, image, mode, onMode, checks, openPanels, onToggle }) {
   const scrollRef = useRef(null)
   const [scrollIndicator, setScrollIndicator] = useState({ visible: false, top: 0, size: 100 })
 
@@ -119,12 +119,12 @@ function ProfilePreview({ draft, image, mode, onMode, checks, openPanels, onTogg
           {image ? <img className="staff-profile-image" src={image} alt={draft.english || 'Draft plant'} /> : (
             <div className="staff-profile-placeholder"><img src={emptyPhoto} alt="" />No image uploaded</div>
           )}
-          <h3>{draft.english || 'Unnamed plant'}{draft.tagalog.trim() && <span className="staff-tagalog"> ({draft.tagalog.trim()})</span>}</h3>
+          <h3>{draft.english || (newPlant ? 'Add plant' : 'Unnamed plant')}{draft.tagalog.trim() && <span className="staff-tagalog"> ({draft.tagalog.trim()})</span>}</h3>
           <p className="staff-scientific">{draft.scientific}</p>
-          <div className="staff-notice staff-danger">
+          {draft.toxic !== null && draft.toxic !== false && <div className="staff-notice staff-danger">
             <img src={profileWarning} alt="" />
             <div><strong>Toxic plant</strong><p>{draft.warning || warningTemplate}</p></div>
-          </div>
+          </div>}
           {mode === 'Full' && <div className="staff-profile-copy"><p>{draft.summary}</p><p>{draft.description}</p><p>{draft.habitat}</p></div>}
           <p className="staff-caption">Overview · Care · Sources</p>
         </div>
@@ -153,12 +153,31 @@ function ProfilePreview({ draft, image, mode, onMode, checks, openPanels, onTogg
   )
 }
 
-export default function PlantEditor({ revision = false }) {
+export default function PlantEditor({ revision = false, newPlant = false }) {
+  const navigate = useNavigate()
   const sourceOptions = pickerSources()
   const [confirmRevision, setConfirmRevision] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const [previousSubmission] = useState(() => {
+    if (!newPlant) return null
+    try {
+      const record = JSON.parse(localStorage.getItem('geoflora:new-plant-submission:v1'))
+      return record?.stage === 'awaiting-admin' && record.draft ? record : null
+    } catch { return null }
+  })
+  const [submitted, setSubmitted] = useState(Boolean(previousSubmission))
+  const [submittedAt, setSubmittedAt] = useState(previousSubmission?.at)
   const [submitError, setSubmitError] = useState('')
+  const [confirmLeave, setConfirmLeave] = useState(false)
+  const [leaveDestination, setLeaveDestination] = useState('/catalog')
+  const [validation, setValidation] = useState(false)
   const [draft, setDraft] = useState(() => {
+    if (newPlant) {
+      const blank = Object.fromEntries(Object.entries(initialDraft).map(([key, value]) =>
+        [key, typeof value === 'string' ? '' : Array.isArray(value) ? [] : {}]))
+      try {
+        return { ...blank, toxic: null, wholePlant: false, ...(previousSubmission?.draft ?? JSON.parse(localStorage.getItem('geoflora:new-plant:v1') || '{}')) }
+      } catch { return { ...blank, toxic: null, wholePlant: false } }
+    }
     if (!revision) return readDraft()
     try {
       const saved = JSON.parse(localStorage.getItem('geoflora:oleander-revision:v1'))
@@ -177,16 +196,29 @@ export default function PlantEditor({ revision = false }) {
   const [imageError, setImageError] = useState('')
   const [editUse, setEditUse] = useState(Boolean(draft.reportedUses))
   const dirty = draft !== savedDraft
-  const toxic = draft.toxic !== false
-  const safetyLinked = toxic && Object.hasOwn(draft.evidence.safety ?? {}, 'sample')
+  const toxic = draft.toxic === true || (!newPlant && draft.toxic !== false)
+  const validEvidence = id => sourceOptions.some(source => !source.status && Object.hasOwn(draft.evidence[id] ?? {}, source.id))
+  const safetyLinked = toxic && (newPlant ? validEvidence('safety') : Object.hasOwn(draft.evidence.safety ?? {}, 'sample'))
   const checks = [
     [Boolean(draft.english.trim() && draft.tagalog.trim() && draft.scientific.trim() && draft.plantParts.length), 'Names complete', 'Names or plant parts missing'],
     [Boolean(draft.summary.trim()), 'Brief summary written', 'Brief summary missing'],
-    [safetyLinked, 'Safety source linked', 'Safety source missing'],
-    [Boolean(draft.warning.trim()), 'Toxic warning present', 'Toxic warning missing'],
+    ...newPlant ? [[draft.toxic !== null, 'Toxicity selected', 'Select toxicity']] : [],
+    ...newPlant ? [
+      [Boolean(draft.description.trim() && draft.habitat.trim()), 'Overview complete', 'Overview details missing'],
+      [validEvidence('basic') && validEvidence('overview'), 'Required sources linked', 'Basic information or overview source missing'],
+    ] : [],
+    ...(newPlant && toxic ? [[draft.wholePlant === true, 'Toxic parts selected', 'Select toxic parts']] : []),
+    ...(!newPlant || toxic ? [
+      [safetyLinked, 'Safety source linked', 'Safety source missing'],
+      [Boolean(draft.warning.trim()), 'Toxic warning present', 'Toxic warning missing'],
+    ] : []),
   ]
-  const completionItems = [...checks.map(([done]) => done), Boolean(draft.description.trim()),
-    Boolean(draft.habitat.trim()), Boolean(Object.keys(draft.evidence.basic ?? {}).length)]
+  const readyToSubmit = checks.every(([done]) => done)
+  const duplicate = newPlant && [draft.english, draft.scientific].some(value =>
+    [initialDraft.english, initialDraft.scientific].some(existing => value.trim().toLowerCase() === existing.toLowerCase()))
+  const completionItems = checks.map(([done]) => done)
+  if (!newPlant) completionItems.push(Boolean(draft.description.trim()), Boolean(draft.habitat.trim()),
+    Boolean(Object.keys(draft.evidence.basic ?? {}).length))
   const completion = Math.round(completionItems.filter(Boolean).length / completionItems.length * 100)
   const hasEvidence = id => Boolean(Object.keys(draft.evidence[id] ?? {}).length)
   const optionalStatus = (filled, id) => !filled ? { kind: 'optional', label: 'Optional' } : hasEvidence(id)
@@ -198,8 +230,8 @@ export default function PlantEditor({ revision = false }) {
     overview: requiredStatus(draft.summary.trim() && draft.description.trim() && draft.habitat.trim(), hasEvidence('overview')),
     care: optionalStatus(['planting', 'light', 'water', 'soil', 'maintenance', 'pests', 'harvest', 'leaves', 'fruit'].some(key => draft[key].trim()), 'care'),
     uses: optionalStatus(Boolean(draft.reportedUses.trim()), 'uses'),
-    safety: requiredStatus(draft.warning.trim(), safetyLinked),
-    sources: safetyLinked && hasEvidence('basic') && hasEvidence('overview')
+    safety: newPlant && draft.toxic === false ? { kind: 'complete', label: 'Complete' } : requiredStatus(draft.warning.trim(), safetyLinked),
+    sources: (newPlant && draft.toxic === false || safetyLinked) && hasEvidence('basic') && hasEvidence('overview')
       ? { kind: 'complete', label: 'Complete' } : { kind: 'missing', label: 'Needs source' },
     notes: { kind: 'optional', label: revision ? '1 note' : 'No notes' },
   }
@@ -266,13 +298,42 @@ export default function PlantEditor({ revision = false }) {
 
   function saveDraft() {
     try {
-      localStorage.setItem(draftKey, JSON.stringify(draft))
+      localStorage.setItem(newPlant ? 'geoflora:new-plant:v1' : draftKey, JSON.stringify(draft))
       setSavedDraft(draft)
-      setSaveStatus('Draft saved on this browser.')
+      setSaveStatus('saved')
     } catch {
-      setSaveStatus('Draft could not be saved. Check your browser storage and try again.')
+      setSaveStatus('error')
     }
   }
+
+  function newPlantFeedback() {
+    if (saveStatus === 'error') return {
+      title: 'Draft could not be saved', text: 'Your changes are still shown. Try saving again before leaving this page.',
+      tone: 'warning', action: 'Try saving again', onClick: saveDraft,
+    }
+    if (saveStatus === 'saved') return {
+      title: 'Draft saved', text: 'Your illustrative draft is saved. It has not been submitted for review.',
+      action: 'Continue editing', onClick: () => setSaveStatus(''),
+    }
+    if (duplicate) return {
+      title: 'Possible existing plant', text: 'An Oleander record already exists. Review it before creating another plant entry.',
+      tone: 'warning', action: 'Open existing Oleander', to: '/catalog/oleander/edit',
+    }
+    if (readyToSubmit) return {
+      title: 'Ready for review', text: 'Required content and sample evidence are present. Submission sends the draft to Admin review.',
+    }
+    if (validation) return {
+      title: 'Complete the required fields', text: 'Enter required names, summary and linked evidence. Toxic plants also require toxic parts and warning text.',
+      tone: 'warning', action: 'Return to form', onClick: () => setValidation(false),
+    }
+    return {
+      title: 'New plant draft', text: 'Start with names and taxonomy. All content in this prototype is illustrative.',
+      action: 'Check required fields', onClick: () => setValidation(true),
+    }
+  }
+  const feedback = newPlant ? newPlantFeedback() : null
+  const saveMessage = saveStatus === 'saved' ? 'Draft saved on this browser.' :
+    saveStatus === 'error' ? 'Draft could not be saved. Check your browser storage and try again.' : ''
 
   function chooseImage(file) {
     if (!file) return
@@ -293,7 +354,7 @@ export default function PlantEditor({ revision = false }) {
     const Control = multiline ? 'textarea' : 'input'
     return (
       <label className="staff-field">{label}
-        <Control name={name} autoComplete="off" value={draft[name]} onChange={event => update(name, event.target.value)} {...props} />
+        <Control name={name} autoComplete="off" aria-invalid={newPlant && validation && props.required && !draft[name].trim() || undefined} value={draft[name]} onChange={event => update(name, event.target.value)} {...props} />
       </label>
     )
   }
@@ -301,6 +362,14 @@ export default function PlantEditor({ revision = false }) {
   const evidence = (id, label) => <SectionEvidence sourceOptions={sourceOptions} label={label} links={draft.evidence[id]} onOpen={() => setPicker(id)} />
   const backLabel = 'Back to Plant Data'
   const goBack = event => {
+    if (newPlant && dirty) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+      event.preventDefault()
+      const target = event.currentTarget.href
+      setLeaveDestination(target ? new URL(target, window.location.href).pathname : '/catalog')
+      setConfirmLeave(true)
+      return
+    }
     if (dirty && !window.confirm('Leave this page and discard unsaved changes?')) event.preventDefault()
   }
 
@@ -308,7 +377,8 @@ export default function PlantEditor({ revision = false }) {
     <StaffShell area="Review Queue">
       <Breadcrumb area="Review Queue" to="/admin/review" current="Catalog review" />
       <Link className="staff-button" to="/admin/review">Back to Review Queue</Link>
-      <PageTitle title="Oleander" description="Nerium oleander · Catalog entry · Sample record" />
+      <PageTitle title={newPlant ? draft.english : 'Oleander'} description={newPlant ? draft.scientific + ' · Illustrative submitted record' : 'Nerium oleander · Catalog entry · Sample record'} />
+      {newPlant ? <Notice tone="info" title="Plant submitted">The illustrative draft is awaiting Admin review. It is not published.</Notice> : <>
       <Notice tone="info" title="Revision resubmitted">Oleander is awaiting Verifier review. Safety source and reviewer note are included.</Notice>
       <Panel title="Review status" extra={<Badge tone="info">Awaiting verifier</Badge>}>
         <p><strong>Harry · Admin</strong></p>
@@ -317,6 +387,26 @@ export default function PlantEditor({ revision = false }) {
         <div className="staff-evidence-row"><Evidence>Sample et al. · 2025 · p. 14</Evidence><Evidence>Sample et al. · 2025 · {draft.evidence.safety.sample}</Evidence></div>
         <p className="staff-caption">Publish becomes available only after the Verifier approves.</p>
       </Panel>
+      </>}
+      {newPlant && <Panel title="Review status" extra={<Badge tone="info">Awaiting admin</Badge>}>
+        <div className="staff-notice staff-neutral"><div><strong>Harry · Admin</strong>
+          {submittedAt && <p><time dateTime={submittedAt}>{new Date(submittedAt).toLocaleString()}</time></p>}
+          <p>Submitted {draft.english} for Admin review.</p>
+        </div></div>
+        <div className="staff-evidence-row">{sourceOptions.flatMap(source => {
+          const locators = Object.values(draft.evidence).filter(links => Object.hasOwn(links, source.id)).map(links => links[source.id])
+          return [...new Set(locators)].map(locator => <EvidenceChip key={source.id + locator} source={source} locator={locator} />)
+        })}</div>
+        <p className="staff-caption">The review and Verifier approval process must finish before publishing.</p>
+      </Panel>}
+      {newPlant && <button className="staff-button" onClick={() => {
+        try {
+          localStorage.removeItem('geoflora:new-plant:v1')
+          localStorage.removeItem('geoflora:new-plant-submission:v1')
+          window.location.reload()
+        } catch { setSubmitError('Cannot start another draft. Check browser storage and try again.') }
+      }}>Start another draft</button>}
+      {submitError && <p role="alert">{submitError}</p>}
     </StaffShell>
   )
 
@@ -328,8 +418,8 @@ export default function PlantEditor({ revision = false }) {
       {sourceOptions.some(source => source.status === 'Problem found' && Object.values(draft.evidence).some(links => source.id in links)) && <p role="status" className="staff-notice staff-warning">A linked source has a reported problem. Review its details in Sources Library.</p>}
       <header className="staff-panel staff-editor-header">
         <div>
-          <div className="staff-title-row"><h1>{draft.english || 'Unnamed plant'}{draft.tagalog.trim() && <span className="staff-tagalog"> ({draft.tagalog.trim()})</span>}</h1><span className="staff-badge">Draft</span></div>
-          <p className="staff-scientific">{draft.scientific}</p>
+          <div className="staff-title-row"><h1>{draft.english || (newPlant ? 'Add plant' : 'Unnamed plant')}{draft.tagalog.trim() && <span className="staff-tagalog"> ({draft.tagalog.trim()})</span>}</h1><span className="staff-badge">Draft</span></div>
+          <p className="staff-scientific">{newPlant ? (draft.scientific || 'New draft') + ' · Illustrative record' : draft.scientific}</p>
           <div className="staff-completion">
             <label htmlFor="editor-completion">{completion}% complete</label>
             <progress id="editor-completion" aria-label="Draft completion" value={completion} max="100" />
@@ -337,23 +427,27 @@ export default function PlantEditor({ revision = false }) {
         </div>
         <div className="staff-header-actions">
           <div className="staff-button-row">
+            {newPlant && <Link className="staff-button" to="/catalog" onClick={goBack}>Back to Plant Data</Link>}
             <a className="staff-button" href="#profile-preview" onClick={event => {
               setOpenPanels(current => ({ ...current, profile: true }))
               focusHeading(event, 'profile-preview-heading')
             }}>Preview</a>
-            <button type="button" className="staff-button staff-primary" onClick={saveDraft}>Save draft</button>
-            <button type="button" className="staff-button" disabled={!revision || !checks.every(([done]) => done)} aria-describedby="submit-status" onClick={() => setConfirmRevision(true)}>{revision ? 'Resubmit for review' : 'Submit for review'}</button>
+            <button type="button" className={newPlant ? "staff-button" : "staff-button staff-primary"} onClick={saveDraft}>Save draft</button>
+            <button type="button" className={newPlant && readyToSubmit ? "staff-button staff-primary" : "staff-button"} disabled={(!revision && !newPlant) || !readyToSubmit} aria-describedby="submit-status" onClick={() => setConfirmRevision(true)}>{revision ? 'Resubmit for review' : 'Submit for review'}</button>
           </div>
-          <p className="staff-caption staff-warning-text" id="submit-status">{safetyLinked ? (revision ? 'Safety source ready for resubmission' : 'Review submission is unavailable in this preview.') : 'Safety source needed before submission'}</p>
-          <p className="staff-inline staff-caption"><img src={info} alt="" />{dirty ? 'Unsaved changes · Sample record' : 'Sample record'}</p>
-          <p className="staff-caption" role="status">{saveStatus}</p>
+          <p className="staff-caption staff-warning-text" id="submit-status">{newPlant ? (readyToSubmit ? 'Ready for review' : 'Complete required fields and link evidence before submitting') : safetyLinked ? (revision ? 'Safety source ready for resubmission' : 'Review submission is unavailable in this preview.') : 'Safety source needed before submission'}</p>
+          <p className="staff-inline staff-caption"><img src={info} alt="" />{dirty ? 'Unsaved changes' : saveStatus === 'saved' ? 'Draft saved' : newPlant ? 'Illustrative record' : 'Sample record'}</p>
+          {feedback?.to && <Link className="staff-button" to={feedback.to} onClick={goBack}>{feedback.action}</Link>}
+          {feedback?.onClick && <button type="button" className="staff-button" onClick={feedback.onClick}>{feedback.action}</button>}
+          {!newPlant && <p className="staff-caption" role="status">{saveMessage}</p>}
         </div>
       </header>
       {revision && <Notice tone={safetyLinked ? 'success' : 'info'} title={safetyLinked ? 'Revision ready · Oleander' : 'Changes requested · Oleander'}>{safetyLinked ? 'Safety source linked. Review the changes before resubmitting.' : 'Reviewer note: Add a reliable source for the toxic-plant warning before resubmitting.'}</Notice>}
-      <div className="staff-notice staff-danger">
+      {feedback && <Notice tone={feedback.tone || 'info'} title={feedback.title}>{feedback.text}</Notice>}
+      {toxic && <div className="staff-notice staff-danger">
         <img src={hazard} alt="" />
         <div><strong>Toxic plant</strong><p>A warning appears in the plant profile. Preparation notes are unavailable.</p></div>
-      </div>
+      </div>}
       <div className="staff-editor-grid">
         <nav className="staff-panel staff-sections" aria-label="Editor sections">
           <h2 className="staff-panel-title">Sections</h2>
@@ -446,8 +540,8 @@ export default function PlantEditor({ revision = false }) {
           </EditorSection>
           <EditorSection id="safety" title="Safety" status={sectionStatus.safety} description="Review the warning and link evidence before submitting."
             expanded={openSections.safety} onToggle={() => setOpenSections(current => ({ ...current, safety: !current.safety }))}>
-            <div className="staff-evidence-row"><strong className="staff-inline"><img src={safetyIcon} alt="" />Toxic plant</strong><select className="staff-button" aria-label="Toxic plant" value={toxic ? 'on' : 'off'} onChange={event => update('toxic', event.target.value === 'on')}><option value="on">On</option><option value="off">Off</option></select></div>
-            <div className="staff-inline"><strong>Toxic parts *</strong><label className="staff-part"><input type="checkbox" checked={draft.wholePlant !== false} onChange={event => update('wholePlant', event.target.checked)} />Whole plant</label></div>
+            <div className="staff-evidence-row"><strong className="staff-inline"><img src={safetyIcon} alt="" />Toxic plant</strong><select className="staff-button" aria-label="Toxic plant" value={newPlant && draft.toxic === null ? '' : toxic ? 'on' : 'off'} onChange={event => update('toxic', event.target.value === '' ? null : event.target.value === 'on')}>{newPlant && <option value="">Select</option>}<option value="on">On</option><option value="off">Off</option></select></div>
+            <div className="staff-inline"><strong>Toxic parts {toxic && '*'}</strong><label className="staff-part"><input type="checkbox" disabled={newPlant && !toxic} checked={draft.wholePlant !== false} onChange={event => update('wholePlant', event.target.checked)} />Whole plant</label></div>
             {toxic ? field('warning', 'Warning text *', { multiline: true, required: true }) : <p className="staff-caption">Warning fields are inactive while Toxic plant is Off.</p>}
             {toxic && <div><button type="button" className="staff-button" onClick={() => update('warning', warningTemplate)}>Insert template</button></div>}
             {field('cautions', 'Who should be careful', { multiline: true, placeholder: 'Add sourced notes when applicable.' })}
@@ -455,7 +549,7 @@ export default function PlantEditor({ revision = false }) {
           </EditorSection>
           <EditorSection id="sources" title="Sources" status={sectionStatus.sources} description="Review evidence across this draft."
             expanded={openSections.sources} onToggle={() => setOpenSections(current => ({ ...current, sources: !current.sources }))}>
-            {!safetyLinked && <div className="staff-notice staff-warning">
+            {(!newPlant || toxic) && !safetyLinked && <div className="staff-notice staff-warning">
               <img src={sourceWarning} alt="" /><div><strong>Safety source needed</strong><p>Link evidence to the Safety section before submitting for review.</p></div>
             </div>}
             {sections.flatMap(([id, label]) => sourceOptions.filter(source => source.id in (draft.evidence[id] ?? {})).map(source => (
@@ -479,25 +573,29 @@ export default function PlantEditor({ revision = false }) {
             <Link className="staff-button" to="/catalog" onClick={goBack}>{backLabel}</Link>
             <button type="button" className="staff-button staff-primary" onClick={saveDraft}>Save draft</button>
           </div>
-          <p className="staff-caption" aria-hidden="true">{saveStatus}</p>
+          <p className="staff-caption" aria-hidden="true">{saveMessage}</p>
         </div>
-        <ProfilePreview draft={draft} image={image} mode={preview} onMode={setPreview} checks={checks}
+        <ProfilePreview newPlant={newPlant} draft={draft} image={image} mode={preview} onMode={setPreview} checks={checks}
           openPanels={openPanels} onToggle={id => setOpenPanels(current => ({ ...current, [id]: !current[id] }))} />
       </div>
-      {confirmRevision && <ActionDialog title="Resubmit Oleander for review?" confirm="Send to Verifier" onClose={() => setConfirmRevision(false)} error={submitError} onConfirm={() => {
-        if (!checks.every(([done]) => done)) return
+      {confirmRevision && <ActionDialog title={newPlant ? 'Submit this plant for review?' : 'Resubmit Oleander for review?'} confirm={newPlant ? 'Submit for review' : 'Send to Verifier'} onClose={() => setConfirmRevision(false)} error={submitError} onConfirm={() => {
+        if (!readyToSubmit) return
         try {
-          localStorage.setItem(draftKey, JSON.stringify(draft))
-          localStorage.setItem('geoflora:oleander-revision:v1', JSON.stringify({ draft, stage: 'awaiting-verifier', at: new Date().toISOString() }))
+          localStorage.setItem(newPlant ? 'geoflora:new-plant:v1' : draftKey, JSON.stringify(draft))
+          const at = new Date().toISOString()
+          localStorage.setItem(newPlant ? 'geoflora:new-plant-submission:v1' : 'geoflora:oleander-revision:v1', JSON.stringify({ draft, stage: newPlant ? 'awaiting-admin' : 'awaiting-verifier', at }))
+          setSubmittedAt(at)
+          setSubmitError('')
           setSavedDraft(draft)
           setConfirmRevision(false)
           setSubmitted(true)
           window.scrollTo(0, 0)
-        } catch { setSubmitError('Revision could not be saved. Check browser storage and try again.') }
+        } catch { setSubmitError(newPlant ? 'Plant could not be submitted. Check browser storage and try again.' : 'Revision could not be saved. Check browser storage and try again.') }
       }}>
-        <p>The revised entry returns to the Verifier with the linked safety source and reviewer note.</p>
-        <div className="staff-evidence-row"><Badge tone="warning">Changes requested</Badge><img src={arrow} alt="to" /><Badge tone="info">Awaiting verifier</Badge></div>
+        <p>{newPlant ? 'The draft will enter Admin review. It will not be published by this action.' : 'The revised entry returns to the Verifier with the linked safety source and reviewer note.'}</p>
+        {!newPlant && <div className="staff-evidence-row"><Badge tone="warning">Changes requested</Badge><img src={arrow} alt="to" /><Badge tone="info">Awaiting verifier</Badge></div>}
       </ActionDialog>}
+      {confirmLeave && <ActionDialog dismissLabel="Keep editing" title="Leave without saving?" confirm="Discard changes" destructive onClose={() => setConfirmLeave(false)} onConfirm={() => { setConfirmLeave(false); navigate(leaveDestination) }}><p>Unsaved changes will be lost. Stay here to continue editing or discard the changes.</p></ActionDialog>}
       {picker && <SourcePicker onNavigate={goBack} section={sections.find(([id]) => id === picker)?.[1]} existing={draft.evidence[picker] ?? (revision && picker === 'safety' ? { sample: 'p. 21' } : {})}
         onClose={() => setPicker(null)} onLink={links => { changeEvidence(picker, links); setPicker(null) }} />}
     </StaffShell>

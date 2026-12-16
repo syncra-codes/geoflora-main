@@ -109,6 +109,8 @@ geoflora-web-backend/
 
 ## Key Data Flows
 
+- `/catalog/new` renders the shared `PlantEditor` in Add Plant mode. Browser storage keeps its draft (`geoflora:new-plant:v1`) and submitted snapshot (`geoflora:new-plant-submission:v1`) separate from Oleander. The Admin-review result is local to the browser.
+
 1. **Authentication:** Client → POST /api/auth/register|login → Server validates → JWT returned → Stored client-side
 2. **Flora CRUD:** Client → /api/flora/* → Server validates RBAC → Mongoose queries MongoDB Atlas
 3. **Submissions:** Client → POST /api/submissions → Server stores → Review queue → Verification

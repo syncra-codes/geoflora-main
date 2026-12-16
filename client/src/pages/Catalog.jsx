@@ -76,11 +76,11 @@ export default function Catalog() {
   return <StaffShell area="Plant Data">
     <Breadcrumb area="Admin" to="/admin" current="Plant Data" />
     <PageTitle title="Plant Data" description="Manage plant drafts, evidence and review status." />
-    <div className="staff-inline"><button className="staff-button staff-primary" disabled title="Add Plant is unavailable in this preview">Add plant</button></div>
+    <div className="staff-inline"><Link className="staff-button staff-primary" to="/catalog/new">Add plant</Link></div>
     {empty || error ? <section className="staff-panel catalog-message">
       <strong role="status">{error ? 'Plant Data could not be loaded' : 'No plants yet'}</strong>
       <p>{error ? 'Try again. Existing drafts have not been changed.' : 'Add the first plant and save a draft before submitting for review.'}</p>
-      {error ? <button className="staff-button" onClick={() => setParams({})}>Try again</button> : <button className="staff-button" disabled>Add plant</button>}
+      {error ? <button className="staff-button" onClick={() => setParams({})}>Try again</button> : <Link className="staff-button" to="/catalog/new">Add plant</Link>}
     </section> : <PlantList />}
   </StaffShell>
 }
