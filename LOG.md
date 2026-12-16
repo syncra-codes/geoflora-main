@@ -33,6 +33,24 @@
 - Firefox verified the initial form, validation gate, save, unsaved navigation destination, revision route rendering, seeded ready state, confirmation, submitted outcome, and simulated browser-storage save failure. ESLint, client build and diff checks passed. The build reports a bundle-size warning.
 - Integration with PR #11 conflicts in `client/src/pages/Catalog.jsx`; resolve the Add Plant entry point after that PR merges. Figma parity, full responsive and three-language checks, backend integration, and complete Oleander regression remain open.
 
+### 2026-12-16 PHT — Resolve PR #11 verifier feedback
+
+* **Author / Contributor:** Mark (cwossant), with Codex
+* **Category:** Fix
+* **Branch / Commit Ref:** `feat/web/plant-data-list`
+* **Summary:** Scoped desktop widths to column headers, computed the footer from visible rows, and disabled reset at defaults. Confirmed the Figma Open interaction on 451:6291 targets 24:108, the existing Oleander editor. Reconciled the staff guide and README with the combined public/staff build.
+* **Validation:** Staff lint, production build and diff whitespace checks passed. Vite retained the existing bundle-size warning. Chromium exercised the module states, desktop widths 1366, 1440, 1600 and 1920, tablet 768 and phone 390, and a simulated 75% desktop zoom. Screenshots are under `docs/screenshots/plant-data-*.webp`. Staff UI is English-only. Browser fixtures use illustrative local records.
+
+### 2026-12-15 — AD-2.1 Plant Data local review
+
+* **Author / Contributor:** Mark (cwossant), with Codex
+* **Category:** Feature / review fix
+* **Branch / Commit Ref:** `feat/web/plant-data-list`
+
+Updated Catalog.jsx, catalog.css and the repository guides for Harry’s list, filtered, no-results, empty and load-error frames. Uses illustrative data and the shared staff shell. Add Plant awaits AD-2.2. ESLint and client production build passed (bundle-size warning). Headless Firefox exercised search, clear and retry. All five states fit 1440 px and 390 px viewports without horizontal overflow. English preview only. User visual acceptance and PR review pending.
+
+Rechecked the five Figma prototype interaction sets. Adjusted the desktop table column proportions to match the design. Firefox verified each filter and reset, plus navigation to the existing Oleander editor. Add Plant and sign-out depend on separate flows; list, empty and error states use sample preview data. Three-language testing, backend integration, and complete visual acceptance remain open.
+
 ### 2026-12-13 PHT — Harry AD-4 Sources Library
 
 * Implemented the seven AD-4 frames on `feat/web/sources-library` for local review. The staff rail and editor picker now open the library. Illustrative source changes persist in browser storage, and a reported problem on the sample safety citation blocks its local release.
