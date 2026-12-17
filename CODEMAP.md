@@ -64,6 +64,8 @@ geoflora-web-backend/
 ## Module Responsibilities
 
 ### Client (Frontend)
+
+The Admin route /admin/access/:step in App.jsx uses components/StaffAccess.jsx and access.css. StaffShell opens the shared confirmation dialog. The form handles validation in memory, with no password storage or network submission.
 - **components/AppShell.jsx** — Original portal scaffold retained as reference
 - **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
 - **components/PageHeader.jsx** — Page title/subtitle component

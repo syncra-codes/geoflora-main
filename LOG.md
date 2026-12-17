@@ -15,6 +15,15 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-17 PHT — AD-AUTH Admin authentication
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/admin-auth`
+* **Summary:** Admin staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /admin/access/sign-in. The Admin route /admin/access/:step in App.jsx uses components/StaffAccess.jsx and access.css. StaffShell opens the shared confirmation dialog. The form handles validation in memory, with no password storage or network submission. Updated the staff guide, README, code map and screenshots.
+* **Validation:** Exercised all 15 UI states, password visibility, invalid and valid setup, recovery, workspace entry, sign-out cancellation and confirmation. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Session outcomes are preview routes. Real sign-in, password updates, authorization and session management require backend support.
+* **Figma:** Harry split 657:11083, 657:11116, 657:11157, 657:11198, 657:11231, 657:11260, 657:11289, 657:11319, 657:11353, 657:11395, 657:11422, 657:11451, 657:11480, 657:11507, 657:11528.
+
 ### 2026-12-16 PHT — Resolve PR #12 verifier feedback
 
 * **Author / Contributor:** Mark (cwossant), with Codex
