@@ -15,6 +15,15 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-17 PHT — VR-AUTH Verifier authentication
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/verifier-auth`
+* **Summary:** Verifier staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /verification/access/sign-in. The Verifier route /verification/access/:step in App.jsx uses components/StaffAccess.jsx and access.css. VerifierShell opens the shared confirmation dialog. The form handles validation in memory, with no password storage or network submission. Updated the staff guide, README, code map and screenshots.
+* **Validation:** Exercised all 15 UI states, password visibility, invalid and valid setup, recovery, workspace entry, sign-out cancellation and confirmation. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Session outcomes are preview routes. Real sign-in, password updates, authorization and session management require backend support.
+* **Figma:** Harry split 657:11547, 657:11580, 657:11621, 657:11662, 657:11695, 657:11724, 657:11753, 657:11783, 657:11817, 657:11859, 657:11886, 657:11915, 657:11944, 657:11971, 657:11992.
+
 ### 2026-12-16 PHT — Resolve PR #12 verifier feedback
 
 * **Author / Contributor:** Mark (cwossant), with Codex

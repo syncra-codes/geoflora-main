@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import SourcesLibrary from './pages/sources/SourcesLibrary'
+import StaffAccess from './components/StaffAccess'
 import Catalog from './pages/Catalog'
 import PlantEditor from './pages/plant-editor/PlantEditor.jsx'
 import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
@@ -14,6 +15,8 @@ function App() {
         <Route path="/catalog/new" element={<PlantEditor key="new" newPlant />} />
         <Route path="/map" element={<Navigate to="/catalog" replace />} />
         <Route path="/verification/*" element={<VerifierWorkflow />} />
+        <Route path="/verification/access/:step" element={<StaffAccess role="Verifier" base="/verification/access"
+          account="bruce@example.test" workspace="/verification" headline={['Plant knowledge.', 'Thoughtfully verified.']} />} />
         <Route path="/verifier/*" element={<Navigate to="/verification" replace />} />
         <Route path="/admin" element={<Navigate to="/admin/review" replace />} />
         <Route path="/catalog/oleander/edit" element={<PlantEditor key="edit" />} />
