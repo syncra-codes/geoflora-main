@@ -28,6 +28,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `/verification` — Bruce B1 Verifier dashboard
 - `/verification/queue` and `/verification/queue/gis` — Catalog and GIS review queues
 - `/verification/entry/oleander` and `/verification/record/rizal` — Sample entry and distribution reviews
+- `/admin/texts` — Source picker and shared app texts
 
 The Verifier preview saves its sample checks, comments, and decisions in browser storage. It has no Verifier API integration or cross-role Admin state sync yet. See the root [GUIDE.md](../GUIDE.md#staff-frontend-preview) for the walkthrough and status variants.
 

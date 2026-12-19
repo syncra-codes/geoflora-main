@@ -216,6 +216,15 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
 
 ### `[2026-12-11 20:17 PHT]` — Add Oleander staff editor and source picker
 
+#### 2026-12-19 PHT — AD-4 Source picker and shared app texts
+
+* **Contributor:** Mark (cwossant) with Codex · `feat/web/source-picker-templates`
+* **Changes:** Create a citation inside the editor picker without losing draft changes. Manage illustrative warning templates separately at `/admin/texts`. Updated client/src/pages/sources/SharedTexts.jsx and plant-editor/SourcePicker.jsx, related styles, both READMEs, GUIDE, CODEMAP and screenshots. Harry split 1071:14937, 1071:14947, 1071:15160.
+* **Validation:** Verified cancel, required fields, failed storage writes, selection, linking, template creation, reload and clear filters. Both lint tasks and combined build passed with the existing Vite chunk advisory. English-only preview.
+* **Scope:** The Figma template buttons target legacy source overlays. The preview uses the green template form and opens warning details instead of citation data. Saving a citation shows Source saved inside the picker and selects it for linking. Templates use separate browser storage. Existing profile warnings remain unchanged. Severity choices are illustrative.
+
+#### Original implementation
+
 * **Author / Contributor:** Harry (with Codex)
 * **Category:** `Feat`
 * **Summary:** Implemented the first approved staff frontend slice from Harry's Figma page. Catalog opens the sample Oleander editor at `/catalog/oleander/edit`. It supports section navigation, an editable draft, brief and full profile previews, citation search and linking, and browser-local draft saving.

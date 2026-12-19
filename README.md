@@ -43,6 +43,7 @@ Bruce's B1 Verifier frontend preview starts at `/verification`. It follows the a
 * **Geospatial Provenance & Abundance Mapping:** Visualizes where medicinal plants originate and tracks regional distribution densities across Luzon provinces using Mapbox GL JS, Turf.js, and administrative shapefiles.
 * **Expert Verification Queue:** Structured moderation workflow for researchers and curators to validate leaf submissions pre-screened by the mobile app's computer vision model (MobileNetV3).
 * **Medicinal Flora Catalog Management:** Full CRUD interface for managing taxonomic data, local vernacular names, traditional therapeutic preparations, plant parts utilized, and regional abundance metrics.
+* **Source picker and shared app texts:** Create a citation inside the editor picker without losing draft changes. Manage illustrative warning templates separately at `/admin/texts`.
 * **Privacy & Security by Design:**
   * **Three-Tier Role-Based Access Control (RBAC):** Distinct permission scopes for standard users (`User`), botanical verifiers (`Conservationist`/`Curator`), and system administrators (`Admin` with planned TOTP 2FA).
   * **Automated EXIF Stripping & Coordinate Masking:** Removes sensitive device metadata upon upload and enforces server-side coordinate masking on public-facing spatial endpoints.
