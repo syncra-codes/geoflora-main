@@ -11,6 +11,17 @@
 > **Project:** *GeoFlora: A Geospatial Information System and Mobile Catalog for Philippine Medicinal Flora with Computer Vision-Based Leaf Species Identification*  
 > **Conventions:** All timestamps are recorded in Philippine Standard Time (`UTC+8`). Entries are ordered chronologically from the newest update at the top (or reverse-chronologically as the team prefers).
 
+### 2026-12-19 PHT — AD-5.3 Oregano GIS review
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/gis-record-review`
+* **Summary:** Oregano GIS review at `/admin/review/gis`.
+* **Files:** Under `client/src/pages/admin-workflow/`, AdminWorkflow.jsx, GisReview.jsx, gisReview.css, gisDecision.js. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/gis-review-*.webp`.
+* **Figma:** Harry split 853:11816.
+* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Check the four criteria and send the sample to verification. In a fresh tab, try returning with an empty note, then supply a note. Reload to confirm that a saved decision cannot be repeated.
+* **Scope:** Uses session storage only. AD-5 supplies notification delivery previews and AD-5.1 displays the decision in GIS. No precise coordinates or live handoff.
+
 ---
 
 ## 📋 Changelog Entries
