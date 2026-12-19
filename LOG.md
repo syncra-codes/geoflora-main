@@ -43,6 +43,15 @@
 
 ### 2026-12-16 — AD-2.2 Add Plant local preview
 
+#### 2026-12-19 PHT — AD-2.2 Oleander editor states
+
+* **Contributor:** Mark (cwossant) with Codex · `feat/web/plant-editor-states`
+* **Changes:** Preview loading, retry, published draft editing, read-only access and saving on the existing Oleander editor. Updated client/src/pages/plant-editor/PlantEditor.jsx, oleander.js, editorStates.css and components/staff.css, related styles, both READMEs, GUIDE, CODEMAP and screenshots. Harry split 1070:14132, 1070:14538, 1071:13809, 1071:14185, 1071:14561.
+* **Validation:** Verified keyboard retry, read-only field restrictions, disclosure controls, published draft isolation, timer cleanup, Add Plant and revision routes. Reset the mobile preview offset so it no longer intercepts section taps. Both lint tasks and combined build passed with the existing Vite chunk advisory. English-only preview.
+* **Scope:** Loading and saving are 800 ms previews. Opening the saving URL never writes data. Published edits use a separate browser draft. Permissions and publication remain illustrative. Existing staff rail controls and counts are outside these frames’ implementation scope.
+
+#### Original implementation
+
 * **Author / Contributor:** Mark (cwossant), with Codex
 * **Category:** Feature / review fix
 * **Branch / Commit Ref:** `feat/web/add-plant`
