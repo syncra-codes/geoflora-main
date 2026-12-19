@@ -7,6 +7,17 @@
 - Lint and production client build passed. Browser interaction and visual checks remain pending; Playwright and Chrome DevTools MCP tools are unavailable in this session. No commit, push or PR.
 - Figma parity audit corrected Safety's On/Off control to a dropdown, Whole plant to a checkbox, revision draft restoration, toxicity-dependent warning controls, linked-source readiness notice, and local submission timestamp. Lint, build, and diff checks pass. A read-only merge-tree audit shows shared-file overlap with AD-4 in `App.jsx` and `PlantEditor.jsx`; the eventual branch must be rebased after AD-4 merges into `dev`.
 
+### 2026-12-19 PHT — AD-5 review notifications and crowd sighting triage
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/review-notifications-triage`
+* **Summary:** review notifications and crowd sighting triage at `/admin/review/triage`.
+* **Files:** Under `client/src/pages/admin-workflow/`, AdminWorkflow.jsx, ReviewFollowup.jsx, followup.css. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/followup-*.webp`.
+* **Figma:** Harry split 856:13855, 856:14041, 856:14225, 1071:15170, 1071:15321, 1071:15332.
+* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Open /admin/review/notification?preview=failed and retry. Verify queued then sent. In triage, toggle checks, add a comment and use Return with notes to open rejection. Test short notes, cancellation and confirmation.
+* **Scope:** Local examples only. No emails, live contributor updates or publication. The map destination is unavailable in the staff preview. AD-5.3 supplies GIS review and AD-5.1 supplies the queue.
+
 > **Repository Scope:** React Web Curation & GIS Portal (`/client`) and Node.js/Express REST API (`/server`).  
 > **Project:** *GeoFlora: A Geospatial Information System and Mobile Catalog for Philippine Medicinal Flora with Computer Vision-Based Leaf Species Identification*  
 > **Conventions:** All timestamps are recorded in Philippine Standard Time (`UTC+8`). Entries are ordered chronologically from the newest update at the top (or reverse-chronologically as the team prefers).
