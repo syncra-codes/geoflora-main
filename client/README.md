@@ -20,6 +20,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 ## Current Staff Preview Routes
 
 - `/catalog` — Plant Data entry point
+- `/admin/access/sign-in` — Admin sign-in preview, password setup and recovery
 - `/admin` — Admin dashboard with sample metrics and review shortcuts
 - `/verifier` — Verifier entry; redirects to `/verification`
 - `/catalog/oleander/edit` — Oleander Plant Editor, profile preview, and citation source picker
