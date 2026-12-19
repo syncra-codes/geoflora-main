@@ -6,6 +6,8 @@
   "outputDirectory": "dist-web",
   "cleanUrls": true,
   "rewrites": [
+    { "source": "/super-admin", "destination": "/staff.html" },
+    { "source": "/super-admin/:path*", "destination": "/staff.html" },
     { "source": "/admin", "destination": "/staff.html" },
     { "source": "/admin/:path*", "destination": "/staff.html" },
     { "source": "/catalog", "destination": "/staff.html" },

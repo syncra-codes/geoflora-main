@@ -1,10 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import SourcesLibrary from './pages/sources/SourcesLibrary'
 import Catalog from './pages/Catalog'
+import AdminOversight from './pages/super-admin/AdminOversight.jsx'
 import Dashboard from './pages/Dashboard'
 import PlantEditor from './pages/plant-editor/PlantEditor.jsx'
 import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
-import AdminOversight from './pages/super-admin/AdminOversight.jsx'
 import VerifierWorkflow from './pages/verifier/VerifierWorkflow.jsx'
 
 function App() {
