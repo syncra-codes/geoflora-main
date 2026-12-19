@@ -91,23 +91,27 @@ function SourceButton({ onClick, page = '14' }) {
 
 function Field({ label, children }) { return <div className="verifier-read-field"><strong>{label}</strong><p>{children}</p></div> }
 
-function Checks({ values, labels, onToggle }) {
+function Checks({ locked, values, labels, onToggle }) {
   const count = values.filter(Boolean).length
   return <Panel title="Verifier review checks"><p>Complete every required check to enable approval.</p>
-    {labels.map((label, index) => <label className="verifier-check" key={label}><input type="checkbox" checked={values[index]}
+    {labels.map((label, index) => <label className="verifier-check" key={label}><input type="checkbox" disabled={locked} checked={values[index]}
       onChange={() => onToggle(index)} />{label}</label>)}
     <Badge tone="info">{count} of 4 checked</Badge></Panel>
 }
 
-function Comments({ comments, onAdd, adminText, label = 'Comments' }) {
+function Comments({ locked, comments, onAdd, adminText, label = 'Comments' }) {
   const [text, setText] = useState('')
+  const [added, setAdded] = useState('')
   return <Panel title={label}><div className="verifier-admin-comment"><strong>Maria Santos · Admin</strong><p className="staff-caption">Dec 9 · 10:24 AM</p><p>{adminText}</p></div>
     {comments.map(comment => <div className="verifier-admin-comment" key={comment.id}><strong>Bruce · Verifier</strong>
       <p className="staff-caption">{dateFormat.format(new Date(comment.at))}</p><p>{comment.text}</p></div>)}
-    <form onSubmit={event => { event.preventDefault(); if (text.trim()) { onAdd(text.trim()); setText('') } }}>
+    {added && <ActionDialog title="Comment added" dismissLabel="Back to review" onClose={() => setAdded('')}>
+      <strong>Bruce · Verifier</strong><p style={{ overflowWrap: 'anywhere' }}>{added}</p>
+    </ActionDialog>}
+    {!locked && <form onSubmit={event => { event.preventDefault(); if (text.trim()) { onAdd(text.trim()); setAdded(text.trim()); setText('') } }}>
       <label className="staff-field">Add comment<textarea value={text} maxLength={500} onChange={event => setText(event.target.value)} placeholder="Write a comment" /></label>
       <div className="verifier-comment-action"><span className="staff-caption">{text.length} / 500</span>
-        <button className="staff-button" disabled={!text.trim()}>Add comment</button></div></form></Panel>
+        <button className="staff-button" disabled={!text.trim()}>Add comment</button></div></form>}</Panel>
 }
 
 function Entry({ state, setState, openDialog }) {
@@ -165,20 +169,20 @@ function Record({ state, setState, openDialog }) {
   const decision = state.decisions[key]
   const toggle = index => setState(old => ({ ...old, checks: { ...old.checks, [key]: checks.map((value, at) => at === index ? !value : value) } }))
   const addComment = text => setState(old => ({ ...old, comments: { ...old.comments, [key]: [...comments, { id: crypto.randomUUID(), text, at: new Date().toISOString() }] } }))
-  return <><AppBar title="Distribution record review" /><Intro title="Distribution record review" description={`${row.name.split(' · ')[0]} · Named location record · Read only · Sample evidence`} />
+  return <><AppBar title="Distribution record review" /><section className="staff-panel workflow-panel"><Intro title="Distribution record review" description={`${row.name.split(' · ')[0]} · Named location record · Read only · Sample evidence`} /></section>
     <div className="verifier-record-layout"><Panel title="Location evidence">
       <Field label="Plant">{row.name.split(' · ')[0]} · Illustrative record</Field><Field label="Province / named place">{id === 'rizal' ? 'Rizal · Brgy. Sample A · Luzon' : `${row.name.split(' · ')[1]} · Sample place · Luzon`}</Field>
-      <Field label="Source type / year">GBIF · 2023</Field><Field label="Confidence">Medium · Publication remains pending Admin</Field>
+      <Field label="Source type / year">{id === 'rizal' ? 'GBIF · 2023' : id === 'laguna' ? 'iNaturalist · 2022' : 'Sample locality record'}</Field><Field label="Confidence">{id === 'rizal' ? 'Medium' : 'Illustrative'} · Publication remains pending Admin</Field>
       <p>No precise coordinates are stored. Province shading uses approved named records.</p>
       <SourceButton onClick={() => openDialog({ type: 'source', kind: 'record', id })} />
       <button className="staff-button" type="button" onClick={() => openDialog({ type: 'source', kind: 'record', id })}>Compare linked source</button></Panel>
-      <div className="verifier-record-actions"><Checks values={checks} labels={recordChecks} onToggle={toggle} />
+      <div className="verifier-record-actions"><Checks locked={!!decision} values={checks} labels={recordChecks} onToggle={toggle} />
         <div className="staff-panel verifier-record-decision"><button type="button" className="staff-button staff-primary" disabled={!checks.every(Boolean) || !!decision}
           onClick={() => openDialog({ type: 'approve', kind: 'record', id })}>Approve record</button>
           <button type="button" className="staff-button" disabled={!!decision} onClick={() => openDialog({ type: 'flag', kind: 'record', id })}>Flag record</button>
           <button type="button" className="staff-button staff-subtle" onClick={() => openDialog({ type: 'duplicate', kind: 'record', id })}>Possible duplicate</button>
-          <p>Verification sends the record to Admin. It does not publish it.</p></div></div></div>
-    <Comments comments={comments} onAdd={addComment} adminText="Please compare the GBIF evidence and the possible duplicate observation."
+          <p>{decision ? 'Decision saved. This record is read-only.' : 'Admin publishes approved records.'}</p></div></div></div>
+    <Comments key={key} locked={!!decision} comments={comments} onAdd={addComment} adminText="Please compare the GBIF evidence and the possible duplicate observation."
       label="Comments and review date" />
     <p className="staff-caption">Reviewed on: {decision ? dateFormat.format(new Date(decision.at)) : '— · No decision saved'}</p></>
 }
@@ -189,11 +193,14 @@ function Outcome({ state, undo, now }) {
   if (!decision) return <><AppBar title="Decision recorded" /><Panel title="No saved decision"><p>The decision was undone or is no longer available.</p>
     <Link className="staff-button" to={queuePath}>Return to Review Queue</Link></Panel></>
   const seconds = Math.min(10, Math.max(0, Math.ceil((decision.undoUntil - now) / 1000)))
+  const subject = (kind === 'entry' ? catalogRows : gisRows).find(row => row.id === id)
   return <><AppBar title="Decision recorded" /><Intro title={decision.label} description="Illustrative decision outcome · Bruce’s Verifier workflow" />
-    <Panel title="Decision recorded"><Badge tone={decision.type === 'approve' ? 'success' : 'warning'}>{decision.type === 'approve' ? 'Ready for Admin publication' : 'Returned to Admin'}</Badge>
-      <p>{kind === 'record' ? 'The distribution record' : 'The entry'} has been reviewed. Admin must complete publication separately.</p>
+    <Panel title="Decision recorded">
+      {decision.reason && <p style={{ overflowWrap: 'anywhere' }}>{decision.reason}</p>}
+      <Badge tone={decision.type === 'approve' ? 'success' : 'warning'}>{decision.type === 'approve' ? 'Ready for Admin publication' : 'Returned to Admin'}</Badge>
+      <p>{subject?.name} · {decision.type === 'approve' ? 'Admin must publish separately.' : 'Your reason has been returned to Admin.'}</p>
       <p>{seconds ? `Undo is available for ${seconds} seconds.` : 'The undo window has expired.'}</p>
-      <div className="staff-button-row"><Link className="staff-button" to={`${queuePath}/admin`}>Continue</Link>
+      <div className="staff-button-row"><Link className="staff-button" to={`${queuePath}/admin`}>Done</Link>
         {seconds > 0 && <button type="button" className="staff-button" onClick={() => undo(kind, id)}>Undo · {seconds} seconds</button>}</div></Panel></>
 }
 
@@ -206,6 +213,7 @@ function DialogContent({ dialog, reason, setReason, submit, close }) {
     <p>Citation, page and linked claim must be checked against the original source before approving a real entry. This design contains no real PDF evidence.</p></ActionDialog>
   if (dialog.type === 'duplicate') return <ActionDialog title="Possible duplicate" onClose={close} className="verifier-dialog" dismissLabel="Close">
     <p>Compare this named location record with the existing Oregano observation and its linked source before deciding. This example contains no real duplicate lookup.</p></ActionDialog>
+  const subject = (isEntry ? catalogRows : gisRows).find(row => row.id === dialog.id)
   const approval = dialog.type === 'approve'
   const title = approval ? `Approve this ${isEntry ? 'entry' : 'distribution record'}?` : dialog.type === 'reject' ? 'Reject entry?' : dialog.type === 'flag' ? 'Flag distribution record' : 'Request changes'
   const confirm = approval ? 'Approve and send to Admin' : dialog.type === 'reject' ? 'Reject entry' : 'Submit for Admin Review'
@@ -213,7 +221,7 @@ function DialogContent({ dialog, reason, setReason, submit, close }) {
     disabled={!approval && reason.trim().length < 10} destructive={dialog.type === 'reject'}>
     {approval ? <><p>Four required checks are complete. Verification does not publish the content.</p>
       <Notice tone="info" title="Ready for Admin publication">The decision and review date will be recorded. Admin must complete publication separately.</Notice></>
-      : <><p>{isEntry ? 'Oleander · Sample catalog entry' : 'Oregano · Rizal · Sample location'} · Returns to Admin</p>
+      : <><p>{subject.name} · {isEntry ? 'Sample catalog entry' : 'Sample location'} · Returns to Admin</p>
         {dialog.type === 'reject' && <Notice tone="danger" title="Rejected by verifier">The Admin receives your reason with the returned entry. This does not delete the catalog entry.</Notice>}
         <label className="staff-field">{dialog.type === 'reject' ? 'Reason' : 'Comment'} *
           <textarea data-initial-focus value={reason} maxLength={500} onChange={event => setReason(event.target.value)} placeholder="Explain what the Admin should fix" /></label>
@@ -229,6 +237,20 @@ const previewStates = {
   readonly: ['You can browse this content', 'Save, submit, import, publication and decision controls are unavailable. Your navigation and reference access remain available.', 'Read plant content'],
   saving: ['Saving in progress', 'Do not submit again. The action button is disabled while the save request completes.', 'Saving…'],
   'save-error': ['Please try again', 'Connection issue. Your decision was not saved. Retry with the same review context.', 'Return to review'],
+}
+
+function ReviewPreview({ title }) {
+  const { search, pathname } = useLocation()
+  const navigate = useNavigate()
+  const mode = new URLSearchParams(search).get('preview')
+  if (!['loading', 'empty', 'error', 'no-results'].includes(mode)) return null
+  const [heading, message, action] = previewStates[mode]
+  const close = () => navigate(pathname, { replace: true })
+  return <ActionDialog className="verifier-dialog" title={mode === 'loading' ? 'Loading ' + title.toLowerCase() + '…' : heading}
+    confirm={action} disabled={mode === 'loading'} dismissLabel="Close" onClose={close}
+    onConfirm={() => mode === 'empty' ? navigate(queuePath, { replace: true }) : close()}>
+    <p>{message}</p>
+  </ActionDialog>
 }
 
 function PreviewState({ mode, pathname }) {
@@ -252,6 +274,7 @@ function PreviewState({ mode, pathname }) {
 export default function VerifierWorkflow() {
   const [state, setState] = useState(readState)
   const [dialog, setDialog] = useState(null)
+  const [saveError, setSaveError] = useState(false)
   const [reason, setReason] = useState('')
   const [now, setNow] = useState(0)
   const { pathname, search } = useLocation()
@@ -259,12 +282,23 @@ export default function VerifierWorkflow() {
   useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(state)) } catch { /* Keep the preview usable without storage. */ } }, [state])
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(timer) }, [])
   const openDialog = value => { setReason(''); setDialog(value) }
-  const close = () => setDialog(null)
+  const close = () => { setSaveError(false); setDialog(null) }
   const submit = () => {
     if (!dialog || (!['approve'].includes(dialog.type) && reason.trim().length < 10)) return
     const label = { approve: dialog.kind === 'entry' ? 'Entry approved' : 'Record approved', changes: 'Changes requested', reject: 'Entry rejected', flag: 'Record flagged' }[dialog.type]
     const key = `${dialog.kind}:${dialog.id}`
-    setState(old => ({ ...old, decisions: { ...old.decisions, [key]: { type: dialog.type, label, reason: reason.trim(), at: new Date().toISOString(), undoUntil: Date.now() + 10000 } } }))
+    if (state.decisions[key] || (dialog.type === 'approve' && state.checks[key]?.filter(Boolean).length !== 4)) return
+    const at = Date.now()
+    const decision = { type: dialog.type, label, reason: reason.trim(), at: new Date(at).toISOString(), undoUntil: at + 10000 }
+    const next = { ...state, decisions: { ...state.decisions, [key]: decision } }
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next))
+    } catch {
+      setSaveError(true)
+      return
+    }
+    setNow(at)
+    setState(next)
     navigate(`/verification/outcome/${dialog.kind}/${dialog.id}`)
     close()
   }
@@ -275,7 +309,9 @@ export default function VerifierWorkflow() {
     navigate(`/verification/${kind}/${id}`)
   }
   const preview = new URLSearchParams(search).get('preview')
-  return <VerifierShell>{Object.hasOwn(previewStates, preview) ? <PreviewState mode={preview} pathname={pathname} /> : <Routes>
+  const context = pathname.includes('/record/') ? 'Distribution record review' : pathname.includes('/entry/') ? 'Entry Review'
+    : pathname.includes('/queue') ? 'Review Queue · ' + (pathname.endsWith('/gis') ? 'GIS' : 'Catalog') : 'Dashboard'
+  return <VerifierShell><ReviewPreview title={context} />{['saving', 'save-error', 'readonly'].includes(preview) ? <PreviewState mode={preview} pathname={pathname} /> : <Routes>
     <Route index element={<Dashboard state={state} />} />
     <Route path="queue" element={<Queue state={state} />} />
     <Route path="queue/:view" element={<Queue state={state} />} />
@@ -283,5 +319,8 @@ export default function VerifierWorkflow() {
     <Route path="record/:id" element={<Record state={state} setState={setState} openDialog={openDialog} />} />
     <Route path="outcome/:kind/:id" element={<Outcome state={state} undo={undo} now={now} />} />
     <Route path="*" element={<Navigate to="/verification" replace />} />
-  </Routes>}<DialogContent dialog={dialog} reason={reason} setReason={setReason} submit={submit} close={close} /></VerifierShell>
+  </Routes>}{saveError ? <ActionDialog title="Decision could not be saved" confirm="Try again" onConfirm={submit}
+    dismissLabel="Back to review" onClose={() => setSaveError(false)}>
+    <p>Your decision was not saved. Retry with the same review context.</p>
+  </ActionDialog> : <DialogContent dialog={dialog} reason={reason} setReason={setReason} submit={submit} close={close} />}</VerifierShell>
 }
