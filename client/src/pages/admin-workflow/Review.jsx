@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { sections } from '../plant-editor/oleander'
+import { useWorkflowPreview } from './useWorkflowPreview'
+import './ReviewQueue.css'
+import { readGisDecision } from './gisDecision'
 import transitionIcon from '../../assets/staff/workflow-transition.svg'
 import {
   actor, editorPath, formatDate, noteLimit, oleanderReview, originalSource,
@@ -11,42 +14,60 @@ import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel, St
 const adminChecks = ['Names are complete', 'Every use has a source', 'Safety wording is clear', 'Toxic warning is present']
 
 export function ReviewQueue({ state }) {
-  const [view, setView] = useState('catalog')
-  const [query, setQuery] = useState('')
+  const { preview, changePreview, view } = useWorkflowPreview()
+  const gis = view === 'gis'
+  const [query, setQuery] = useState(preview === 'no-results' ? 'No matching sample' : '')
   const [stage, setStage] = useState('')
   const [sort, setSort] = useState('oldest')
   const rows = [
     { plant: 'Oleander', scientific: scientificName, stage: state.stage, date: 'Dec 9, 2026', submittedAt: '2026-12-09', waiting: state.stage === 'submitted' ? '1 day' : '—', path: oleanderReview },
     { plant: 'Pandan', scientific: 'Pandanus amaryllifolius', stage: 'awaiting', date: 'Dec 10, 2026', submittedAt: '2026-12-10', waiting: 'Today' },
   ]
-  const matching = view === 'catalog' ? rows.filter(row => (
-    (!stage || row.stage === stage) && `${row.plant} ${row.scientific}`.toLowerCase().includes(query.trim().toLowerCase())
+  const decision = gis ? readGisDecision() : null
+  const records = gis ? [{
+    plant: 'Oregano', scientific: 'Coleus amboinicus', date: 'Antipolo · Rizal', stage: decision?.stage,
+    waiting: 'Dataset · Nov 28', path: '/admin/review/gis',
+  }] : rows
+  const matching = records.filter(row => (
+    (!stage || row.stage === stage) && [row.plant, row.scientific, gis ? row.date : ''].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   )).sort((a, b) => {
     if (sort === 'newest') return b.submittedAt.localeCompare(a.submittedAt)
     if (sort === 'plant-asc') return a.plant.localeCompare(b.plant)
     if (sort === 'plant-desc') return b.plant.localeCompare(a.plant)
     return a.submittedAt.localeCompare(b.submittedAt)
-  }) : []
+  })
+  const loading = preview === 'loading'
+  const failed = preview === 'error' || (gis && !decision)
+  const empty = preview === 'empty'
+  const count = loading || failed || empty ? 0 : matching.length
+  const headings = gis ? ['Plant / record', 'Named location', 'Stage', 'Source / submitted', 'Action'] :
+    ['Plant', 'Submitted on', 'Stage', 'Waiting', 'Action']
+  const message = loading ? ['Loading review records…', 'Retrieving the current workspace data. Your filters are preserved.'] :
+    failed ? ['Review records could not load', 'Your records and saved decisions are unchanged. Retry the request or return to the dashboard.'] :
+      empty ? ['Nothing waiting for review', 'Submitted records will appear here when they are ready for Admin review.'] :
+        ['No matching results', 'Try a different search or clear the current filters. Your records have not been removed.']
 
-  function clearFilters() {
+  function clearFilters(nextView) {
     setQuery('')
     setStage('')
     setSort('oldest')
+    changePreview('loading', nextView)
   }
 
   return (
     <>
-      <Breadcrumb area="Review Queue" to={reviewPath} current={view === 'catalog' ? 'Catalog' : 'GIS'} />
-      <PageTitle title="Review Queue" description="Review catalog entries and GIS records before publication." />
+      <Breadcrumb area="Review Queue" to={reviewPath} current={gis ? 'GIS' : 'Catalog'} />
+      <PageTitle title="Review Queue" description={!count ? 'Complete the required review steps before handing off or publishing.' :
+        gis ? 'Review named-location records before Verifier handoff.' : 'Review catalog entries and GIS records before publication.'} />
       <div className="staff-segment workflow-tabs" role="group" aria-label="Review categories">
-        <button type="button" aria-pressed={view === 'catalog'} onClick={() => setView('catalog')}>Catalog (2)</button>
-        <button type="button" aria-pressed={view === 'gis'} onClick={() => setView('gis')}>GIS (0)</button>
+        <button type="button" aria-pressed={!gis} onClick={() => clearFilters('catalog')}>Catalog ({empty && !gis ? 0 : rows.length})</button>
+        <button type="button" aria-pressed={gis} onClick={() => clearFilters('gis')}>GIS ({empty && gis ? 0 : 1})</button>
       </div>
       <section className="staff-panel workflow-panel" aria-label="Review entries">
-        {view === 'catalog' && <div className="workflow-filter-area">
+        <div className="workflow-filter-area">
           <h2 className="staff-panel-title">Search and filter</h2>
           <div className="workflow-filters" role="search">
-            <label className="staff-field">Search<input type="search" name="plant" autoComplete="off" placeholder="Plant name"
+            <label className="staff-field">Search<input type="search" name="plant" autoComplete="off" placeholder={gis ? 'Plant or named place' : 'All plants'}
               value={query} onChange={event => setQuery(event.target.value)} /></label>
             <label className="staff-field">Stage<select name="stage" value={stage} onChange={event => setStage(event.target.value)}>
               <option value="">All stages</option>
@@ -58,34 +79,46 @@ export function ReviewQueue({ state }) {
               <option value="plant-asc">Plant A–Z</option>
               <option value="plant-desc">Plant Z–A</option>
             </select></label>
-            <button type="button" className="staff-button staff-subtle workflow-clear-filters" onClick={clearFilters}
+            <button type="button" className="staff-button staff-subtle workflow-clear-filters" onClick={() => clearFilters()}
               disabled={!query && !stage && sort === 'oldest'}>Clear filters</button>
           </div>
-        </div>}
+        </div>
         <table className="workflow-table">
-          <caption className="staff-visually-hidden">{view === 'catalog' ? 'Catalog review entries' : 'GIS review records'}</caption>
-          <thead><tr>{['Plant', 'Submitted on', 'Stage', 'Waiting', 'Action'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <caption className="staff-visually-hidden">{gis ? 'GIS review records' : 'Catalog review entries'}</caption>
+          <thead><tr>{headings.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>
-            {matching.map(row => <tr key={row.plant}>
+            {count > 0 && matching.map(row => <tr key={row.plant}>
               <th scope="row"><strong>{row.plant}</strong><span className="staff-scientific">{row.scientific}</span></th>
-              <td data-label="Submitted on">{row.date}</td>
+              <td data-label={headings[1]}>{row.date}</td>
               <td data-label="Stage"><Stage stage={row.stage} /></td>
-              <td data-label="Waiting">{row.waiting}</td>
+              <td data-label={headings[3]}>{row.waiting}</td>
               <td data-label="Action">{row.path
                 ? <Link to={row.path} className="staff-button" aria-label={`Open ${row.plant}`}>Open</Link>
                 : <button type="button" className="staff-button" aria-label="Open Pandan (sample row only)" disabled>Open</button>}</td>
             </tr>)}
-            {matching.length === 0 && <tr><td colSpan="5">{view === 'gis' ? 'No GIS records to review.' : 'No matching catalog entries.'}</td></tr>}
+            {!count && <tr className="queue-message"><td colSpan="5"><div className="queue-state">
+              <h2 className="staff-panel-title" role={failed ? 'alert' : 'status'}>{message[0]}</h2>
+              <p>{message[1]}</p>
+              {loading && <><span /><span /><span /></>}
+              {failed && <button className="staff-button staff-primary" onClick={() => changePreview('loading')}>Try again</button>}
+            </div></td></tr>}
           </tbody>
         </table>
         <div className="staff-evidence-row workflow-page-count">
-          <p className="staff-caption" role="status">Showing {matching.length} {matching.length === 1 ? 'entry' : 'entries'} · Sample records</p>
-          {matching.length > 0 && <div className="staff-inline">
+          <p className="staff-caption" role="status">{loading ? 'Loading records…' : failed ? 'Records unavailable · Try again to reload' :
+            `Showing ${count} ${count === 1 ? 'record' : 'records'} · Sample data`}</p>
+          <div className="staff-inline">
             <button type="button" className="staff-button" disabled>Previous</button><b aria-label="Page 1">1</b>
             <button type="button" className="staff-button" disabled>Next</button>
-          </div>}
+          </div>
         </div>
       </section>
+      {gis && count > 0 && <section className="staff-panel workflow-panel queue-guidance">
+        <div className="workflow-inset"><strong>Review before verification</strong>
+          <p>Check each source-backed record, then send it to a Verifier. Imports and manual records remain drafts until the approved release.</p></div>
+        <small>1 illustrative record · Location and evidence are samples for design review.</small>
+      </section>}
+      <small className="staff-caption">Sample records and evidence for analyst review.</small>
     </>
   )
 }

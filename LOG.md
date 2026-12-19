@@ -13,6 +13,17 @@
 
 ---
 
+### 2026-12-19 PHT — AD-5.1 Catalog and GIS review queues
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/review-queue-states`
+* **Summary:** Catalog and GIS review queues at `/admin/review?view=gis`.
+* **Files:** Under `client/src/pages/admin-workflow/`, Review.jsx, ReviewQueue.css, gisDecision.js, useWorkflowPreview.js. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/queue-*.webp`.
+* **Figma:** Harry split 853:11609, 856:11629, 856:11802, 856:11991, 856:12180, 856:12371, 856:12544, 856:12733, 856:12922.
+* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Search for Antipolo in GIS, switch to Catalog and filter by stage. Test both views with preview=loading, empty, error and no-results. Try again and Clear filters restore the queue through an 800 ms loading state.
+* **Scope:** The Oregano link needs AD-5.3 for the record page. GIS decisions use tab-local sample data.
+
 ## 📋 Changelog Entries
 
 ### 2026-12-17 PHT — AD-1 Admin dashboard

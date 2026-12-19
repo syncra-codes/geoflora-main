@@ -66,7 +66,9 @@ The staff rail stays in view on desktop and places the sample account, Harry, at
 
 Open **Review Queue** from the editor or go to `/admin/review` to walk through the resubmitted sample. Open Oleander, complete the review, and send it to the Verifier. **View Verifier-approved example** loads the illustrative handoff. In Publish, try **View blocked validation example** or publish the passing sample. Open **Version history**, choose **Roll back** for v1.2.0, and provide a reason of at least 10 characters. The restored version details show the rollback and the retained Oleander draft.
 
-The Review Queue puts the Catalog/GIS view switch above its white content panel, matching Publish. Catalog has search by plant or scientific name, a stage filter, and sort by submission date or plant name. These controls combine; **Clear filters** restores the initial rows and oldest-first order. GIS currently has no sample records, so it shows its empty state without catalog filters.
+The Review Queue puts the Catalog/GIS view switch above its white content panel, matching Publish. Catalog has search by plant or scientific name, a stage filter, and sort by submission date or plant name. These controls combine; **Clear filters** restores the initial rows and oldest-first order. GIS supports the same filters and named-place search on the Oregano sample.
+
+Open `/admin/review?view=gis` for the Catalog and GIS review queues preview. Search for Antipolo in GIS, switch to Catalog and filter by stage. Test both views with preview=loading, empty, error and no-results. Try again and Clear filters restore the queue through an 800 ms loading state.
 
 Staff text uses a 16–18 px responsive body scale, with supporting labels at least 14 px in the current frontend. The editor header stacks its actions below the plant title when the viewport is 1199 px or narrower. Review at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 px tablet, and 390 px phone; also inspect a 75% desktop zoom-out view for text, controls, sticky regions, and overflow. The current Figma editor and queue frames still need a design sync for these newer frontend revisions.
 

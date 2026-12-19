@@ -18,6 +18,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `preview` — Preview the built bundle locally
 
 ## Current Staff Preview Routes
+- `/admin/review?view=gis` — Catalog and GIS review queues
 
 - `/catalog` — Plant Data entry point
 - `/admin` — Admin dashboard with sample metrics and review shortcuts

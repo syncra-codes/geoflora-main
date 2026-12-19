@@ -1,0 +1,10 @@
+.queue-state { display: grid; justify-items: start; gap: 12px; padding: 32px 16px; }
+.queue-state p { color: var(--staff-muted); }
+.queue-state span { width: 100%; height: 54px; border-radius: 8px; background: #f2f0eb; }
+.workflow-table .queue-message td { display: table-cell; padding: 0; border: 0; }
+.queue-guidance strong { color: var(--staff-info-text); }
+@media (max-width: 680px) {
+  .workflow-table tbody .queue-message { display: block; padding: 0; border: 0; }
+  .workflow-table .queue-message td { display: block; }
+  .workflow-table .queue-message td::before { display: none; }
+}
