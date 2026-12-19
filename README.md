@@ -33,6 +33,7 @@ Pull requests to `dev` run the locked staff and public installs, both lint comma
 The staff preview opens **Plant Data** at `/catalog`. Filter the sample records and choose **Open** on the Changes requested Oleander row to open the editor, profile preview, and source picker. Draft fields and citations save locally in the browser. See [the developer guide](GUIDE.md#staff-frontend-preview) for setup.
 
 Sources Library at `/admin/sources` supports finding, adding, editing and flagging illustrative sources.
+Source details for Sample et al. now previews loading, unused and failed reference lookups.
 
 The editor keeps its clearly edged breadcrumb and desktop navigation in view while scrolling. Each long section, Profile preview, and Review readiness collapses independently. The right column has a bounded scroll area with a custom progress rail. Completion labels update with fields and linked evidence, and the Tagalog name appears in parentheses beside English. Staff pages load directly on refresh without a route-level placeholder.
 

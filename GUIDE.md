@@ -53,6 +53,7 @@ Install the client with `npm ci --prefix client --workspaces=false`, then run `n
 At `/catalog/new`, save an illustrative plant draft locally or submit it for simulated Admin review. The submitted record survives reload. Starting another draft clears the completed local preview.
 
 Open Sources Library at `/admin/sources` to manage illustrative citations and report source problems in browser storage. Saved sources are available in the editor picker.
+Open `/admin/sources?preview=usage-empty`, `?preview=usage-error` or `?preview=usage-loading` and select Open on Sample et al. The prototype’s Delete source label opens Report source problem without deleting anything.
 
 ## Public website and combined build
 
