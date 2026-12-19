@@ -79,6 +79,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/plant-editor/SourcePicker.jsx** — Search, filter and link illustrative citations by editor section
 - **pages/plant-editor/oleander.js** — Sample draft and evidence data, with browser-local draft loading
 - **pages/admin-workflow/AdminWorkflow.jsx** — Admin routes and shared local state
+- **AdminWorkflow.jsx**, **GisReview.jsx**, **gisReview.css**, **gisDecision.js** — AD-5.3 Oregano GIS review.
 - **pages/admin-workflow/Review.jsx** — Admin review queue with search, stage filtering, date/name sorting, reset, and Oleander review
 - **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
