@@ -389,6 +389,10 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
 * **Validation:** Playwright direct loads at 1440×900, 1920×1080, 1600×900, 1366×768, 768×900, and 390×844 for `/admin/review` and `/verification`; both had headings, visible actions, and zero horizontal overflow. At 1366×768, a 75% CSS zoom inspection showed the rail, text, controls, and actions without clipping or overflow. The existing implementation has no active localization layer, so three-language validation does not yet apply. CI status is pending this commit's GitHub run.
 * **Branch:** `feat/web/public-landing` from `dev`.
 
+## 2026-12-20 · Staff frontend validation
+
+See the [per-module change logs](docs/staff-log/) for contributors, changed files, browser checks and integration notes.
+
 ## 📝 Entry Template (Copy & Paste for Future Updates)
 
 ```markdown
