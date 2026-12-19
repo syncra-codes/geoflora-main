@@ -17,6 +17,17 @@
 
 ### 2026-12-17 PHT — AD-1 Admin dashboard
 
+#### 2026-12-19 PHT — AD-1 dashboard states
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/admin-dashboard-states`
+* **Summary:** Added local loading, empty and error previews to `client/src/pages/Dashboard.jsx` and `dashboard.css`. Retry follows the 800 ms loading transition. Updated both READMEs, GUIDE, CODEMAP and six screenshots in `docs/screenshots/ad1-*.webp`. The existing staff account rail remains separate from these states.
+* **Validation:** Both lint tasks, client and combined builds passed with the existing Vite chunk advisory. Chromium checked 390, 768, 1366, 1440, 1600 and 1920 px and simulated 75% zoom. Tested keyboard retry, reload, query preservation, navigation during loading, storage preservation and fallback for unknown previews. English-only sample data.
+* **Figma:** Harry split loading `1065:13677`, empty `1067:13679`, error `1067:13780`.
+
+#### Original dashboard implementation
+
 * **Author / Contributor:** Mark (cwossant) with Codex
 * **Category:** Feature
 * **Branch / Commit Ref:** `feat/web/dashboard`
