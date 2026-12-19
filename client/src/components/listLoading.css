@@ -1,0 +1,16 @@
+.staff-panel.list-loading {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 380px;
+  padding: 50px 16px 32px 32px;
+  border: 0;
+  border-radius: 12px;
+}
+.list-loading h1.staff-panel-title { font-size: 17px; line-height: 25px; letter-spacing: -.2px; }
+.list-loading p { color: var(--staff-muted); font-size: 16px; line-height: 22px; }
+.list-loading > div { display: grid; gap: 12px; }
+.list-loading span { height: 54px; border-radius: 8px; background: #f2f0eb; }
+@media (max-width: 680px) {
+  .staff-panel.list-loading { padding: 32px 16px; }
+}
