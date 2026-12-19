@@ -88,6 +88,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/verifier/verifierData.js**, **assets/verifier/** — Illustrative B1 records/checks and exact Figma navigation assets
 - **pages/MapView.jsx** — Unrouted geospatial scaffold
 - **pages/AdminPanel.jsx** — Unrouted account-management scaffold
+- **pages/verifier/VerifierProfile.jsx**, **pages/verifier/verifierProfile.css** — VR-7 Verifier profile and security preview at `/verification/profile`, `/verification/profile/devices`, and `/verification/profile/credential-change` (change password, signed-in devices, credential change request, and confirmation dialogs).
 - **App.jsx** — Eagerly rendered Admin and Verifier staff routes without route-level loading flashes. `/verification/*` loads Bruce's B1 module; `/verifier/*` redirects there, and the standalone client root points to the Admin dashboard at `/admin`.
 - **theme.js** — Material UI theme (primary green palette)
 - **services/index.js** — API base URL configuration

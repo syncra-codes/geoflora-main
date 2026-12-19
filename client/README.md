@@ -17,6 +17,8 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `build` (`npm run build:client` from root) — Build production bundle into `client/dist/`
 - `preview` — Preview the built bundle locally
 
+- `/verification/profile` — VR-7 Verifier profile & security (`/verification/profile/devices`, `/verification/profile/credential-change`)
+
 ## Current Staff Preview Routes
 
 - `/catalog` — Plant Data entry point
