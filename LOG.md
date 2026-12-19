@@ -1,5 +1,16 @@
 # GeoFlora (Web & Backend) — Development & Repository Log
 
+### 2026-12-19 PHT — AD-6.1 Publish loading, empty, error and no-results states
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/publish-states`
+* **Summary:** Publish loading, empty, error and no-results states at `/admin/publish?preview=empty`.
+* **Files:** Under `client/src/pages/admin-workflow/`, Publishing.jsx, PublishState.jsx, publishState.css, useWorkflowPreview.js. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/publish-state-*.webp`.
+* **Figma:** Harry split 856:13113, 856:13286, 856:13475, 856:13664.
+* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Try /admin/publish with preview=loading, empty, error and no-results. Check Refresh, Try again, Clear filters, version history and disabled release controls.
+* **Scope:** Preview states never write a release or change eligibility. Existing local approval and publication checks remain in place.
+
 ## 2026-12-13 — AD-2.2 local revision preview
 
 - Created `feat/web/oleander-revision` from `origin/dev`. User explicitly scoped implementation to the five green revision frames; unmarked Add Plant designs are excluded.
