@@ -48,39 +48,47 @@ function Dashboard({ state }) {
 
 function Queue({ state }) {
   const { view = 'catalog' } = useParams()
+  return <FilteredQueue key={view} view={view} state={state} />
+}
+
+function FilteredQueue({ view, state }) {
+  const [toxic, setToxic] = useState(false)
+  const catalog = catalogRows.filter(row => !state.decisions['entry:' + row.id])
+  const locations = gisRows.filter(row => !state.decisions['record:' + row.id])
   const [search, setSearch] = useState('')
   const [stage, setStage] = useState('all')
-  const [sort, setSort] = useState('oldest')
-  const rows = (view === 'gis' ? gisRows : catalogRows).filter(row => !state.decisions[`${view === 'gis' ? 'record' : 'entry'}:${row.id}`])
-  const shown = rows.filter(row => `${row.name} ${row.scientific}`.toLowerCase().includes(search.trim().toLowerCase())
-    && (stage === 'all' || row.id === 'oleander'))
+  const [sort, setSort] = useState('newest')
+  const rows = view === 'gis' ? locations : catalog
+  const shown = rows.filter(row => `${row.name} ${row.scientific} ${row.detail}`.toLowerCase().includes(search.trim().toLowerCase())
+    && (!toxic || row.toxic) && (stage === 'all' || row.id === 'oleander'))
     .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'newest' ? rows.indexOf(a) - rows.indexOf(b) : rows.indexOf(b) - rows.indexOf(a))
   const adminRows = [...catalogRows, ...gisRows].filter(row => state.decisions[`${gisRows.includes(row) ? 'record' : 'entry'}:${row.id}`])
   const displayed = view === 'admin' ? adminRows : shown
   return <><AppBar title={view === 'gis' ? 'GIS' : view === 'admin' ? 'With Admin' : 'Catalog'} />
-    <Intro title="Review Queue" description="Review catalog entries and GIS records before returning decisions to Admin." />
-    <nav className="staff-segment workflow-tabs" aria-label="Review categories"><Link aria-current={view === 'catalog' ? 'page' : undefined} to={queuePath}>Catalog ({catalogRows.length})</Link>
-      <Link aria-current={view === 'gis' ? 'page' : undefined} to={`${queuePath}/gis`}>GIS ({gisRows.length})</Link>
+    <Intro title={view === 'admin' ? 'With Admin' : 'Review Queue · ' + (view === 'gis' ? 'GIS' : 'Catalog')} description="Illustrative records · Verifier decisions do not publish" />
+    <nav className="staff-segment workflow-tabs" aria-label="Review categories"><Link aria-current={view === 'catalog' ? 'page' : undefined} to={queuePath}>Catalog ({catalog.length})</Link>
+      <Link aria-current={view === 'gis' ? 'page' : undefined} to={`${queuePath}/gis`}>GIS ({locations.length})</Link>
       <Link aria-current={view === 'admin' ? 'page' : undefined} to={`${queuePath}/admin`}>With Admin</Link></nav>
     <section className="staff-panel workflow-panel" aria-label="Verifier review entries">
       {view !== 'admin' && <div className="workflow-filter-area"><h2 className="staff-panel-title">Search and filter</h2>
-        <div className="workflow-filters" role="search"><label className="staff-field">Search
-          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Plant name" /></label>
-          <label className="staff-field">Stage<select value={stage} onChange={event => setStage(event.target.value)}>
-            <option value="all">All waiting</option><option value="resubmitted">Resubmitted</option></select></label>
+        <div className="staff-button-row" style={{ alignItems: 'end' }} role="search"><label className="staff-field">Search
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={view === 'gis' ? 'Plant or named place' : 'English, Tagalog or scientific name'} /></label>
+          {view === 'catalog' && <button type="button" className="staff-button" aria-pressed={toxic} onClick={() => setToxic(!toxic)}>Toxic: {toxic ? 'Yes' : 'All'}</button>}
+          {view === 'catalog' && <label className="staff-field">Stage<select value={stage} onChange={event => setStage(event.target.value)}>
+            <option value="all">All waiting</option><option value="resubmitted">Resubmitted</option></select></label>}
           <label className="staff-field">Sort by<select value={sort} onChange={event => setSort(event.target.value)}>
             <option value="oldest">Oldest submitted</option><option value="newest">Newest submitted</option><option value="name">Plant A–Z</option></select></label>
-          <button type="button" className="staff-button staff-subtle workflow-clear-filters" disabled={!search && stage === 'all' && sort === 'oldest'}
-            onClick={() => { setSearch(''); setStage('all'); setSort('oldest') }}>Clear filters</button></div></div>}
+          <button type="button" className="staff-button staff-subtle workflow-clear-filters" disabled={!toxic && !search && stage === 'all' && sort === 'newest'}
+            onClick={() => { setToxic(false); setSearch(''); setStage('all'); setSort('newest') }}>Clear filters</button></div></div>}
       <h2 className="staff-panel-title">{view === 'admin' ? 'Sent to Admin' : 'Waiting for verification'}</h2>
       {displayed.length ? displayed.map(row => {
         const kind = gisRows.includes(row) ? 'record' : 'entry'
         const decision = state.decisions[`${kind}:${row.id}`]
         return <ReviewRow key={`${kind}:${row.id}`} row={row} to={`/verification/${kind}/${row.id}`}
           status={decision ? decision.label : 'Awaiting verifier'} />
-      }) : <div className="verifier-empty"><strong>{search || stage !== 'all' ? 'No matching records' : view === 'admin' ? 'No items with Admin yet' : 'No records to review'}</strong>
+      }) : <div className="verifier-empty"><strong>{search || toxic || stage !== 'all' ? 'No matching records' : view === 'admin' ? 'No items with Admin yet' : 'No records to review'}</strong>
         <p>Adjust the filters or return to the full review queue.</p></div>}
-      <div className="staff-evidence-row workflow-page-count"><p className="staff-caption" role="status">Showing {displayed.length} sample records</p>
+      <div className="staff-evidence-row workflow-page-count"><p className="staff-caption" role="status">Showing {displayed.length} sample {displayed.length === 1 ? 'record' : 'records'} · 20 per page</p>
         {displayed.length > 0 && <div className="staff-inline"><button className="staff-button" disabled>Previous</button><b aria-label="Page 1">1</b><button className="staff-button" disabled>Next</button></div>}</div>
     </section></>
 }
@@ -231,6 +239,20 @@ const previewStates = {
   'save-error': ['Please try again', 'Connection issue. Your decision was not saved. Retry with the same review context.', 'Return to review'],
 }
 
+function ReviewPreview({ title }) {
+  const { search, pathname } = useLocation()
+  const navigate = useNavigate()
+  const mode = new URLSearchParams(search).get('preview')
+  if (!['loading', 'empty', 'error', 'no-results'].includes(mode)) return null
+  const [heading, message, action] = previewStates[mode]
+  const close = () => navigate(pathname, { replace: true })
+  return <ActionDialog className="verifier-dialog" title={mode === 'loading' ? 'Loading ' + title.toLowerCase() + '…' : heading}
+    confirm={action} disabled={mode === 'loading'} dismissLabel="Close" onClose={close}
+    onConfirm={() => mode === 'empty' ? navigate(queuePath, { replace: true }) : close()}>
+    <p>{message}</p>
+  </ActionDialog>
+}
+
 function PreviewState({ mode, pathname }) {
   const [heading, message, action] = previewStates[mode]
   const context = pathname.includes('/record/') ? 'Distribution record review' : pathname.includes('/entry/') ? 'Entry Review'
@@ -275,7 +297,9 @@ export default function VerifierWorkflow() {
     navigate(`/verification/${kind}/${id}`)
   }
   const preview = new URLSearchParams(search).get('preview')
-  return <VerifierShell>{Object.hasOwn(previewStates, preview) ? <PreviewState mode={preview} pathname={pathname} /> : <Routes>
+  const context = pathname.includes('/record/') ? 'Distribution record review' : pathname.includes('/entry/') ? 'Entry Review'
+    : pathname.includes('/queue') ? 'Review Queue · ' + (pathname.endsWith('/gis') ? 'GIS' : 'Catalog') : 'Dashboard'
+  return <VerifierShell><ReviewPreview title={context} />{['saving', 'save-error', 'readonly'].includes(preview) ? <PreviewState mode={preview} pathname={pathname} /> : <Routes>
     <Route index element={<Dashboard state={state} />} />
     <Route path="queue" element={<Queue state={state} />} />
     <Route path="queue/:view" element={<Queue state={state} />} />
