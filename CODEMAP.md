@@ -1,6 +1,6 @@
 # GeoFlora Codebase Map
 
-`public-site/` is the imported GeoFlora Next.js App Router public website. Its static export includes `/`, `/map`, `/plants`, the two featured plant profiles, `/scan`, and information pages. `scripts/assemble-web.mjs` combines its export with the existing Vite staff bundle in `dist-web/`; `vercel.json` maps `/admin`, `/catalog`, `/verification`, and `/verifier` to `staff.html`. The client root now points to Admin review when run alone. Separate staff URLs do not provide authentication.
+`public-site/` is the imported GeoFlora Next.js App Router public website. Its static export includes `/`, `/map`, `/plants`, the two featured plant profiles, `/scan`, and information pages. `scripts/assemble-web.mjs` combines its export with the existing Vite staff bundle in `dist-web/`; `vercel.json` maps `/admin`, `/catalog`, `/verification`, and `/verifier` to `staff.html`. The client root now points to the Admin dashboard when run alone. Separate staff URLs do not provide authentication.
 
 `.github/workflows/web-validation.yml` runs locked installs, lint for both apps, and the combined build on pull requests to `dev`.
 
@@ -66,11 +66,13 @@ geoflora-web-backend/
 ### Client (Frontend)
 
 SourcesLibrary.jsx and library.css render recovery controls. The loadLibrary function in pages/sources/library.js distinguishes an unavailable collection from an empty one and prevents overwriting unreadable records.
+
+App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and dashboard.css, using shared workflow links and components.
 - **components/AppShell.jsx** — Original portal scaffold retained as reference
 - **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
 - **components/PageHeader.jsx** — Page title/subtitle component
 - **components/ProtectedRoute.jsx** — Route guard placeholder
-- **pages/Dashboard.jsx** — Unrouted overview scaffold
+- **pages/Dashboard.jsx** — Admin summary cards, attention items and publication shortcuts at /admin
 - **pages/VerificationQueue.jsx** — Unrouted submission review scaffold
 - **pages/Catalog.jsx**, **pages/catalog.css** — AD-2.1 sample Plant Data list, filters, empty and retry states at `/catalog`. Oleander opens the existing editor.
 - **pages/plant-editor/PlantEditor.jsx** — Oleander sample editor at `/catalog/oleander/edit`, with field-driven section status, independent section and support-card toggles, and a bounded preview/checks column with a custom scroll progress rail
@@ -86,7 +88,7 @@ SourcesLibrary.jsx and library.css render recovery controls. The loadLibrary fun
 - **pages/verifier/verifierData.js**, **assets/verifier/** — Illustrative B1 records/checks and exact Figma navigation assets
 - **pages/MapView.jsx** — Unrouted geospatial scaffold
 - **pages/AdminPanel.jsx** — Unrouted account-management scaffold
-- **App.jsx** — Eagerly rendered Admin and Verifier staff routes without route-level loading flashes. `/verification/*` loads Bruce's B1 module; `/verifier/*` redirects there, and the standalone client root redirects to `/admin/review`.
+- **App.jsx** — Eagerly rendered Admin and Verifier staff routes without route-level loading flashes. `/verification/*` loads Bruce's B1 module; `/verifier/*` redirects there, and the standalone client root points to the Admin dashboard at `/admin`.
 - **theme.js** — Material UI theme (primary green palette)
 - **services/index.js** — API base URL configuration
 - **utils/index.js** — Date formatting helper

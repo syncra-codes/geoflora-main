@@ -15,6 +15,15 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-17 PHT — AD-1 Admin dashboard
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/dashboard`
+* **Summary:** The Admin dashboard at /admin shows sample plant totals, review workload, publication status and activity. App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and dashboard.css, using shared workflow links and components. Updated the staff guide, README, code map and screenshots.
+* **Validation:** Verified all six enabled dashboard shortcuts, including both review links, and checked layout at the staff viewport matrix. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Metrics are illustrative. GIS and Account Management are unavailable in the current staff preview.
+* **Figma:** Harry split 657:12011.
+
 ### 2026-12-17 PHT — AD-4.1 Sources Library states
 
 * **Author / Contributor:** Mark (cwossant) with Codex
