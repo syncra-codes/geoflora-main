@@ -80,6 +80,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/plant-editor/oleander.js** — Sample draft and evidence data, with browser-local draft loading
 - **pages/admin-workflow/AdminWorkflow.jsx** — Admin routes and shared local state
 - **pages/admin-workflow/Review.jsx** — Admin review queue with search, stage filtering, date/name sorting, reset, and Oleander review
+- **Review.jsx**, **ReviewQueue.css**, **gisDecision.js**, **useWorkflowPreview.js** — AD-5.1 Catalog and GIS review queues.
 - **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
 - **pages/admin-workflow/workflowUi.jsx**, **pages/admin-workflow/workflow.css** — Shared Admin workflow UI primitives (badges, notices, panels, dialogs) and layout styles
