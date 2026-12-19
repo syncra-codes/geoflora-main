@@ -47,6 +47,7 @@ Run `npm run dev:client` and open `/catalog/oleander/revise`. In Safety, choose 
 Open /admin and follow the summary and attention links to Plant Data, Review Queue, version history, the Oleander editor and Publish. The standalone staff root also opens the dashboard.
 
 Search for Unmatched title at /admin/sources and clear the filters. Use /admin/sources?preview=empty to add a record, or /admin/sources?preview=error to retry loading. These preview URLs preserve the stored collection.
+Open `/admin/sources?preview=error&keep=yes` and activate **Try again**. Expect the Sources Library loading panel, then the list with `keep=yes` preserved. Use `/admin/sources?preview=loading` to enter directly.
 
 Install the client with `npm ci --prefix client --workspaces=false`, then run `npm run dev:client`. Open **Plant Data → Open Oleander** for the Figma-linked editor at `/catalog/oleander/edit`. Search or filter the sample records at `/catalog`. Visit `/catalog?preview=empty` or `/catalog?preview=error` to exercise the empty and retry states. The standalone client root opens the Admin dashboard. GIS and Account Management are unavailable in this preview.
 

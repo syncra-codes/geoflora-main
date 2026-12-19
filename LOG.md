@@ -26,6 +26,14 @@
 
 ### 2026-12-17 PHT — AD-4.1 Sources Library states
 
+#### 2026-12-19 PHT — AD-4.1 Sources Library follow-up
+
+* **Contributor:** Mark (cwossant) with Codex · `feat/web/sources-loading`
+* **Changes:** The Sources Library loading preview at `/admin/sources?preview=loading` preserves active filters and returns to the list after 800 ms. Updated sources/SourcesLibrary.jsx, shared ListLoading.jsx and listLoading.css, both READMEs, GUIDE, CODEMAP and screenshots. Harry split 1070:13912.
+* **Validation:** Verified keyboard retry, query and filter preservation, empty state, navigation cleanup and storage preservation. Both lint tasks and combined build passed with the existing Vite chunk advisory.
+
+#### Original implementation
+
 * **Author / Contributor:** Mark (cwossant) with Codex
 * **Category:** Feature
 * **Branch / Commit Ref:** `feat/web/sources`
