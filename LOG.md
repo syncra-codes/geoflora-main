@@ -24,6 +24,15 @@
 * **Validation:** Verified all six enabled dashboard shortcuts, including both review links, and checked layout at the staff viewport matrix. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Metrics are illustrative. GIS and Account Management are unavailable in the current staff preview.
 * **Figma:** Harry split 657:12011.
 
+### 2026-12-17 PHT — AD-4.1 Sources Library states
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/sources`
+* **Summary:** Sources Library now distinguishes a search with no matches, an empty collection and a failed read. SourcesLibrary.jsx and library.css render recovery controls. The loadLibrary function in pages/sources/library.js distinguishes an unavailable collection from an empty one and prevents overwriting unreadable records. Updated the staff guide, README, code map and screenshots.
+* **Validation:** Tested search reset, Add source, retry after a damaged storage entry, preservation of that entry, empty collection recovery and editor picker reuse. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Uses the existing browser-local library. No server fetch is involved.
+* **Figma:** Harry split 442:6480, 442:6267, 442:6692.
+
 ### 2026-12-16 PHT — Resolve PR #12 verifier feedback
 
 * **Author / Contributor:** Mark (cwossant), with Codex
