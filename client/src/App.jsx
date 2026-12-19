@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import SourcesLibrary from './pages/sources/SourcesLibrary'
 import Catalog from './pages/Catalog'
+import AdminOversight from './pages/super-admin/AdminOversight.jsx'
 import Dashboard from './pages/Dashboard'
 import PlantEditor from './pages/plant-editor/PlantEditor.jsx'
 import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
@@ -21,6 +22,8 @@ function App() {
         <Route path="/catalog/oleander/revise" element={<PlantEditor key="revision" revision />} />
         <Route path="/admin/sources" element={<SourcesLibrary />} />
         <Route path="/admin/*" element={<AdminWorkflow />} />
+        <Route path="/super-admin" element={<Navigate to="/super-admin/accounts" replace />} />
+        <Route path="/super-admin/accounts/*" element={<AdminOversight />} />
         <Route path="*" element={<Navigate to="/catalog" replace />} />
       </Routes>
     </BrowserRouter>

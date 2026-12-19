@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(fileURLToPath(new URL('../dist-web/', import.meta.url)))
 const port = Number(process.env.PORT || 4173)
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain' }
-const staffPath = /^\/(admin|catalog|verification|verifier)(\/|$)/
+const staffPath = /^\/(super-admin|admin|catalog|verification|verifier)(\/|$)/
 
 createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)

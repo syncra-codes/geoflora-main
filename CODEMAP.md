@@ -90,6 +90,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/AdminPanel.jsx** — Unrouted account-management scaffold
 - **App.jsx** — Eagerly rendered Admin and Verifier staff routes without route-level loading flashes. `/verification/*` loads Bruce's B1 module; `/verifier/*` redirects there, and the standalone client root points to the Admin dashboard at `/admin`.
 - **theme.js** — Material UI theme (primary green palette)
+- **pages/super-admin/AdminOversight.jsx**, **pages/super-admin/oversightData.js**, **pages/super-admin/oversight.css** — SA-7 Super Admin account oversight preview at `/super-admin/accounts/*` (staff oversight list, create Admin dialog, manage Admin access, disable/reset/saved dialogs, my account password and signed-in devices, sign out confirmation, staff activity log with decision details; persisted under `geoflora:sa7-oversight-preview:v1`)
 - **services/index.js** — API base URL configuration
 - **utils/index.js** — Date formatting helper
 
