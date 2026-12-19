@@ -34,9 +34,11 @@ export default function SourceDialog({ mode, record, onMode, onClose, onSave, er
       <p className="staff-caption">Example for design review; not a real finding.</p>
     </ActionDialog>
   )
-  const adding = mode === 'add'
+  const picker = mode === 'picker'
+  const adding = mode === 'add' || picker
+  const title = picker ? 'Add source inside picker' : adding ? 'Add source' : 'Edit source'
   return (
-    <ActionDialog error={error} title={adding ? 'Add source' : 'Edit source'} className="library-dialog" onClose={onClose}
+    <ActionDialog error={error} title={title} className={picker ? 'library-dialog text-entry' : 'library-dialog'} onClose={onClose}
       confirm={adding ? 'Save source' : 'Save changes'} onConfirm={() => onSave({
         id: record?.id ?? crypto.randomUUID(), status: 'Unchecked', usage: '0 plants', ...fields,
         title: fields.title.trim(), author: fields.author.trim(),

@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard'
 import PlantEditor from './pages/plant-editor/PlantEditor.jsx'
 import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
 import VerifierWorkflow from './pages/verifier/VerifierWorkflow.jsx'
+import SharedTexts from './pages/sources/SharedTexts'
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Route path="/catalog/oleander/edit" element={<PlantEditor key="edit" />} />
         <Route path="/catalog/oleander/revise" element={<PlantEditor key="revision" revision />} />
         <Route path="/admin/sources" element={<SourcesLibrary />} />
+        <Route path="/admin/texts" element={<SharedTexts />} />
         <Route path="/admin/*" element={<AdminWorkflow />} />
         <Route path="*" element={<Navigate to="/catalog" replace />} />
       </Routes>
