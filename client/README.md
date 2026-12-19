@@ -2,6 +2,8 @@
 
 React + Vite + Material UI frontend workspace for the GeoFlora curation portal and geospatial dashboard.
 
+- `/admin/accounts` — AD-7 Account Management preview (`/admin/accounts/me`, `/admin/accounts/activity`, `/admin/accounts/:id`, `/admin/accounts/:id/credential-request`, `/admin/accounts/outcome/:kind`)
+
 ## Setup & Scripts
 
 Install dependencies from the repository root (without workspace hoisting conflicts):
@@ -25,7 +27,6 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `/catalog/oleander/edit` — Oleander Plant Editor, profile preview, and citation source picker
 - `/admin/review` — Admin Review Queue (and `/admin/review/oleander`)
 - `/admin/publish` — Publish validation, release result, and version history (`/admin/publish/history`)
-- `/admin/accounts` — AD-7 Account Management preview (`/admin/accounts/me`, `/admin/accounts/activity`, `/admin/accounts/:id`, `/admin/accounts/:id/credential-request`, `/admin/accounts/outcome/:kind`)
 - `/verification` — Bruce B1 Verifier dashboard
 - `/verification/queue` and `/verification/queue/gis` — Catalog and GIS review queues
 - `/verification/entry/oleander` and `/verification/record/rizal` — Sample entry and distribution reviews

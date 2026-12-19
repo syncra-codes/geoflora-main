@@ -17,11 +17,11 @@ function App() {
         <Route path="/map" element={<Navigate to="/catalog" replace />} />
         <Route path="/verification/*" element={<VerifierWorkflow />} />
         <Route path="/verifier/*" element={<Navigate to="/verification" replace />} />
+        <Route path="/admin/accounts/*" element={<AccountManagement />} />
         <Route path="/admin" element={<Dashboard />} />
         <Route path="/catalog/oleander/edit" element={<PlantEditor key="edit" />} />
         <Route path="/catalog/oleander/revise" element={<PlantEditor key="revision" revision />} />
         <Route path="/admin/sources" element={<SourcesLibrary />} />
-        <Route path="/admin/accounts/*" element={<AccountManagement />} />
         <Route path="/admin/*" element={<AdminWorkflow />} />
         <Route path="*" element={<Navigate to="/catalog" replace />} />
       </Routes>
