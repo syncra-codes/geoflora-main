@@ -4,6 +4,7 @@ import Catalog from './pages/Catalog'
 import Dashboard from './pages/Dashboard'
 import PlantEditor from './pages/plant-editor/PlantEditor.jsx'
 import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
+import AccountManagement from './pages/accounts/AccountManagement.jsx'
 import VerifierWorkflow from './pages/verifier/VerifierWorkflow.jsx'
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
         <Route path="/catalog/oleander/edit" element={<PlantEditor key="edit" />} />
         <Route path="/catalog/oleander/revise" element={<PlantEditor key="revision" revision />} />
         <Route path="/admin/sources" element={<SourcesLibrary />} />
+        <Route path="/admin/accounts/*" element={<AccountManagement />} />
         <Route path="/admin/*" element={<AdminWorkflow />} />
         <Route path="*" element={<Navigate to="/catalog" replace />} />
       </Routes>
