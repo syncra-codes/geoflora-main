@@ -25,6 +25,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `/catalog/oleander/edit` — Oleander Plant Editor, profile preview, and citation source picker
 - `/admin/review` — Admin Review Queue (and `/admin/review/oleander`)
 - `/admin/publish` — Publish validation, release result, and version history (`/admin/publish/history`)
+- `/super-admin/accounts` — SA-7 Super Admin account oversight preview (`/super-admin/accounts/me`, `/super-admin/accounts/activity`, `/super-admin/accounts/:id`)
 - `/verification` — Bruce B1 Verifier dashboard
 - `/verification/queue` and `/verification/queue/gis` — Catalog and GIS review queues
 - `/verification/entry/oleander` and `/verification/record/rizal` — Sample entry and distribution reviews
