@@ -71,6 +71,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **components/AppShell.jsx** — Original portal scaffold retained as reference
 - **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
 - **components/PageHeader.jsx** — Page title/subtitle component
+- **client/src/pages/plant-editor/PlantEditor.jsx, oleander.js, editorStates.css and components/staff.css** — Preview loading, retry, published draft editing, read-only access and saving on the existing Oleander editor.
 - **components/ProtectedRoute.jsx** — Route guard placeholder
 - **pages/Dashboard.jsx** — Admin summary cards, attention items and publication shortcuts at /admin
 - **pages/VerificationQueue.jsx** — Unrouted submission review scaffold
