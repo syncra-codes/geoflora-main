@@ -8,16 +8,25 @@ const initial = [
   { id: 'gbif', author: 'GBIF download', title: 'Dataset · geographic evidence', year: '2026', type: 'Dataset', usage: '12 records', status: 'Unchecked' },
 ]
 
-export function readLibrary() {
+export function loadLibrary() {
   try {
-    return JSON.parse(localStorage.getItem(storageKey)) ?? initial
+    const stored = localStorage.getItem(storageKey)
+    if (stored === null) return initial
+    const records = JSON.parse(stored)
+    if (!Array.isArray(records) || records.some(row => !row || typeof row.id !== 'string' || typeof row.title !== 'string')) return null
+    return records
   } catch {
-    return initial
+    return null
   }
 }
 
+export function readLibrary() {
+  return loadLibrary() ?? initial
+}
+
 export function saveSource(record) {
-  const records = readLibrary()
+  const records = loadLibrary()
+  if (!records) throw new Error('Source library unavailable')
   const next = records.some(row => row.id === record.id)
     ? records.map(row => row.id === record.id ? record : row)
     : [record, ...records]

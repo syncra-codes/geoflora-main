@@ -44,6 +44,8 @@ Run `npm run dev:client` and open `/catalog/oleander/revise`. In Safety, choose 
 
 ### Staff frontend preview
 
+Search for Unmatched title at /admin/sources and clear the filters. Use /admin/sources?preview=empty to add a record, or /admin/sources?preview=error to retry loading. These preview URLs preserve the stored collection.
+
 Install the client with `npm ci --prefix client --workspaces=false`, then run `npm run dev:client`. Open **Plant Data → Open Oleander** for the Figma-linked editor at `/catalog/oleander/edit`. Search or filter the sample records at `/catalog`. Visit `/catalog?preview=empty` or `/catalog?preview=error` to exercise the empty and retry states. The standalone client root opens Admin Review Queue. Dashboard, GIS, and Account Management are unavailable in this preview.
 
 At `/catalog/new`, save an illustrative plant draft locally or submit it for simulated Admin review. The submitted record survives reload. Starting another draft clears the completed local preview.
