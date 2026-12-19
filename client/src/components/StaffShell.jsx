@@ -18,7 +18,7 @@ import '@fontsource/poppins/latin-700.css'
 import './staff.css'
 
 const navigation = [
-  ['Dashboard', dashboard],
+  ['Dashboard', dashboard, '/admin'],
   ['Plant Data', leaf, '/catalog'],
   ['GIS', map],
   ['Sources Library', library, '/admin/sources'],
