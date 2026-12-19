@@ -1,0 +1,104 @@
+.vr-profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.vr-profile-stack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.vr-profile-card {
+  padding: 20px;
+}
+
+.vr-profile-inset {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f2f0eb;
+}
+
+.vr-profile-inset strong { color: var(--staff-info-text); }
+
+.vr-profile-device {
+  display: grid;
+  gap: 2px;
+}
+
+.vr-profile-device strong {
+  font-size: 13px;
+  color: var(--staff-muted);
+}
+
+.vr-profile-device span { font-size: 15px; }
+
+.vr-profile-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vr-profile-compare-box {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1.5px solid var(--staff-edge);
+  border-radius: 12px;
+  background: var(--staff-surface);
+}
+
+.vr-profile-compare-box.is-current { background: #f2f0eb; }
+
+.vr-profile-meta {
+  display: grid;
+  gap: 3px;
+}
+
+.vr-profile-meta span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--staff-muted);
+}
+
+.vr-profile-meta p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.vr-profile-actions-end {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vr-profile-error {
+  color: var(--staff-danger-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vr-profile-note {
+  color: var(--staff-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 980px) {
+  .vr-profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .vr-profile-compare {
+    grid-template-columns: 1fr;
+  }
+  .vr-profile-actions-end {
+    justify-content: flex-start;
+  }
+}
