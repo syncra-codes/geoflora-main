@@ -121,10 +121,10 @@ function Entry({ state, setState, openDialog }) {
   const source = () => openDialog({ type: 'source', kind: 'entry', id })
   const toggle = index => setState(old => ({ ...old, checks: { ...old.checks, [key]: checks.map((value, at) => at === index ? !value : value) } }))
   const addComment = text => setState(old => ({ ...old, comments: { ...old.comments, [key]: [...comments, { id: crypto.randomUUID(), text, at: new Date().toISOString() }] } }))
-  return <><AppBar title="Entry review" /><Intro title={row.name} description={`${row.scientific || 'Sample botanical entry'} · Catalog entry · Sample record · Read-only`}>
-      <div className="verifier-stage"><div className="staff-inline"><Badge tone={decision ? 'success' : 'info'}>{decision?.label || 'Awaiting verifier'}</Badge>
-        {row.toxic && <Badge tone="danger">Toxic plant</Badge>}</div><p className="staff-caption">Sent Dec 9, 2026 · Maria Santos · Admin (sample)</p></div></Intro>
-    {id === 'oleander' && <Notice tone="info" title="Resubmitted for Verifier review">Read-only entry · Safety citation added since the previous review. All plant and source content is illustrative.</Notice>}
+  return <><AppBar title="Entry review" /><section className="staff-panel workflow-panel"><Intro title={row.name} description={`${row.scientific || 'Sample botanical entry'} · Catalog entry · Sample record · Read-only`}>
+      <div className="verifier-stage"><div className="staff-inline"><Badge tone={decision?.label === 'With Admin' ? 'warning' : decision ? 'success' : 'info'}>{decision?.label || 'Awaiting verifier'}</Badge>
+        {row.toxic && <Badge tone="danger">Toxic plant</Badge>}</div><p className="staff-caption">Sent Dec 9, 2026 · Maria Santos · Admin (sample)</p></div></Intro></section>
+    {decision?.label === 'With Admin' ? <Notice tone="info" title="Admin is editing this entry">Read-only while with Admin. Review decisions become available only after resubmission.</Notice> : id === 'oleander' && <Notice tone="info" title="Resubmitted for Verifier review">Read-only entry · Safety citation added since the previous review. All plant and source content is illustrative.</Notice>}
     <div className="verifier-entry-layout"><nav className="staff-panel verifier-sections" aria-label="Sections"><strong>Sections</strong>
       {entrySections.map(name => <a href={`#${name.toLowerCase().replaceAll(' ', '-')}`} key={name}>{name}</a>)}</nav>
       <div className="verifier-entry-content">
@@ -145,14 +145,14 @@ function Entry({ state, setState, openDialog }) {
           <div className="staff-inline"><SourceButton onClick={source} /><SourceButton onClick={source} page="21" /></div></Panel>
         <Panel id="review-notes" title="Review Notes"><Field label="Resubmission">The sample source for the safety warning is attached for review.</Field></Panel>
       </div>
-      <div className="verifier-entry-actions"><div id="review-checks"><Checks values={checks} labels={entryChecks} onToggle={toggle} /></div>
+      <fieldset disabled={!!decision} style={{ border: 0, padding: 0, margin: 0 }} className="verifier-entry-actions"><div id="review-checks"><Checks values={checks} labels={entryChecks} onToggle={toggle} /></div>
         <Panel title="Decision"><div className="verifier-button-stack"><button type="button" className="staff-button staff-primary" disabled={!checks.every(Boolean) || !!decision}
           onClick={() => openDialog({ type: 'approve', kind: 'entry', id })}>Approve entry</button>
           <button type="button" className="staff-button" disabled={!!decision} onClick={() => openDialog({ type: 'changes', kind: 'entry', id })}>Request changes</button>
           <button type="button" className="staff-button workflow-destructive" disabled={!!decision} onClick={() => openDialog({ type: 'reject', kind: 'entry', id })}>Reject</button></div>
-          <p className="staff-caption">Approval is locked until all four checks pass. Approved entries return to Admin for publication; verification does not publish.</p></Panel>
-        <Comments comments={comments} onAdd={addComment} adminText="Please check the linked safety citation on the resubmitted entry." />
-        <p className="staff-caption">Reviewed on: {decision ? dateFormat.format(new Date(decision.at)) : '— · No decision saved'}</p></div></div></>
+          <p className="staff-caption">{decision?.label === 'With Admin' ? 'Admin is editing this entry. Decisions are unavailable.' : decision ? 'Decision saved. This entry is read-only.' : checks.every(Boolean) ? 'All checks complete. Admin publishes approved entries.' : 'Complete all four checks to enable approval. Admin publishes approved entries.'}</p></Panel>
+        <Comments key={key} comments={comments} onAdd={addComment} adminText="Please check the linked safety citation on the resubmitted entry." />
+        <p className="staff-caption">Reviewed on: {decision?.at ? dateFormat.format(new Date(decision.at)) : '— · No decision saved'}</p></fieldset></div></>
 }
 
 function Record({ state, setState, openDialog }) {
@@ -221,6 +221,23 @@ function DialogContent({ dialog, reason, setReason, submit, close }) {
   </ActionDialog>
 }
 
+function ReadOnlyEntry() {
+  const [prompt, setPrompt] = useState(true)
+  const [source, setSource] = useState(null)
+  const navigate = useNavigate()
+  const { id } = useParams()
+  const data = readState()
+  const state = { ...data, decisions: { ['entry:' + id]: { label: 'With Admin', at: null } } }
+  return <>
+    <Entry state={state} openDialog={setSource} setState={() => {}} />
+    {prompt && <ActionDialog title="Read-only access" confirm="Read plant content" dismissLabel="Back to Dashboard"
+      onClose={() => navigate('/verification')} onConfirm={() => setPrompt(false)}>
+      <p>Save, submit, import, publication and decision controls are unavailable. Your navigation and reference access remain available.</p>
+    </ActionDialog>}
+    <DialogContent dialog={source} close={() => setSource(null)} />
+  </>
+}
+
 const previewStates = {
   loading: ['Loading…', 'Fetching records and linked evidence. Review controls are unavailable while this view loads.', 'Loading…'],
   empty: ['Nothing to review', 'Nothing is waiting for you. Your next review will appear here.', 'Back to queue'],
@@ -232,6 +249,10 @@ const previewStates = {
 }
 
 function PreviewState({ mode, pathname }) {
+  if (mode === 'readonly') return <Routes>
+    <Route path="entry/:id" element={<ReadOnlyEntry />} />
+    <Route path="*" element={<Navigate replace to="/verification/entry/oleander?preview=readonly" />} />
+  </Routes>
   const [heading, message, action] = previewStates[mode]
   const context = pathname.includes('/record/') ? 'Distribution record review' : pathname.includes('/entry/') ? 'Entry Review'
     : pathname.includes('/queue') ? 'Review Queue · Catalog' : 'Dashboard'
