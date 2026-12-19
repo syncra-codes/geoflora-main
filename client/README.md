@@ -2,6 +2,8 @@
 
 React + Vite + Material UI frontend workspace for the GeoFlora curation portal and geospatial dashboard.
 
+- `/admin/accounts` — AD-7 Account Management preview (`/admin/accounts/me`, `/admin/accounts/activity`, `/admin/accounts/:id`, `/admin/accounts/:id/credential-request`, `/admin/accounts/outcome/:kind`)
+
 ## Setup & Scripts
 
 Install dependencies from the repository root (without workspace hoisting conflicts):

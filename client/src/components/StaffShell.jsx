@@ -23,7 +23,7 @@ const navigation = [
   ['Sources Library', library, '/admin/sources'],
   ['Review Queue', review, '/admin/review'],
   ['Publish', publish, '/admin/publish'],
-  ['Account Management', users],
+  ['Account Management', users, '/admin/accounts'],
 ]
 
 export default function StaffShell({ area, children, onNavigate }) {
