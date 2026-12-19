@@ -102,3 +102,10 @@
     justify-content: flex-start;
   }
 }
+
+.verifier-shell .staff-account:has(a.staff-avatar) { position: relative; }
+.verifier-shell .staff-account a.staff-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
