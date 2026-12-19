@@ -19,6 +19,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 
 ## Current Staff Preview Routes
 
+- `/catalog?preview=loading` — Plant Data loading preview
 - `/catalog` — Plant Data entry point
 - `/admin` — Admin dashboard with sample metrics and review shortcuts
 - `/verifier` — Verifier entry; redirects to `/verification`
