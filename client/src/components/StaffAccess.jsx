@@ -23,7 +23,7 @@ const pages = {
 
 function AccessForm({ role, account, workspace, base, initial }) {
   const navigate = useNavigate()
-  const [error, setError] = useState('')
+  const [{ error, invalid }, setValidation] = useState({ error: '', invalid: {} })
   const [visible, setVisible] = useState(false)
   const state = error || (visible ? 'visible' : initial)
   const [title, intro, notice, message] = pages[state]
@@ -43,28 +43,33 @@ function AccessForm({ role, account, workspace, base, initial }) {
     const fields = event.currentTarget.elements
     if (setup) {
       const next = fields.newPassword.value
-      if (!fields.temporary.value || next.length < 10 || !/[a-z]/i.test(next) || !/\d/.test(next) ||
-          next === fields.temporary.value || next !== fields.confirmation.value) {
-        setError('mismatch')
+      const errors = {
+        temporary: !fields.temporary.value,
+        newPassword: next.length < 10 || !/[a-z]/i.test(next) || !/\d/.test(next) || next === fields.temporary.value,
+        confirmation: !fields.confirmation.value || next !== fields.confirmation.value,
+      }
+      if (Object.values(errors).some(Boolean)) {
+        setValidation({ error: 'mismatch', invalid: errors })
         return
       }
       navigate(base + '/ready', { replace: true })
       return
     }
-    if (!fields.email.validity.valid || !fields.password.value) {
-      setError('required')
+    const errors = { email: !fields.email.validity.valid, password: !fields.password.value }
+    if (errors.email || errors.password) {
+      setValidation({ error: 'required', invalid: errors })
       return
     }
     // Only the illustrative Figma identity opens the preview. No credentials are persisted.
     const email = fields.email.value.trim().toLowerCase()
     if (email !== account || fields.password.value !== 'ExampleOnly27') {
-      setError('incorrect')
+      setValidation({ error: 'incorrect', invalid: { email: true, password: true } })
       return
     }
     navigate(workspace, { replace: true })
   }
 
-  return <form className="access-card" onSubmit={submit} noValidate autoComplete="off">
+  return <form className="access-card" onSubmit={submit} onInput={() => error && setValidation({ error: '', invalid: {} })} noValidate autoComplete="off">
     <b>{role} access</b>
     <h1>{title}</h1>
     <p>{intro}</p>
@@ -73,19 +78,19 @@ function AccessForm({ role, account, workspace, base, initial }) {
     </div>}
     {login && <div className="access-fields">
       <label className="staff-field">Email address *
-        <input type="email" name="email" required placeholder={account} aria-invalid={error === 'required' || undefined} />
+        <input type="email" name="email" required placeholder={account} aria-invalid={invalid.email || undefined} />
       </label>
       <div className="staff-field access-password">
         <label htmlFor="access-password">Password *</label>
         <button className="access-toggle" type="button" onClick={() => setVisible(!visible)}>{visible ? 'Hide' : 'Show'} password</button>
-        <input id="access-password" name="password" type={visible ? 'text' : 'password'} required placeholder="••••••••••••" />
+        <input id="access-password" name="password" aria-invalid={invalid.password || undefined} type={visible ? 'text' : 'password'} required placeholder="••••••••••••" />
       </div>
       <Link className="access-help" to={reset}>Forgot your password?</Link>
     </div>}
     {setup && <div className="access-fields">
       {Object.entries({ temporary: 'Temporary password', newPassword: 'New password', confirmation: 'Confirm new password' }).map(([name, label]) =>
         <label className="staff-field" key={name}>{label} *
-          <input name={name} type="password" autoComplete="new-password" placeholder="••••••••••••" required aria-describedby="password-rules" />
+          <input name={name} aria-invalid={invalid[name] || undefined} type="password" autoComplete="new-password" placeholder="••••••••••••" required aria-describedby="password-rules" />
         </label>)}
       <small id="password-rules">At least 10 characters · one letter · one number · different from the temporary password.</small>
     </div>}
