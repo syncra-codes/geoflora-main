@@ -26,6 +26,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `/admin/review` — Admin Review Queue (and `/admin/review/oleander`)
 - `/admin/publish` — Publish validation, release result, and version history (`/admin/publish/history`)
 - `/verification` — Bruce B1 Verifier dashboard
+- `/admin/review/triage` — review notifications and crowd sighting triage
 - `/verification/queue` and `/verification/queue/gis` — Catalog and GIS review queues
 - `/verification/entry/oleander` and `/verification/record/rizal` — Sample entry and distribution reviews
 
