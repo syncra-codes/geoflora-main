@@ -72,7 +72,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
 - **components/PageHeader.jsx** — Page title/subtitle component
 - **components/ProtectedRoute.jsx** — Route guard placeholder
-- **pages/Dashboard.jsx** — Admin summary cards, attention items and publication shortcuts at /admin
+- **pages/Dashboard.jsx**, **pages/dashboard.css** — Admin summary cards, attention items, publication shortcuts and query-driven loading, empty and retry states at `/admin`.
 - **pages/VerificationQueue.jsx** — Unrouted submission review scaffold
 - **pages/Catalog.jsx**, **pages/catalog.css** — AD-2.1 sample Plant Data list, filters, empty and retry states at `/catalog`. Oleander opens the existing editor.
 - **pages/plant-editor/PlantEditor.jsx** — Oleander sample editor at `/catalog/oleander/edit`, with field-driven section status, independent section and support-card toggles, and a bounded preview/checks column with a custom scroll progress rail

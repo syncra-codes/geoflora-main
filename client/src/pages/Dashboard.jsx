@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import StaffShell from '../components/StaffShell'
 import { Badge, Breadcrumb } from './admin-workflow/workflowUi'
 import { editorPath, historyPath, publishPath, reviewPath } from './admin-workflow/workflowState'
@@ -10,6 +11,45 @@ const priorities = [
   { title: 'Location gaps', status: 'No location', detail: '6 plants have no recorded location', action: 'Open GIS' },
 ]
 
+const previews = {
+  loading: ['Loading dashboard…', 'Retrieving the latest catalog, review and publication information.'],
+  empty: ['No dashboard activity yet', 'Catalog, review and publication information will appear here as work begins.'],
+  error: ['Dashboard could not load', 'Your saved records are unchanged. Try again to load the latest information.'],
+}
+
+function DashboardContent() {
+  const [params, setParams] = useSearchParams()
+  const preview = params.get('preview')
+
+  useEffect(() => {
+    if (preview !== 'loading') return
+    const timer = setTimeout(() => {
+      const next = new URLSearchParams(params)
+      next.delete('preview')
+      setParams(next, { replace: true })
+    }, 800)
+    return () => clearTimeout(timer)
+  }, [preview, params, setParams])
+
+  if (!Object.hasOwn(previews, preview)) return <DashboardOverview />
+
+  const [title, detail] = previews[preview]
+  function retry() {
+    const next = new URLSearchParams(params)
+    next.set('preview', 'loading')
+    setParams(next, { replace: true })
+  }
+
+  return <section className="staff-panel dashboard-state" aria-labelledby="dashboard-state-title">
+    <div role={preview === 'error' ? 'alert' : 'status'}>
+      <h2 id="dashboard-state-title" className={preview === 'loading' ? 'staff-panel-title' : undefined}>{title}</h2>
+      <p>{detail}</p>
+    </div>
+    {preview === 'loading' && <div className="dashboard-skeleton" aria-hidden="true"><span /><span /><span /></div>}
+    {preview === 'error' && <button type="button" className="staff-button staff-primary" onClick={retry}>Try again</button>}
+  </section>
+}
+
 export default function Dashboard() {
   return <StaffShell area="Dashboard">
     <Breadcrumb area="Admin" to="/admin" current="Dashboard" />
@@ -18,6 +58,12 @@ export default function Dashboard() {
       <h1>Good morning, Harry</h1>
       <p>A clear view of the catalog, reviews and the next publication.</p>
     </header>
+    <DashboardContent />
+  </StaffShell>
+}
+
+function DashboardOverview() {
+  return <>
     <div className="dashboard-summary">
       <section className="staff-panel">
         <h2>Plant records</h2>
@@ -67,5 +113,5 @@ export default function Dashboard() {
         </section>
       </div>
     </div>
-  </StaffShell>
+  </>
 }
