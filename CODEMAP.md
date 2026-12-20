@@ -76,6 +76,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/Dashboard.jsx**, **pages/dashboard.css** — Admin summary cards, attention items, publication shortcuts and query-driven loading, empty and retry states at `/admin`.
 - **pages/VerificationQueue.jsx** — Unrouted submission review scaffold
 - **pages/Catalog.jsx**, **pages/catalog.css** — AD-2.1 sample Plant Data list, filters, empty and retry states at `/catalog`. Oleander opens the existing editor.
+- **pages/Catalog.jsx** — The Plant Data loading preview at `/catalog?preview=loading` preserves active filters and returns to the list after 800 ms.
 - **pages/plant-editor/PlantEditor.jsx** — Oleander sample editor at `/catalog/oleander/edit`, with field-driven section status, independent section and support-card toggles, and a bounded preview/checks column with a custom scroll progress rail
 - **pages/plant-editor/SourcePicker.jsx** — Search, filter and link illustrative citations by editor section
 - **pages/plant-editor/oleander.js** — Sample draft and evidence data, with browser-local draft loading

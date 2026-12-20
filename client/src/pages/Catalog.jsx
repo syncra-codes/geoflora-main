@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import StaffShell from '../components/StaffShell'
+import ListLoading from '../components/ListLoading'
 import { Badge, Breadcrumb, PageTitle, Panel } from './admin-workflow/workflowUi'
 import { initialDraft } from './plant-editor/oleander'
 import './catalog.css'
@@ -31,8 +32,7 @@ function PlantTable({ rows }) {
   </>
 }
 
-function PlantList() {
-  const [filters, setFilters] = useState(defaults)
+function PlantList({ filters, setFilters }) {
   const update = (key, value) => setFilters(current => ({ ...current, [key]: value }))
   const clear = () => setFilters(defaults)
   const select = (label, key, options) => <label className="staff-field">{label}
@@ -69,10 +69,16 @@ function PlantList() {
 }
 
 export default function Catalog() {
+  const [filters, setFilters] = useState(defaults)
   const [params, setParams] = useSearchParams()
   const preview = params.get('preview')
   const error = preview === 'error'
   const empty = preview === 'empty'
+  if (preview === 'loading') return <StaffShell area="Plant Data">
+    <Breadcrumb area="Admin" to="/admin" current="Plant Data" />
+    <ListLoading title="Loading plant records…" />
+  </StaffShell>
+
   return <StaffShell area="Plant Data">
     <Breadcrumb area="Admin" to="/admin" current="Plant Data" />
     <PageTitle title="Plant Data" description="Manage plant drafts, evidence and review status." />
@@ -80,7 +86,11 @@ export default function Catalog() {
     {empty || error ? <section className="staff-panel catalog-message">
       <strong role="status">{error ? 'Plant Data could not be loaded' : 'No plants yet'}</strong>
       <p>{error ? 'Try again. Existing drafts have not been changed.' : 'Add the first plant and save a draft before submitting for review.'}</p>
-      {error ? <button className="staff-button" onClick={() => setParams({})}>Try again</button> : <Link className="staff-button" to="/catalog/new">Add plant</Link>}
-    </section> : <PlantList />}
+      {error ? <button className="staff-button" onClick={() => {
+        const next = new URLSearchParams(params)
+        next.set('preview', 'loading')
+        setParams(next, { replace: true })
+      }}>Try again</button> : <Link className="staff-button" to="/catalog/new">Add plant</Link>}
+    </section> : <PlantList filters={filters} setFilters={setFilters} />}
   </StaffShell>
 }

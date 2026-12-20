@@ -55,6 +55,7 @@ Search for Unmatched title at /admin/sources and clear the filters. Use /admin/s
 Install the client with `npm ci --prefix client --workspaces=false`, then run `npm run dev:client`. Open **Plant Data → Open Oleander** for the Figma-linked editor at `/catalog/oleander/edit`. Search or filter the sample records at `/catalog`. Visit `/catalog?preview=empty` or `/catalog?preview=error` to exercise the empty and retry states. The standalone client root opens the Admin dashboard. GIS and Account Management are unavailable in this preview.
 
 At `/catalog/new`, save an illustrative plant draft locally or submit it for simulated Admin review. The submitted record survives reload. Starting another draft clears the completed local preview.
+Open `/catalog?preview=error&keep=yes` and activate **Try again**. Expect the Plant Data loading panel, then the list with `keep=yes` preserved. Use `/catalog?preview=loading` to enter directly.
 
 Open Sources Library at `/admin/sources` to manage illustrative citations and report source problems in browser storage. Saved sources are available in the editor picker.
 

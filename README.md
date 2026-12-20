@@ -34,6 +34,7 @@ The public catalog currently shows two featured plants and illustrative browsing
 Pull requests to `dev` run the locked staff and public installs, both lint commands, and the combined build in GitHub Actions.
 
 The staff preview opens **Plant Data** at `/catalog`. Filter the sample records and choose **Open** on the Changes requested Oleander row to open the editor, profile preview, and source picker. Draft fields and citations save locally in the browser. See [the developer guide](GUIDE.md#staff-frontend-preview) for setup.
+The Plant Data loading preview at `/catalog?preview=loading` preserves active filters and returns to the list after 800 ms.
 
 Sources Library at `/admin/sources` supports finding, adding, editing and flagging illustrative sources.
 

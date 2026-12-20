@@ -19,6 +19,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 
 ## Current Staff Preview Routes
 
+- `/catalog?preview=loading` — Plant Data loading preview
 - `/catalog` — Plant Data entry point
 - `/admin/access/sign-in` — Admin sign-in preview, password setup and recovery
 - `/admin` — Admin dashboard with sample metrics and review shortcuts

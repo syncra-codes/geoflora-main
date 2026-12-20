@@ -92,6 +92,14 @@
 
 ### 2026-12-15 — AD-2.1 Plant Data local review
 
+#### 2026-12-19 PHT — AD-2.1 Plant Data follow-up
+
+* **Contributor:** Mark (cwossant) with Codex · `feat/web/plant-data-loading`
+* **Changes:** The Plant Data loading preview at `/catalog?preview=loading` preserves active filters and returns to the list after 800 ms. Updated Catalog.jsx, shared ListLoading.jsx and listLoading.css, both READMEs, GUIDE, CODEMAP and screenshots. Harry split 1070:13684.
+* **Validation:** Verified keyboard retry, query and filter preservation, empty state, navigation cleanup and storage preservation. Both lint tasks and combined build passed with the existing Vite chunk advisory.
+
+#### Original implementation
+
 * **Author / Contributor:** Mark (cwossant), with Codex
 * **Category:** Feature / review fix
 * **Branch / Commit Ref:** `feat/web/plant-data-list`
