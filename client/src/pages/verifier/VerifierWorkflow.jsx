@@ -258,6 +258,23 @@ function DialogContent({ dialog, reason, setReason, submit, close }) {
   </ActionDialog>
 }
 
+function ReadOnlyEntry() {
+  const [prompt, setPrompt] = useState(true)
+  const [source, setSource] = useState(null)
+  const navigate = useNavigate()
+  const { id } = useParams()
+  const data = readState()
+  const state = { ...data, decisions: { ['entry:' + id]: { label: 'With Admin', at: null } } }
+  return <>
+    <Entry state={state} openDialog={setSource} setState={() => {}} />
+    {prompt && <ActionDialog title="Read-only access" confirm="Read plant content" dismissLabel="Back to Dashboard"
+      onClose={() => navigate('/verification')} onConfirm={() => setPrompt(false)}>
+      <p>Save, submit, import, publication and decision controls are unavailable. Your navigation and reference access remain available.</p>
+    </ActionDialog>}
+    <DialogContent dialog={source} close={() => setSource(null)} />
+  </>
+}
+
 const previewStates = {
   loading: ['Loading…', 'Fetching records and linked evidence. Review controls are unavailable while this view loads.', 'Loading…'],
   empty: ['Nothing to review', 'Nothing is waiting for you. Your next review will appear here.', 'Back to queue'],
@@ -283,6 +300,10 @@ function ReviewPreview({ title }) {
 }
 
 function PreviewState({ mode, pathname }) {
+  if (mode === 'readonly') return <Routes>
+    <Route path="entry/:id" element={<ReadOnlyEntry />} />
+    <Route path="*" element={<Navigate replace to="/verification/entry/oleander?preview=readonly" />} />
+  </Routes>
   const [heading, message, action] = previewStates[mode]
   const context = pathname.includes('/record/') ? 'Distribution record review' : pathname.includes('/entry/') ? 'Entry Review'
     : pathname.includes('/queue') ? 'Review Queue · Catalog' : 'Dashboard'
