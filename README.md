@@ -51,6 +51,8 @@ Verifier staff can preview sign-in, invitation setup, account recovery, session 
 
 Bruce's B1 Verifier frontend preview starts at `/verification`. It follows the approved light Figma split across dashboard, Catalog/GIS queues, entry and distribution review, reason dialogs, comments, and decision outcomes. It uses illustrative local records and browser storage; server-side verification and the Admin handoff are still integration work. See [the developer guide](GUIDE.md#staff-frontend-preview).
 
+Open `/admin/review/gis` for the Oregano GIS review preview.
+
 * **Geospatial Provenance & Abundance Mapping:** Visualizes where medicinal plants originate and tracks regional distribution densities across Luzon provinces using Mapbox GL JS, Turf.js, and administrative shapefiles.
 * **Expert Verification Queue:** Structured moderation workflow for researchers and curators to validate leaf submissions pre-screened by the mobile app's computer vision model (MobileNetV3).
 * **Medicinal Flora Catalog Management:** Full CRUD interface for managing taxonomic data, local vernacular names, traditional therapeutic preparations, plant parts utilized, and regional abundance metrics.

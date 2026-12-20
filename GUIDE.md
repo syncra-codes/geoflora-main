@@ -73,6 +73,8 @@ For local iteration, run `npm run dev --prefix public-site` for the public site 
 
 The editor uses sample data and browser storage for draft fields and linked citations. Image previews last for the current session. Review submission requires a future API integration. The preview runs without a backend or MongoDB connection.
 
+Open `/admin/review/gis` for the Oregano GIS review preview. Check the four criteria and send the sample to verification. In a fresh tab, try returning with an empty note, then supply a note. Reload to confirm that a saved decision cannot be repeated.
+
 The staff rail stays in view on desktop and places the sample account, Harry, at its bottom. The Plant Data → Plant Editor breadcrumb remains available while scrolling and has a clear border and linked parent. Each editor section, Profile preview, and Review readiness has its own disclosure; the right column has no outer collapse control or Illustrative entry card. The bounded right column uses a branded scroll progress rail instead of a native scrollbar. Section labels and checks reflect current field values and evidence links. The Tagalog name appears in parentheses beside the English name. On narrow screens, the rail becomes a compact sticky header, the breadcrumb remains sticky, and the editor panels join the document flow. Staff routes render without a transient route-level loading screen on refresh. Logout is only a disabled preview label until authentication is connected.
 
 At `/catalog/oleander/edit`, choose Add source → Add a new source. Cancel to check search preservation, then save a valid citation and link it. At `/admin/texts`, filter templates, add a warning and reload to verify persistence.

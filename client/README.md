@@ -34,6 +34,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `/verification/access/sign-in` — Verifier sign-in preview, password setup and recovery
 - `/verification` — Bruce B1 Verifier dashboard
 - `/verification/queue` and `/verification/queue/gis` — Catalog and GIS review queues
+- `/admin/review/gis` — Oregano GIS review
 - `/verification/entry/oleander` and `/verification/record/rizal` — Sample entry and distribution reviews
 - `/admin/texts` — Source picker and shared app texts
 
