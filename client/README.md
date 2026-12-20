@@ -21,11 +21,14 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 
 - `/catalog?preview=loading` — Plant Data loading preview
 - `/catalog` — Plant Data entry point
+- `/admin/access/sign-in` — Admin sign-in preview, password setup and recovery
 - `/admin` — Admin dashboard with sample metrics and review shortcuts
+  - Append `?preview=loading`, `?preview=empty` or `?preview=error` to test dashboard states and retry.
 - `/verifier` — Verifier entry; redirects to `/verification`
 - `/catalog/oleander/edit` — Oleander Plant Editor, profile preview, and citation source picker
 - `/admin/review` — Admin Review Queue (and `/admin/review/oleander`)
 - `/admin/publish` — Publish validation, release result, and version history (`/admin/publish/history`)
+- `/verification/access/sign-in` — Verifier sign-in preview, password setup and recovery
 - `/verification` — Bruce B1 Verifier dashboard
 - `/verification/queue` and `/verification/queue/gis` — Catalog and GIS review queues
 - `/verification/entry/oleander` and `/verification/record/rizal` — Sample entry and distribution reviews
