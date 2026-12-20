@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import PublishState from './PublishState'
+import { useWorkflowPreview } from './useWorkflowPreview'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import releaseLeaf from '../../assets/staff/workflow-release-leaf.svg'
 import { sampleSourceFlagged } from '../sources/library'
@@ -53,6 +55,7 @@ function ReleaseChecks({ included, blocked, onSource }) {
 }
 
 export function Publish({ state, apply, error, clearError }) {
+  const { preview, changePreview } = useWorkflowPreview()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const blocked = params.get('example') === 'blocked' || sampleSourceFlagged()
@@ -77,6 +80,12 @@ export function Publish({ state, apply, error, clearError }) {
     setModal(null)
   }
 
+  if (['loading', 'empty', 'error', 'no-results'].includes(preview)) {
+    return <>
+      <PublishHeading state={state} current="Ready to publish" description="Release only changes that have passed the required review." />
+      <PublishState preview={preview} onRecover={() => changePreview('loading')} />
+    </>
+  }
   if (state.stage === 'published') return <ReleaseResult state={state} />
   if (state.stage !== 'approved') {
     return (
