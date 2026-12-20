@@ -198,20 +198,20 @@ function Record({ state, setState, openDialog }) {
   const decision = state.decisions[key]
   const toggle = index => setState(old => ({ ...old, checks: { ...old.checks, [key]: checks.map((value, at) => at === index ? !value : value) } }))
   const addComment = text => setState(old => ({ ...old, comments: { ...old.comments, [key]: [...comments, { id: crypto.randomUUID(), text, at: new Date().toISOString() }] } }))
-  return <><AppBar title="Distribution record review" /><Intro title="Distribution record review" description={`${row.name.split(' · ')[0]} · Named location record · Read only · Sample evidence`} />
+  return <><AppBar title="Distribution record review" /><section className="staff-panel workflow-panel"><Intro title="Distribution record review" description={`${row.name.split(' · ')[0]} · Named location record · Read only · Sample evidence`} /></section>
     <div className="verifier-record-layout"><Panel title="Location evidence">
       <Field label="Plant">{row.name.split(' · ')[0]} · Illustrative record</Field><Field label="Province / named place">{id === 'rizal' ? 'Rizal · Brgy. Sample A · Luzon' : `${row.name.split(' · ')[1]} · Sample place · Luzon`}</Field>
-      <Field label="Source type / year">GBIF · 2023</Field><Field label="Confidence">Medium · Publication remains pending Admin</Field>
+      <Field label="Source type / year">{id === 'rizal' ? 'GBIF · 2023' : id === 'laguna' ? 'iNaturalist · 2022' : 'Sample locality record'}</Field><Field label="Confidence">{id === 'rizal' ? 'Medium' : 'Illustrative'} · Publication remains pending Admin</Field>
       <p>No precise coordinates are stored. Province shading uses approved named records.</p>
       <SourceButton onClick={() => openDialog({ type: 'source', kind: 'record', id })} />
       <button className="staff-button" type="button" onClick={() => openDialog({ type: 'source', kind: 'record', id })}>Compare linked source</button></Panel>
-      <div className="verifier-record-actions"><Checks values={checks} labels={recordChecks} onToggle={toggle} />
+      <div className="verifier-record-actions"><Checks locked={!!decision} values={checks} labels={recordChecks} onToggle={toggle} />
         <div className="staff-panel verifier-record-decision"><button type="button" className="staff-button staff-primary" disabled={!checks.every(Boolean) || !!decision}
           onClick={() => openDialog({ type: 'approve', kind: 'record', id })}>Approve record</button>
           <button type="button" className="staff-button" disabled={!!decision} onClick={() => openDialog({ type: 'flag', kind: 'record', id })}>Flag record</button>
           <button type="button" className="staff-button staff-subtle" onClick={() => openDialog({ type: 'duplicate', kind: 'record', id })}>Possible duplicate</button>
-          <p>Verification sends the record to Admin. It does not publish it.</p></div></div></div>
-    <Comments comments={comments} onAdd={addComment} adminText="Please compare the GBIF evidence and the possible duplicate observation."
+          <p>{decision ? 'Decision saved. This record is read-only.' : 'Admin publishes approved records.'}</p></div></div></div>
+    <Comments key={key} locked={!!decision} comments={comments} onAdd={addComment} adminText="Please compare the GBIF evidence and the possible duplicate observation."
       label="Comments and review date" />
     <p className="staff-caption">Reviewed on: {decision ? dateFormat.format(new Date(decision.at)) : '— · No decision saved'}</p></>
 }
