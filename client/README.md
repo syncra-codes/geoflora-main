@@ -33,6 +33,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `/admin/publish` — Publish validation, release result, and version history (`/admin/publish/history`)
 - `/verification/access/sign-in` — Verifier sign-in preview, password setup and recovery
 - `/verification` — Bruce B1 Verifier dashboard
+- `/admin/review/triage` — review notifications and crowd sighting triage
 - `/verification/queue` and `/verification/queue/gis` — Catalog and GIS review queues
 - `/admin/review/gis` — Oregano GIS review
 - `/verification/entry/oleander` and `/verification/record/rizal` — Sample entry and distribution reviews

@@ -7,6 +7,7 @@ import { Publish, ReleaseResult, VersionDetails, VersionHistory } from './Publis
 import { changeWorkflow, publishPath, readWorkflow, reviewPath, storageKey } from './workflowState'
 import { PageTitle } from './workflowUi'
 import './workflow.css'
+import { Notification, Triage } from './ReviewFollowup'
 
 export default function AdminWorkflow() {
   const { pathname, hash } = useLocation()
@@ -63,6 +64,8 @@ export default function AdminWorkflow() {
         <Route path="publish/result" element={<ReleaseResult state={state} />} />
         <Route path="publish/history" element={<VersionHistory {...workflow} />} />
         <Route path="publish/history/:version" element={<VersionDetails state={state} />} />
+        <Route path="review/notification" element={<Notification />} />
+        <Route path="review/triage" element={<Triage />} />
         <Route path="*" element={<><PageTitle title="Admin page unavailable" /><div><Link to={reviewPath} className="staff-button">Open Review Queue</Link></div></>} />
       </Routes>
     </StaffShell>

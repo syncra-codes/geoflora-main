@@ -16,6 +16,8 @@ Serving as the central data hub and expert workspace of the system, this reposit
 2. **The staff portal (React/Vite):** Opens at `/admin` or `/verifier` for the current Admin and Verifier previews.
 3. **The Core RESTful API & Geospatial Engine (Node.js/Express):** Handles authentication, role-based access control, image metadata sanitization, geospatial queries, and data synchronization with the companion Flutter mobile app.
 
+Open `/admin/review/triage` for the review notifications and crowd sighting triage preview.
+
 ---
 
 ## ✨ Key Features

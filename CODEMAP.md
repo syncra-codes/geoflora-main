@@ -89,6 +89,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
 - **Publishing.jsx**, **PublishState.jsx**, **publishState.css**, **useWorkflowPreview.js** — AD-6.1 Publish loading, empty, error and no-results states.
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
+- **AdminWorkflow.jsx**, **ReviewFollowup.jsx**, **followup.css** — AD-5 review notifications and crowd sighting triage.
 - **pages/admin-workflow/workflowUi.jsx**, **pages/admin-workflow/workflow.css** — Shared Admin workflow UI primitives (badges, notices, panels, dialogs) and layout styles
 - **pages/sources/SourceDialog.jsx** — Source details for Sample et al. now previews loading, unused and failed reference lookups.
 - **pages/verifier/VerifierWorkflow.jsx** — Bruce B1 dashboard, queues, catalog entry review, distribution record review, source/reason dialogs, comments, decision outcomes, and preview state variants; sample decisions persist locally. The queue reuses Admin breadcrumb, page heading, segmented navigation, and filter placement.
