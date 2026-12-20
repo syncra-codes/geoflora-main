@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import MenuIcon from '@mui/icons-material/Menu'
+import { StaffSignOut } from './StaffAccess'
 import brand from '../assets/staff/editor-official-white-mark.png'
 import dashboard from '../assets/staff/editor-icon-layout-dashboard.svg'
 import leaf from '../assets/staff/editor-icon-leaf.svg'
@@ -44,7 +45,10 @@ export default function StaffShell({ area, children, onNavigate }) {
         <div className="staff-rail-body" data-open={menuOpen} id="staff-navigation">
           <p className="staff-eyebrow">Admin workspace</p>
           <nav aria-label="Admin workspace">
-            {navigation.map(([label, icon, path]) => {
+            {navigation.map(([name, icon, route]) => {
+              const texts = area === 'Shared app texts' && route === '/admin/sources'
+              const label = texts ? area : name
+              const path = texts ? '/admin/texts' : route
               const content = <><img src={icon} width="17" height="17" alt="" />{label}</>
               return path ? (
                 <Link key={label} to={path} onClick={event => {
@@ -63,7 +67,7 @@ export default function StaffShell({ area, children, onNavigate }) {
               <span className="staff-avatar" aria-hidden="true">H</span>
               <div><strong>Harry</strong><small>Admin · Sample</small></div>
             </div>
-            <span className="staff-logout" aria-disabled="true">Log out · Unavailable in preview</span>
+            <StaffSignOut role="Admin" base="/admin/access" />
           </div>
         </div>
       </aside>
