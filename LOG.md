@@ -15,7 +15,28 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-17 PHT — AD-AUTH Admin authentication
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/admin-auth`
+* **Summary:** Admin staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /admin/access/sign-in. The Admin route /admin/access/:step in App.jsx uses components/StaffAccess.jsx and access.css. StaffShell opens the shared confirmation dialog. The form handles validation in memory, with no password storage or network submission. Updated the staff guide, README, code map and screenshots.
+* **Validation:** Exercised all 15 UI states, password visibility, invalid and valid setup, recovery, workspace entry, sign-out cancellation and confirmation. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Session outcomes are preview routes. Real sign-in, password updates, authorization and session management require backend support.
+* **Figma:** Harry split 657:11083, 657:11116, 657:11157, 657:11198, 657:11231, 657:11260, 657:11289, 657:11319, 657:11353, 657:11395, 657:11422, 657:11451, 657:11480, 657:11507, 657:11528.
+* **2026-12-19 PHT review follow-up:** Synced with dev aab69c0. Updated StaffAccess.jsx field errors, access.css sign-out contrast, access-forest.webp (99,550 bytes), App.jsx redirects and route documentation. Verified desktop and phone validation, dashboard entry, hover contrast, lint and production build.
+
 ### 2026-12-17 PHT — AD-1 Admin dashboard
+
+#### 2026-12-19 PHT — AD-1 dashboard states
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/admin-dashboard-states`
+* **Summary:** Added local loading, empty and error previews to `client/src/pages/Dashboard.jsx` and `dashboard.css`. Retry follows the 800 ms loading transition. Updated both READMEs, GUIDE, CODEMAP and six screenshots in `docs/screenshots/ad1-*.webp`. The existing staff account rail remains separate from these states.
+* **Validation:** Both lint tasks, client and combined builds passed with the existing Vite chunk advisory. Chromium checked 390, 768, 1366, 1440, 1600 and 1920 px and simulated 75% zoom. Tested keyboard retry, reload, query preservation, navigation during loading, storage preservation and fallback for unknown previews. English-only sample data.
+* **Figma:** Harry split loading `1065:13677`, empty `1067:13679`, error `1067:13780`.
+
+#### Original dashboard implementation
 
 * **Author / Contributor:** Mark (cwossant) with Codex
 * **Category:** Feature
@@ -24,7 +45,25 @@
 * **Validation:** Verified all six enabled dashboard shortcuts, including both review links, and checked layout at the staff viewport matrix. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Metrics are illustrative. GIS and Account Management are unavailable in the current staff preview.
 * **Figma:** Harry split 657:12011.
 
+### 2026-12-17 PHT — VR-AUTH Verifier authentication
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/verifier-auth`
+* **Summary:** Verifier staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /verification/access/sign-in. The Verifier route /verification/access/:step in App.jsx uses components/StaffAccess.jsx and access.css. VerifierShell opens the shared confirmation dialog. The form handles validation in memory, with no password storage or network submission. Updated the staff guide, README, code map and screenshots.
+* **Validation:** Exercised all 15 UI states, password visibility, invalid and valid setup, recovery, workspace entry, sign-out cancellation and confirmation. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Session outcomes are preview routes. Real sign-in, password updates, authorization and session management require backend support.
+* **Figma:** Harry split 657:11547, 657:11580, 657:11621, 657:11662, 657:11695, 657:11724, 657:11753, 657:11783, 657:11817, 657:11859, 657:11886, 657:11915, 657:11944, 657:11971, 657:11992.
+* **2026-12-19 PHT review follow-up:** Synced with dev aab69c0. Updated StaffAccess.jsx field errors, access.css sign-out contrast, access-forest.webp (99,550 bytes), App.jsx redirects and route documentation. Verified desktop and phone validation, dashboard entry, hover contrast, lint and production build.
+
 ### 2026-12-17 PHT — AD-4.1 Sources Library states
+
+#### 2026-12-19 PHT — AD-4.1 Sources Library follow-up
+
+* **Contributor:** Mark (cwossant) with Codex · `feat/web/sources-loading`
+* **Changes:** The Sources Library loading preview at `/admin/sources?preview=loading` preserves active filters and returns to the list after 800 ms. Updated sources/SourcesLibrary.jsx, shared ListLoading.jsx and listLoading.css, both READMEs, GUIDE, CODEMAP and screenshots. Harry split 1070:13912.
+* **Validation:** Verified keyboard retry, query and filter preservation, empty state, navigation cleanup and storage preservation. Both lint tasks and combined build passed with the existing Vite chunk advisory.
+
+#### Original implementation
 
 * **Author / Contributor:** Mark (cwossant) with Codex
 * **Category:** Feature
@@ -70,6 +109,14 @@
 
 ### 2026-12-15 — AD-2.1 Plant Data local review
 
+#### 2026-12-19 PHT — AD-2.1 Plant Data follow-up
+
+* **Contributor:** Mark (cwossant) with Codex · `feat/web/plant-data-loading`
+* **Changes:** The Plant Data loading preview at `/catalog?preview=loading` preserves active filters and returns to the list after 800 ms. Updated Catalog.jsx, shared ListLoading.jsx and listLoading.css, both READMEs, GUIDE, CODEMAP and screenshots. Harry split 1070:13684.
+* **Validation:** Verified keyboard retry, query and filter preservation, empty state, navigation cleanup and storage preservation. Both lint tasks and combined build passed with the existing Vite chunk advisory.
+
+#### Original implementation
+
 * **Author / Contributor:** Mark (cwossant), with Codex
 * **Category:** Feature / review fix
 * **Branch / Commit Ref:** `feat/web/plant-data-list`
@@ -79,6 +126,14 @@ Updated Catalog.jsx, catalog.css and the repository guides for Harry’s list, f
 Rechecked the five Figma prototype interaction sets. Adjusted the desktop table column proportions to match the design. Firefox verified each filter and reset, plus navigation to the existing Oleander editor. Add Plant and sign-out depend on separate flows; list, empty and error states use sample preview data. Three-language testing, backend integration, and complete visual acceptance remain open.
 
 ### 2026-12-13 PHT — Harry AD-4 Sources Library
+
+#### 2026-12-19 PHT — AD-4.2 Source details usage states follow-up
+
+* **Contributor:** Mark (cwossant) with Codex · `feat/web/source-usage-states`
+* **Changes:** Source details for Sample et al. now previews loading, unused and failed reference lookups. Updated sources/SourceDialog.jsx, library.css, both READMEs, GUIDE, CODEMAP and screenshots. Harry split 1070:14943, 1070:14959, 1070:14975.
+* **Validation:** Verified the three previews, keyboard reporting, edit, close, Escape, unchanged storage and default usage details. Both lint tasks and combined build passed with the existing Vite chunk advisory.
+
+#### Original implementation
 
 * Implemented the seven AD-4 frames on `feat/web/sources-library` for local review. The staff rail and editor picker now open the library. Illustrative source changes persist in browser storage, and a reported problem on the sample safety citation blocks its local release.
 * Affected areas: staff routes and navigation, Sources Library, editor evidence and picker, Admin publish checks, and repository guides.
@@ -224,6 +279,15 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
 * **Branch / Commit Ref:** `feat/harry-staff-plant-editor` (local working changes)
 
 ### `[2026-12-11 20:17 PHT]` — Add Oleander staff editor and source picker
+
+#### 2026-12-19 PHT — AD-4 Source picker and shared app texts
+
+* **Contributor:** Mark (cwossant) with Codex · `feat/web/source-picker-templates`
+* **Changes:** Create a citation inside the editor picker without losing draft changes. Manage illustrative warning templates separately at `/admin/texts`. Updated client/src/pages/sources/SharedTexts.jsx and plant-editor/SourcePicker.jsx, related styles, both READMEs, GUIDE, CODEMAP and screenshots. Harry split 1071:14937, 1071:14947, 1071:15160.
+* **Validation:** Verified cancel, required fields, failed storage writes, selection, linking, template creation, reload and clear filters. Both lint tasks and combined build passed with the existing Vite chunk advisory. English-only preview.
+* **Scope:** The Figma template buttons target legacy source overlays. The preview uses the green template form and opens warning details instead of citation data. Saving a citation shows Source saved inside the picker and selects it for linking. Templates use separate browser storage. Existing profile warnings remain unchanged. Severity choices are illustrative.
+
+#### Original implementation
 
 * **Author / Contributor:** Harry (with Codex)
 * **Category:** `Feat`

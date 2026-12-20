@@ -20,9 +20,13 @@ Serving as the central data hub and expert workspace of the system, this reposit
 
 ## ✨ Key Features
 
+Admin staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /admin/access/sign-in.
+
 The Admin dashboard at /admin shows sample plant totals, review workload, publication status and activity.
+Use `/admin?preview=loading`, `?preview=empty` or `?preview=error` on the dashboard to inspect its sample data states.
 
 Sources Library now distinguishes a search with no matches, an empty collection and a failed read.
+The Sources Library loading preview at `/admin/sources?preview=loading` preserves active filters and returns to the list after 800 ms.
 
 The public site is in [`public-site/`](public-site/) and is built alongside the existing staff client. From the repository root, install with `npm ci --prefix public-site --workspaces=false` and `npm ci --prefix client --workspaces=false`, then run `npm run build:web`. The combined static output is `dist-web/`. For a Vercel project, set the repository root as the Root Directory; [`vercel.json`](vercel.json) builds the combined output and maps staff URLs to the staff bundle. Public assets and pages remain separate from staff scripts and styles.
 
@@ -31,19 +35,24 @@ The public catalog currently shows two featured plants and illustrative browsing
 Pull requests to `dev` run the locked staff and public installs, both lint commands, and the combined build in GitHub Actions.
 
 The staff preview opens **Plant Data** at `/catalog`. Filter the sample records and choose **Open** on the Changes requested Oleander row to open the editor, profile preview, and source picker. Draft fields and citations save locally in the browser. See [the developer guide](GUIDE.md#staff-frontend-preview) for setup.
+The Plant Data loading preview at `/catalog?preview=loading` preserves active filters and returns to the list after 800 ms.
 
 Sources Library at `/admin/sources` supports finding, adding, editing and flagging illustrative sources.
+Source details for Sample et al. now previews loading, unused and failed reference lookups.
 
 The editor keeps its clearly edged breadcrumb and desktop navigation in view while scrolling. Each long section, Profile preview, and Review readiness collapses independently. The right column has a bounded scroll area with a custom progress rail. Completion labels update with fields and linked evidence, and the Tagalog name appears in parentheses beside English. Staff pages load directly on refresh without a route-level placeholder.
 * **Oleander editor states:** Preview loading, retry, published draft editing, read-only access and saving on the existing Oleander editor.
 
 The connected Oleander Admin preview starts at `/admin/review`. Its Catalog queue has combined plant search, stage filtering, date/name sorting, and a reset; the Catalog/GIS switch sits above the queue panel like the Publish view switch. The preview covers review, release checks, publishing, version history, and restoring v1.2.0. The sample release history and rollback record are saved locally.
 
+Verifier staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /verification/access/sign-in.
+
 Bruce's B1 Verifier frontend preview starts at `/verification`. It follows the approved light Figma split across dashboard, Catalog/GIS queues, entry and distribution review, reason dialogs, comments, and decision outcomes. It uses illustrative local records and browser storage; server-side verification and the Admin handoff are still integration work. See [the developer guide](GUIDE.md#staff-frontend-preview).
 
 * **Geospatial Provenance & Abundance Mapping:** Visualizes where medicinal plants originate and tracks regional distribution densities across Luzon provinces using Mapbox GL JS, Turf.js, and administrative shapefiles.
 * **Expert Verification Queue:** Structured moderation workflow for researchers and curators to validate leaf submissions pre-screened by the mobile app's computer vision model (MobileNetV3).
 * **Medicinal Flora Catalog Management:** Full CRUD interface for managing taxonomic data, local vernacular names, traditional therapeutic preparations, plant parts utilized, and regional abundance metrics.
+* **Source picker and shared app texts:** Create a citation inside the editor picker without losing draft changes. Manage illustrative warning templates separately at `/admin/texts`.
 * **Privacy & Security by Design:**
   * **Three-Tier Role-Based Access Control (RBAC):** Distinct permission scopes for standard users (`User`), botanical verifiers (`Conservationist`/`Curator`), and system administrators (`Admin` with planned TOTP 2FA).
   * **Automated EXIF Stripping & Coordinate Masking:** Removes sensitive device metadata upon upload and enforces server-side coordinate masking on public-facing spatial endpoints.
