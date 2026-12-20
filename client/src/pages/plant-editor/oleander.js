@@ -44,9 +44,9 @@ export const initialDraft = {
 
 export const draftKey = 'geoflora:sample-oleander:v1'
 
-export function readDraft() {
+export function readDraft(key = draftKey) {
   try {
-    const saved = JSON.parse(localStorage.getItem(draftKey))
+    const saved = JSON.parse(localStorage.getItem(key))
     return saved && typeof saved === 'object' ? { ...initialDraft, ...saved } : initialDraft
   } catch {
     return initialDraft

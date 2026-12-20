@@ -4,10 +4,14 @@ import checked from '../../assets/staff/picker-icon-check.svg'
 import success from '../../assets/staff/picker-icon-check1.svg'
 import info from '../../assets/staff/picker-icon-info.svg'
 import alert from '../../assets/staff/picker-icon-alert-triangle.svg'
-import { Link } from 'react-router-dom'
-import { pickerSources } from '../sources/library'
+import SourceDialog from '../sources/SourceDialog'
+import { pickerSources, saveSource } from '../sources/library'
+import '../sources/texts.css'
 
-export default function SourcePicker({ section, existing, onNavigate, onClose, onLink }) {
+export default function SourcePicker({ section, existing, onClose, onLink }) {
+  const [adding, setAdding] = useState(false)
+  const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false)
   const searchInput = useRef(null)
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [query, setQuery] = useState('')
@@ -19,6 +23,22 @@ export default function SourcePicker({ section, existing, onNavigate, onClose, o
     (!type || type === source.type) &&
     `${source.title} ${source.description} ${source.year}`.toLowerCase().includes(query.trim().toLowerCase())
   ))
+
+  function addSource(record) {
+    try {
+      saveSource(record)
+    } catch {
+      setError('Unable to save this source in browser storage. Please try again.')
+      return
+    }
+    setSelected(ids => [...ids, record.id])
+    setQuery('')
+    setType('')
+    setAdding(false)
+    setSaved(true)
+  }
+
+  if (adding) return <SourceDialog mode="picker" error={error} onClose={() => setAdding(false)} onSave={addSource} />
 
   return (
     <Dialog open onClose={onClose} maxWidth={false} aria-labelledby="source-picker-title"
@@ -34,7 +54,7 @@ export default function SourcePicker({ section, existing, onNavigate, onClose, o
         <div className="staff-dialog-heading">
           <h2 id="source-picker-title">Link sources</h2><span className="staff-badge">{section}</span>
         </div>
-        <p>Choose evidence to attach to this section.</p>
+        <p role="status">{saved ? 'Source saved. Link sources to attach it to this section.' : 'Choose evidence to attach to this section.'}</p>
         <div className="staff-picker-filters">
           <label className="staff-field">
             Search
@@ -81,7 +101,7 @@ export default function SourcePicker({ section, existing, onNavigate, onClose, o
           <input name="source-locator" autoComplete="off" value={locator} onChange={event => setLocator(event.target.value)} maxLength={100} />
         </label>
         <div className="staff-dialog-actions">
-          <Link className="staff-button staff-subtle" to="/admin/sources" onClick={onNavigate}>Add a new source</Link>
+          <button type="button" className="staff-button staff-subtle" onClick={() => { setError(''); setAdding(true) }}>Add a new source</button>
           <button type="button" className="staff-button" onClick={onClose}>Cancel</button>
           <button type="submit" className="staff-button staff-primary" disabled={selected.length === 0}>Link sources</button>
         </div>
