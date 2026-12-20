@@ -69,6 +69,7 @@ SourcesLibrary.jsx and library.css render recovery controls. The loadLibrary fun
 
 App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and dashboard.css, using shared workflow links and components.
 - **components/AppShell.jsx** — Original portal scaffold retained as reference
+- **components/StaffAccess.jsx**, **components/access.css** — Admin access preview at `/admin/access/:step` with in-memory validation and sign-out confirmation.
 - **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
 - **components/PageHeader.jsx** — Page title/subtitle component
 - **components/ProtectedRoute.jsx** — Route guard placeholder

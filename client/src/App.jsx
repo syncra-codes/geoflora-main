@@ -21,6 +21,9 @@ function App() {
           account="bruce@example.test" workspace="/verification" headline={['Plant knowledge.', 'Thoughtfully verified.']} />} />
         <Route path="/verifier/*" element={<Navigate to="/verification" replace />} />
         <Route path="/admin" element={<Dashboard />} />
+        <Route path="/admin/access" element={<Navigate to="/admin/access/sign-in" replace />} />
+        <Route path="/admin/access/:step" element={<StaffAccess role="Admin" base="/admin/access"
+          account="harry@example.test" workspace="/admin" headline={['A living catalog.', 'Carefully maintained.']} />} />
         <Route path="/catalog/oleander/edit" element={<PlantEditor key="edit" />} />
         <Route path="/catalog/oleander/revise" element={<PlantEditor key="revision" revision />} />
         <Route path="/admin/sources" element={<SourcesLibrary />} />
