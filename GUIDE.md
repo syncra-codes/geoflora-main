@@ -44,7 +44,11 @@ Run `npm run dev:client` and open `/catalog/oleander/revise`. In Safety, choose 
 
 ### Staff frontend preview
 
+Open /admin/access/sign-in using the Figma sample harry@example.test and ExampleOnly27. Use sample values only. Try a blank form, an incorrect password, Show password, Forgot your password, or Set up your password. Test the server-driven examples by replacing sign-in with paused, disabled, unavailable, warning or expired. Sign out from the Admin rail. Password changes, session expiry and access decisions are illustrative. The server authentication controllers return HTTP 501.
+
 Open /admin and follow the summary and attention links to Plant Data, Review Queue, version history, the Oleander editor and Publish. The standalone staff root also opens the dashboard.
+
+At `/admin?preview=error`, activate **Try again** to show three loading rows for 800 ms and return to the sample dashboard. Open `/admin?preview=loading` to test that transition directly or `/admin?preview=empty` for the no-activity message. These previews leave browser records unchanged. Only the preview parameter is removed on recovery.
 
 Search for Unmatched title at /admin/sources and clear the filters. Use /admin/sources?preview=empty to add a record, or /admin/sources?preview=error to retry loading. These preview URLs preserve the stored collection.
 Open `/admin/sources?preview=error&keep=yes` and activate **Try again**. Expect the Sources Library loading panel, then the list with `keep=yes` preserved. Use `/admin/sources?preview=loading` to enter directly.
@@ -52,6 +56,7 @@ Open `/admin/sources?preview=error&keep=yes` and activate **Try again**. Expect 
 Install the client with `npm ci --prefix client --workspaces=false`, then run `npm run dev:client`. Open **Plant Data → Open Oleander** for the Figma-linked editor at `/catalog/oleander/edit`. Search or filter the sample records at `/catalog`. Visit `/catalog?preview=empty` or `/catalog?preview=error` to exercise the empty and retry states. The standalone client root opens the Admin dashboard. GIS and Account Management are unavailable in this preview.
 
 At `/catalog/new`, save an illustrative plant draft locally or submit it for simulated Admin review. The submitted record survives reload. Starting another draft clears the completed local preview.
+Open `/catalog?preview=error&keep=yes` and activate **Try again**. Expect the Plant Data loading panel, then the list with `keep=yes` preserved. Use `/catalog?preview=loading` to enter directly.
 
 Open Sources Library at `/admin/sources` to manage illustrative citations and report source problems in browser storage. Saved sources are available in the editor picker.
 
@@ -72,6 +77,8 @@ The Review Queue puts the Catalog/GIS view switch above its white content panel,
 Staff text uses a 16–18 px responsive body scale, with supporting labels at least 14 px in the current frontend. The editor header stacks its actions below the plant title when the viewport is 1199 px or narrower. Review at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 px tablet, and 390 px phone; also inspect a 75% desktop zoom-out view for text, controls, sticky regions, and overflow. The current Figma editor and queue frames still need a design sync for these newer frontend revisions.
 
 The Admin walkthrough uses the browser storage key `geoflora:oleander-admin-preview:v1`. A fresh browser context starts at Awaiting admin. Publishing and rollback update the local sample history.
+
+Open /verification/access/sign-in using the Figma sample bruce@example.test and ExampleOnly27. Use sample values only. Try a blank form, an incorrect password, Show password, Forgot your password, or Set up your password. Test the server-driven examples by replacing sign-in with paused, disabled, unavailable, warning or expired. Sign out from the Verifier rail. Password changes, session expiry and access decisions are illustrative. The server authentication controllers return HTTP 501.
 
 Bruce's B1 Verifier preview starts at `/verification`. The dashboard leads to Catalog and GIS queues, Oleander/Pandan entry review, and named distribution review. Check all four requirements to enable approval; Request changes, Reject, and Flag require at least 10 characters. Source preview, comments, decision outcomes, and a ten-second undo are interactive. The Verifier preview uses `geoflora:b1-verifier-preview:v1` in browser storage. Use `?preview=loading`, `empty`, `error`, `no-results`, `readonly`, `saving`, or `save-error` on a Verifier URL to inspect the Figma status variants.
 
