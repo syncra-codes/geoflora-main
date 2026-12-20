@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
 import { ReviewQueue, ReviewRecord } from './Review'
+import GisReview from './GisReview'
 import { Publish, ReleaseResult, VersionDetails, VersionHistory } from './Publishing'
 import { changeWorkflow, publishPath, readWorkflow, reviewPath, storageKey } from './workflowState'
 import { PageTitle } from './workflowUi'
@@ -58,6 +59,7 @@ export default function AdminWorkflow() {
       <Routes>
         <Route path="review" element={<ReviewQueue state={state} />} />
         <Route path="review/oleander" element={<ReviewRecord {...workflow} />} />
+        <Route path="review/gis" element={<GisReview />} />
         <Route path="publish" element={<Publish {...workflow} />} />
         <Route path="publish/result" element={<ReleaseResult state={state} />} />
         <Route path="publish/history" element={<VersionHistory {...workflow} />} />

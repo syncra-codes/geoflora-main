@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
+import ListLoading from '../../components/ListLoading'
 import { Badge, Breadcrumb, Notice, PageTitle, Panel } from '../admin-workflow/workflowUi'
 import { editorPath } from '../admin-workflow/workflowState'
 import SourceDialog from './SourceDialog'
@@ -42,7 +43,9 @@ export default function SourcesLibrary() {
   }
   function retry() {
     setRecords(loadLibrary())
-    clearPreview()
+    const next = new URLSearchParams(params)
+    next.set('preview', 'loading')
+    setParams(next, { replace: true })
   }
   function open(next, row = null) {
     setSelected(row)
@@ -61,6 +64,11 @@ export default function SourcesLibrary() {
     }
   }
   const problem = outcome === 'Source problem found'
+  if (preview === 'loading') return <StaffShell area="Sources Library">
+    <Breadcrumb area="Admin" to="/admin" current="Sources Library" />
+    <ListLoading title="Loading sources…" />
+  </StaffShell>
+
   return <StaffShell area="Sources Library">
     <Breadcrumb area="Admin" to="/admin" current="Sources Library" />
     <PageTitle title={outcome || 'Sources Library'} description="Manage source records and evidence linked to plant entries." />
