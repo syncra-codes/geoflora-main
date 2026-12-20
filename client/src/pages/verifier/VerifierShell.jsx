@@ -28,7 +28,8 @@ const navigation = [
 export default function VerifierShell({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
-  const area = pathname === '/verification' || pathname === '/verification/' ? 'Dashboard' : 'Review Queue'
+  const profileRoute = pathname.startsWith('/verification/profile')
+  const area = profileRoute ? null : pathname === '/verification' || pathname === '/verification/' ? 'Dashboard' : 'Review Queue'
 
   return <div className="staff staff-shell verifier-shell">
     <a className="staff-skip" href="#staff-main">Skip to content</a>
@@ -47,7 +48,7 @@ export default function VerifierShell({ children }) {
             : <span key={label} aria-disabled="true"><img src={icon} width="16" height="16" alt="" />{label}
               <span className="staff-visually-hidden"> (future phase)</span></span>)}
         </nav>
-        <div className="staff-account-area"><div className="staff-account"><span className="staff-avatar" aria-hidden="true">B</span>
+        <div className="staff-account-area"><div className="staff-account"><Link to="/verification/profile" aria-label="My profile" className="staff-avatar" onClick={() => setMenuOpen(false)}>B</Link>
           <div><strong>Bruce</strong><small>Verifier · Sample</small></div><img src={chevron} width="14" height="14" alt="" />
         </div>
           <StaffSignOut role="Verifier" base="/verification/access" />

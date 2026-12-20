@@ -97,6 +97,8 @@ Open /verification/access/sign-in using the Figma sample bruce@example.test and 
 
 Bruce's B1 Verifier preview starts at `/verification`. The dashboard leads to Catalog and GIS queues, Oleander/Pandan entry review, and named distribution review. Check all four requirements to enable approval; Request changes, Reject, and Flag require at least 10 characters. Source preview, comments, decision outcomes, and a ten-second undo are interactive. The Verifier preview uses `geoflora:b1-verifier-preview:v1` in browser storage. Use `?preview=loading`, `empty`, `error`, `no-results`, `readonly`, `saving`, or `save-error` on a Verifier URL to inspect the Figma status variants.
 
+VR-7 Verifier Profile & Security is available from the Bruce account card at the bottom of the Verifier rail or directly at `/verification/profile`, `/verification/profile/devices`, and `/verification/profile/credential-change`. It includes password validation, show/hide passwords, signed-in devices sign-out confirmation, and the credential change request submission preview.
+
 The B1 records, citations, and decisions are illustrative. This module has no Verifier API or role enforcement yet, and its local decisions do not change the separate Admin workflow state or publish anything. Replace sample evidence and connect the H1 → B1 → H2 handoff before release acceptance.
 
 ## Project Structure
