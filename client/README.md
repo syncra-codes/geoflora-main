@@ -26,6 +26,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
   - Append `?preview=loading`, `?preview=empty` or `?preview=error` to test dashboard states and retry.
 - `/verifier` — Verifier entry; redirects to `/verification`
 - `/catalog/oleander/edit` — Oleander Plant Editor, profile preview, and citation source picker
+- `/admin/sources?preview=usage-empty` — Source details usage states preview
 - `/admin/review` — Admin Review Queue (and `/admin/review/oleander`)
 - `/admin/sources?preview=loading` — Sources Library preview
 - `/admin/publish` — Publish validation, release result, and version history (`/admin/publish/history`)

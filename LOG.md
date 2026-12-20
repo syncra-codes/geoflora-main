@@ -118,6 +118,14 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
 
 ### 2026-12-13 PHT — Harry AD-4 Sources Library
 
+#### 2026-12-19 PHT — AD-4.2 Source details usage states follow-up
+
+* **Contributor:** Mark (cwossant) with Codex · `feat/web/source-usage-states`
+* **Changes:** Source details for Sample et al. now previews loading, unused and failed reference lookups. Updated sources/SourceDialog.jsx, library.css, both READMEs, GUIDE, CODEMAP and screenshots. Harry split 1070:14943, 1070:14959, 1070:14975.
+* **Validation:** Verified the three previews, keyboard reporting, edit, close, Escape, unchanged storage and default usage details. Both lint tasks and combined build passed with the existing Vite chunk advisory.
+
+#### Original implementation
+
 * Implemented the seven AD-4 frames on `feat/web/sources-library` for local review. The staff rail and editor picker now open the library. Illustrative source changes persist in browser storage, and a reported problem on the sample safety citation blocks its local release.
 * Affected areas: staff routes and navigation, Sources Library, editor evidence and picker, Admin publish checks, and repository guides.
 * Validation: client ESLint and production build passed. Interactive, responsive, and visual acceptance checks are pending local review.

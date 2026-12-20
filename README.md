@@ -38,6 +38,7 @@ The staff preview opens **Plant Data** at `/catalog`. Filter the sample records 
 The Plant Data loading preview at `/catalog?preview=loading` preserves active filters and returns to the list after 800 ms.
 
 Sources Library at `/admin/sources` supports finding, adding, editing and flagging illustrative sources.
+Source details for Sample et al. now previews loading, unused and failed reference lookups.
 
 The editor keeps its clearly edged breadcrumb and desktop navigation in view while scrolling. Each long section, Profile preview, and Review readiness collapses independently. The right column has a bounded scroll area with a custom progress rail. Completion labels update with fields and linked evidence, and the Tagalog name appears in parentheses beside English. Staff pages load directly on refresh without a route-level placeholder.
 
