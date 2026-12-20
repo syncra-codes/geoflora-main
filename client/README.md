@@ -22,6 +22,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `/catalog` — Plant Data entry point
 - `/admin/access/sign-in` — Admin sign-in preview, password setup and recovery
 - `/admin` — Admin dashboard with sample metrics and review shortcuts
+  - Append `?preview=loading`, `?preview=empty` or `?preview=error` to test dashboard states and retry.
 - `/verifier` — Verifier entry; redirects to `/verification`
 - `/catalog/oleander/edit` — Oleander Plant Editor, profile preview, and citation source picker
 - `/admin/review` — Admin Review Queue (and `/admin/review/oleander`)

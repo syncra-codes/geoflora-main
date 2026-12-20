@@ -23,6 +23,7 @@ Serving as the central data hub and expert workspace of the system, this reposit
 Admin staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /admin/access/sign-in.
 
 The Admin dashboard at /admin shows sample plant totals, review workload, publication status and activity.
+Use `/admin?preview=loading`, `?preview=empty` or `?preview=error` on the dashboard to inspect its sample data states.
 
 Sources Library now distinguishes a search with no matches, an empty collection and a failed read.
 
