@@ -174,7 +174,8 @@
 .staff-account-menu { position: relative; }
 .staff-account-trigger {
   width: 100%;
-  border: none;
+  border: 0;
+  border-top: 1px solid var(--staff-rail-muted);
   background: none;
   cursor: pointer;
   font: inherit;
@@ -196,7 +197,7 @@
   position: absolute;
   bottom: calc(100% + 8px);
   left: 0;
-  width: 196px;
+  width: min(196px, 100%);
   padding: 9px;
   border-radius: 12px;
   background: var(--staff-rail-selected);
@@ -206,7 +207,9 @@
 .staff-account-identity { padding: 0 8px 12px; }
 .staff-account-identity small { display: block; color: var(--staff-rail-muted); }
 .staff-account-divider { border: none; border-top: 1px solid var(--staff-rail-muted); margin: 0 0 8px; }
+.staff-account-item,
 .staff-account-signout {
+  display: block;
   width: 100%;
   padding: 10px 8px;
   border: none;
@@ -216,9 +219,13 @@
   font: inherit;
   font-weight: 600;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
-.staff-account-signout:hover, .staff-account-signout:focus-visible { background: var(--staff-rail); }
+.staff-account-item:hover,
+.staff-account-item:focus-visible,
+.staff-account-signout:hover,
+.staff-account-signout:focus-visible { background: var(--staff-rail); }
 .staff-avatar {
   display: grid;
   place-items: center;

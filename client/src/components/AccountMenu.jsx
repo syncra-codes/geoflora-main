@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useSignOutDialog } from './useSignOutDialog'
 
-export default function AccountMenu({ role, base, initial, name, subtitle }) {
+export default function AccountMenu({ role, base, initial, name, subtitle, profileTo, profileLabel = 'My profile', onNavigate }) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef(null)
   const { setOpen: setSignOutOpen, dialog } = useSignOutDialog(role, base)
@@ -32,7 +33,9 @@ export default function AccountMenu({ role, base, initial, name, subtitle }) {
     {open && <div className="staff-account-popover" role="menu">
       <div className="staff-account-identity"><strong>{name}</strong><small>{subtitle}</small></div>
       <hr className="staff-account-divider" />
-      <button type="button" role="menuitem" className="staff-account-signout"
+      {profileTo && <Link to={profileTo} role="menuitem" className="staff-account-item"
+        onClick={event => { setOpen(false); onNavigate?.(event) }}>{profileLabel}</Link>}
+      <button type="button" role="menuitem" className="staff-account-item staff-account-signout"
         onClick={() => { setOpen(false); setSignOutOpen(true) }}>Sign out</button>
     </div>}
     {dialog}

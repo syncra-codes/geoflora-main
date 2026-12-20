@@ -71,7 +71,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **components/AppShell.jsx** — Original portal scaffold retained as reference
 - **components/StaffAccess.jsx**, **components/access.css** — Admin access preview at `/admin/access/:step` with in-memory validation and sign-out confirmation.
 - **components/useSignOutDialog.jsx** — Shared sign-out confirmation dialog state, reused by `StaffSignOut` and `AccountMenu`.
-- **components/AccountMenu.jsx** — AD/VR Account menu: chevron-triggered popover anchored above the rail identity, with name/role, a divider, and a Sign out item that opens the shared sign-out confirmation. Dismisses on outside click or Escape. Used by `StaffShell.jsx` and `pages/verifier/VerifierShell.jsx`.
+- **components/AccountMenu.jsx** — AD/VR Account menu: chevron-triggered popover anchored above the rail identity, with name/role, a divider, optional **My account** / **My profile** navigation link, and a Sign out item that opens the shared sign-out confirmation. Dismisses on outside click or Escape. Used by `StaffShell.jsx` and `pages/verifier/VerifierShell.jsx`.
 - **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
 - **components/PageHeader.jsx** — Page title/subtitle component
 - **client/src/pages/plant-editor/PlantEditor.jsx, oleander.js, editorStates.css and components/staff.css** — Preview loading, retry, published draft editing, read-only access and saving on the existing Oleander editor.
@@ -88,6 +88,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/admin-workflow/AdminWorkflow.jsx** — Admin routes and shared local state
 - **AdminWorkflow.jsx**, **GisReview.jsx**, **gisReview.css**, **gisDecision.js** — AD-5.3 Oregano GIS review.
 - **pages/admin-workflow/Review.jsx** — Admin review queue with search, stage filtering, date/name sorting, reset, and Oleander review
+- **Review.jsx**, **ReviewQueue.css**, **gisDecision.js**, **useWorkflowPreview.js** — AD-5.1 Catalog and GIS review queues.
 - **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
 - **Publishing.jsx**, **PublishState.jsx**, **publishState.css**, **useWorkflowPreview.js** — AD-6.1 Publish loading, empty, error and no-results states.
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
@@ -99,9 +100,12 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/verifier/VerifierShell.jsx**, **pages/verifier/verifier.css** — Verifier navigation and responsive Harry Light layout, separate from Admin navigation; reuses shared staff tokens and workflow UI primitives, with the account anchored at the rail bottom
 - **pages/verifier/verifierData.js**, **assets/verifier/** — Illustrative B1 records/checks and exact Figma navigation assets
 - **pages/MapView.jsx** — Unrouted geospatial scaffold
+- **pages/accounts/AccountManagement.jsx**, **pages/accounts/accountsData.js**, **pages/accounts/accounts.css** — AD-7 Account Management preview at `/admin/accounts/*` (staff directory with loading/empty/error/no-results states, create verifier dialog, manage verifier access, disable/reset dialogs, credential change request review, my account password and signed-in devices, staff activity log with decision details, and confirmation outcomes; persisted under `geoflora:ad7-accounts-preview:v1`)
 - **pages/AdminPanel.jsx** — Unrouted account-management scaffold
+- **pages/verifier/VerifierProfile.jsx**, **pages/verifier/verifierProfile.css** — VR-7 Verifier profile and security preview at `/verification/profile`, `/verification/profile/devices`, and `/verification/profile/credential-change` (change password, signed-in devices, credential change request, and confirmation dialogs).
 - **App.jsx** — Eagerly rendered Admin and Verifier staff routes without route-level loading flashes. `/verification/*` loads Bruce's B1 module; `/verifier/*` redirects there, and the standalone client root points to the Admin dashboard at `/admin`.
 - **theme.js** — Material UI theme (primary green palette)
+- **pages/super-admin/AdminOversight.jsx**, **pages/super-admin/oversightData.js**, **pages/super-admin/oversight.css** — SA-7 Super Admin account oversight preview at `/super-admin/accounts/*` (staff oversight list, create Admin dialog, manage Admin access, disable/reset/saved dialogs, my account password and signed-in devices, sign out confirmation, staff activity log with decision details; persisted under `geoflora:sa7-oversight-preview:v1`)
 - **services/index.js** — API base URL configuration
 - **utils/index.js** — Date formatting helper
 

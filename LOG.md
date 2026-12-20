@@ -46,7 +46,27 @@
 
 ---
 
+### 2026-12-19 PHT — AD-5.1 Catalog and GIS review queues
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/review-queue-states`
+* **Summary:** Catalog and GIS review queues at `/admin/review?view=gis`.
+* **Files:** Under `client/src/pages/admin-workflow/`, Review.jsx, ReviewQueue.css, gisDecision.js, useWorkflowPreview.js. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/queue-*.webp`.
+* **Figma:** Harry split 853:11609, 856:11629, 856:11802, 856:11991, 856:12180, 856:12371, 856:12544, 856:12733, 856:12922.
+* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Search for Antipolo in GIS, switch to Catalog and filter by stage. Test both views with preview=loading, empty, error and no-results. Try again and Clear filters restore the queue through an 800 ms loading state.
+* **Scope:** The Oregano link needs AD-5.3 for the record page. GIS decisions use tab-local sample data.
+
 ## 📋 Changelog Entries
+
+### 2026-12-20 PHT — AD/VR Account menu and AD-4.2 source no-results
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt) / Dwayne (cwossant)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/account-menu-and-source-no-results`
+* **Summary:** Implemented the Admin and Verifier Account menu popover (`812:11732`, `812:11740`) and the AD-4.2 Source details "Used in" no-results state (`1131:15108`). Preserved **My account** (`/admin/accounts/me`) and **My profile** (`/verification/profile`) links inside `AccountMenu`, restored the rail top divider above `.staff-account-trigger`, constrained popover width on narrow screens, and resolved integration with PR #28.
+* **Files Changed:** `client/src/components/useSignOutDialog.jsx`, `client/src/components/AccountMenu.jsx`, `client/src/components/StaffAccess.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/components/staff.css`, `client/src/pages/sources/SourceDialog.jsx`, `CODEMAP.md`, `GUIDE.md`, `LOG.md`, `docs/staff-log/account-menu-and-source-no-results.md`.
+* **Validation:** `npm run lint`, `npm run build:client`, and desktop/mobile browser checks passed (details recorded in `docs/staff-log/account-menu-and-source-no-results.md`).
 
 ### 2026-12-17 PHT — AD-AUTH Admin authentication
 
@@ -498,23 +518,6 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
 ## 2026-12-20 · Staff frontend validation
 
 See the [per-module change logs](docs/staff-log/) for contributors, changed files, browser checks and integration notes.
-
-## 2026-12-20 · AD/VR Account menu and AD-4.2 source no-results
-
-* **Category:** `Feat`
-* **Summary:** Implemented the three remaining green Figma frames that had no PR yet — the Admin and Verifier Account menu popover (`812:11732`, `812:11740`) and the AD-4.2 Source details "Used in" no-results state (`1131:15108`) — as one PR against `dev`.
-* **Files Changed:**
-  * `ADDED`: `client/src/components/useSignOutDialog.jsx` — Shared sign-out confirmation dialog state extracted from `StaffAccess.jsx`.
-  * `ADDED`: `client/src/components/AccountMenu.jsx` — Chevron-triggered Account menu popover (identity, divider, Sign out), dismiss on outside click/Escape.
-  * `MODIFIED`: `client/src/components/StaffAccess.jsx` — `StaffSignOut` now consumes the extracted hook.
-  * `MODIFIED`: `client/src/components/StaffShell.jsx` — Admin rail uses `AccountMenu` in place of the static identity block and separate Sign out button.
-  * `MODIFIED`: `client/src/pages/verifier/VerifierShell.jsx` — Verifier rail uses `AccountMenu`; removed the now-unused static chevron asset import.
-  * `MODIFIED`: `client/src/components/staff.css` — Trigger, chevron and popover styling.
-  * `MODIFIED`: `client/src/pages/sources/SourceDialog.jsx` — Added the `usage-no-results` preview state.
-  * `MODIFIED`: `CODEMAP.md`, `GUIDE.md` — Documented the new component and preview state.
-  * `ADDED`: `docs/staff-log/account-menu-and-source-no-results.md` — Per-module change log.
-* **Validation:** `npm run lint` and `npm run build:client` passed. Interactive browser verification not performed this session.
-* **Branch / Commit Ref:** `feat/web/account-menu-and-source-no-results` (pending PR).
 
 ## 📝 Entry Template (Copy & Paste for Future Updates)
 

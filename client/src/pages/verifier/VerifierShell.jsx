@@ -27,7 +27,8 @@ const navigation = [
 export default function VerifierShell({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
-  const area = pathname === '/verification' || pathname === '/verification/' ? 'Dashboard' : 'Review Queue'
+  const profileRoute = pathname.startsWith('/verification/profile')
+  const area = profileRoute ? null : pathname === '/verification' || pathname === '/verification/' ? 'Dashboard' : 'Review Queue'
 
   return <div className="staff staff-shell verifier-shell">
     <a className="staff-skip" href="#staff-main">Skip to content</a>
@@ -47,7 +48,8 @@ export default function VerifierShell({ children }) {
               <span className="staff-visually-hidden"> (future phase)</span></span>)}
         </nav>
         <div className="staff-account-area">
-          <AccountMenu role="Verifier" base="/verification/access" initial="B" name="Bruce" subtitle="Verifier · Sample" />
+          <AccountMenu role="Verifier" base="/verification/access" initial="B" name="Bruce" subtitle="Verifier · Sample"
+            profileTo="/verification/profile" profileLabel="My profile" onNavigate={() => setMenuOpen(false)} />
         </div>
       </div>
     </aside>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } from '../admin-workflow/workflowUi'
 import VerifierShell from './VerifierShell'
+import { VerifierCredentialChange, VerifierProfileView } from './VerifierProfile'
 import { catalogRows, entryChecks, entrySections, gisRows, recordChecks } from './verifierData'
 import '../admin-workflow/workflow.css'
 import './verifier.css'
@@ -368,6 +369,9 @@ export default function VerifierWorkflow() {
     <Route path="entry/:id" element={<Entry state={state} setState={setState} openDialog={openDialog} />} />
     <Route path="record/:id" element={<Record state={state} setState={setState} openDialog={openDialog} />} />
     <Route path="outcome/:kind/:id" element={<Outcome state={state} undo={undo} now={now} />} />
+    <Route path="profile" element={<VerifierProfileView />} />
+    <Route path="profile/devices" element={<VerifierProfileView devicesView />} />
+    <Route path="profile/credential-change" element={<VerifierCredentialChange />} />
     <Route path="*" element={<Navigate to="/verification" replace />} />
   </Routes>}{saveError ? <ActionDialog title="Decision could not be saved" confirm="Try again" onConfirm={submit}
     dismissLabel="Back to review" onClose={() => setSaveError(false)}>

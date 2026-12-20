@@ -24,7 +24,7 @@ const navigation = [
   ['Sources Library', library, '/admin/sources'],
   ['Review Queue', review, '/admin/review'],
   ['Publish', publish, '/admin/publish'],
-  ['Account Management', users],
+  ['Account Management', users, '/admin/accounts'],
 ]
 
 export default function StaffShell({ area, children, onNavigate }) {
@@ -63,7 +63,12 @@ export default function StaffShell({ area, children, onNavigate }) {
             })}
           </nav>
           <div className="staff-account-area">
-            <AccountMenu role="Admin" base="/admin/access" initial="H" name="Harry" subtitle="Admin · Sample" />
+            <AccountMenu role="Admin" base="/admin/access" initial="H" name="Harry" subtitle="Admin · Sample"
+              profileTo="/admin/accounts/me" profileLabel="My account"
+              onNavigate={event => {
+                onNavigate?.(event)
+                if (!event.defaultPrevented && pathname !== '/admin/accounts/me') setMenuOpen(false)
+              }} />
           </div>
         </div>
       </aside>

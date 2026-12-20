@@ -65,11 +65,15 @@ Open `/catalog?preview=error&keep=yes` and activate **Try again**. Expect the Pl
 Open Sources Library at `/admin/sources` to manage illustrative citations and report source problems in browser storage. Saved sources are available in the editor picker.
 Open `/admin/sources?preview=usage-empty`, `?preview=usage-error`, `?preview=usage-loading` or `?preview=usage-no-results` and select Open on Sample et al. The prototype’s Delete source label opens Report source problem without deleting anything. The no-results preview shows the illustrative filtered-view message and always offers Report problem, never Delete source.
 
-Click the account name at the bottom of the Admin or Verifier rail to open the Account menu popover (identity, divider, Sign out). It dismisses on an outside click or Escape, and its Sign out item opens the same confirmation as the rail's sign-out control.
+Click the account name at the bottom of the Admin or Verifier rail to open the Account menu popover (identity, divider, **My account** / **My profile** link, Sign out). It dismisses on an outside click or Escape, and its Sign out item opens the same confirmation as the rail's sign-out control.
+
+Open Account Management at `/admin/accounts` to preview AD-7 staff accounts (including `?preview=loading`, `empty`, `error`, and `no-results`), create a sample verifier, manage verifier access (`Disable account` / `Reset password` / `Save access`), review the pending credential change request (`/admin/accounts/verifier/credential-request`), update password and signed-in devices (`/admin/accounts/me`), and browse the immutable activity log (`/admin/accounts/activity`). All preview state is stored locally under `geoflora:ad7-accounts-preview:v1`.
 
 ## Public website and combined build
 
 The public Next.js site is under `public-site/`; the staff Vite app remains under `client/`. Install each with `npm ci --prefix public-site --workspaces=false` and `npm ci --prefix client --workspaces=false`. Run `npm run build:web` from the root to export both into `dist-web/`, then `npm run preview:web` to check the combined routes locally at port 4173. The public home and browsing routes use the Next.js HTML. `/admin`, `/catalog`, `/verification`, and `/verifier` load the staff app through the routes in `vercel.json`. Configure a Vercel project with this repository root as its Root Directory so that file applies.
+
+Open `/super-admin/accounts` to preview SA-7 Super Admin account oversight, including creating Admin accounts, managing Admin access (Disable/Reset/Save dialogs), My account password and signed-in devices, Sign out confirmation, and the Staff activity log with decision details. Preview state is stored locally under `geoflora:sa7-oversight-preview:v1`.
 
 For local iteration, run `npm run dev --prefix public-site` for the public site and `npm run dev:client` for the staff preview on separate ports. The combined deployment routes are checked from `dist-web/` after `npm run build:web`. The public preview uses two featured plants and local source records; download and support destinations are pending release inputs. The staff preview is not authenticated merely because its URL is separate.
 
@@ -83,7 +87,9 @@ At `/catalog/oleander/edit`, choose Add source → Add a new source. Cancel to c
 
 Open **Review Queue** from the editor or go to `/admin/review` to walk through the resubmitted sample. Open Oleander, complete the review, and send it to the Verifier. **View Verifier-approved example** loads the illustrative handoff. In Publish, try **View blocked validation example** or publish the passing sample. Open **Version history**, choose **Roll back** for v1.2.0, and provide a reason of at least 10 characters. The restored version details show the rollback and the retained Oleander draft.
 
-The Review Queue puts the Catalog/GIS view switch above its white content panel, matching Publish. Catalog has search by plant or scientific name, a stage filter, and sort by submission date or plant name. These controls combine; **Clear filters** restores the initial rows and oldest-first order. GIS currently has no sample records, so it shows its empty state without catalog filters.
+The Review Queue puts the Catalog/GIS view switch above its white content panel, matching Publish. Catalog has search by plant or scientific name, a stage filter, and sort by submission date or plant name. These controls combine; **Clear filters** restores the initial rows and oldest-first order. GIS supports the same filters and named-place search on the Oregano sample.
+
+Open `/admin/review?view=gis` for the Catalog and GIS review queues preview. Search for Antipolo in GIS, switch to Catalog and filter by stage. Test both views with preview=loading, empty, error and no-results. Try again and Clear filters restore the queue through an 800 ms loading state.
 
 Staff text uses a 16–18 px responsive body scale, with supporting labels at least 14 px in the current frontend. The editor header stacks its actions below the plant title when the viewport is 1199 px or narrower. Review at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 px tablet, and 390 px phone; also inspect a 75% desktop zoom-out view for text, controls, sticky regions, and overflow. The current Figma editor and queue frames still need a design sync for these newer frontend revisions.
 
@@ -94,6 +100,8 @@ The Admin walkthrough uses the browser storage key `geoflora:oleander-admin-prev
 Open /verification/access/sign-in using the Figma sample bruce@example.test and ExampleOnly27. Use sample values only. Try a blank form, an incorrect password, Show password, Forgot your password, or Set up your password. Test the server-driven examples by replacing sign-in with paused, disabled, unavailable, warning or expired. Sign out from the Verifier rail. Password changes, session expiry and access decisions are illustrative. The server authentication controllers return HTTP 501.
 
 Bruce's B1 Verifier preview starts at `/verification`. The dashboard leads to Catalog and GIS queues, Oleander/Pandan entry review, and named distribution review. Check all four requirements to enable approval; Request changes, Reject, and Flag require at least 10 characters. Source preview, comments, decision outcomes, and a ten-second undo are interactive. The Verifier preview uses `geoflora:b1-verifier-preview:v1` in browser storage. Use `?preview=loading`, `empty`, `error`, `no-results`, `readonly`, `saving`, or `save-error` on a Verifier URL to inspect the Figma status variants.
+
+VR-7 Verifier Profile & Security is available from the Bruce account card at the bottom of the Verifier rail or directly at `/verification/profile`, `/verification/profile/devices`, and `/verification/profile/credential-change`. It includes password validation, show/hide passwords, signed-in devices sign-out confirmation, and the credential change request submission preview.
 
 The B1 records, citations, and decisions are illustrative. This module has no Verifier API or role enforcement yet, and its local decisions do not change the separate Admin workflow state or publish anything. Replace sample evidence and connect the H1 → B1 → H2 handoff before release acceptance.
 
