@@ -1,0 +1,7 @@
+.gis-review > section:first-child > div:not(.workflow-inset) strong { font-size: 13px; color: var(--staff-muted); }
+.gis-review > section:first-child > div p { margin-top: 6px; font-size: 15px; }
+.gis-review .workflow-inset { padding: 16px; }
+.gis-review .workflow-inset strong { color: var(--staff-info-text); }
+.gis-check { display: flex; gap: 8px; align-items: center; min-height: 62px; border: 1px solid var(--staff-control); border-radius: 8px; padding: 10px; cursor: pointer; }
+.gis-check input { flex: none; width: 16px; height: 16px; }
+.gis-review .staff-button { width: 100%; }

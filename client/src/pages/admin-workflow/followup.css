@@ -1,0 +1,19 @@
+.delivery-recipient, .triage-text { overflow-wrap: anywhere; }
+.delivery-actions { justify-content: flex-end; }
+.triage-between { justify-content: space-between; }
+.triage-summary { padding: 16px; }
+.triage-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  cursor: pointer;
+  border: 1px solid #807562;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.triage-check input { width: 16px; height: 16px; }
+.triage-text section { scroll-margin-top: 80px; }
+@media (hover: hover) {
+  .triage-check:hover { background: var(--staff-accent-soft); }
+}
