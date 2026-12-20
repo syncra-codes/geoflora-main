@@ -38,6 +38,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `/admin/texts` — Source picker and shared app texts
 
 The Verifier preview saves its sample checks, comments, and decisions in browser storage. It has no Verifier API integration or cross-role Admin state sync yet. See the root [GUIDE.md](../GUIDE.md#staff-frontend-preview) for the walkthrough and status variants.
+- `/admin/publish?preview=empty` — Publish loading, empty, error and no-results states
 
 ## Contributor Guidelines
 
