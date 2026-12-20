@@ -573,7 +573,7 @@
   .staff-editor-header { flex-direction: column; }
   .staff-header-actions { justify-items: start; text-align: start; }
   .staff-editor-grid { grid-template-columns: minmax(150px, 180px) minmax(0, 1fr); }
-  .staff-preview-column { grid-column: 2; position: relative; max-height: 65svh; }
+  .staff-preview-column { grid-column: 2; position: relative; top: auto; max-height: 65svh; }
   .staff-preview-scroll { max-height: 65svh; }
 }
 

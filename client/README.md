@@ -19,15 +19,23 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 
 ## Current Staff Preview Routes
 
+- `/catalog?preview=loading` — Plant Data loading preview
 - `/catalog` — Plant Data entry point
+- `/admin/access/sign-in` — Admin sign-in preview, password setup and recovery
 - `/admin` — Admin dashboard with sample metrics and review shortcuts
+  - Append `?preview=loading`, `?preview=empty` or `?preview=error` to test dashboard states and retry.
 - `/verifier` — Verifier entry; redirects to `/verification`
+- `/catalog/oleander/edit?preview=published` — Oleander editor states
 - `/catalog/oleander/edit` — Oleander Plant Editor, profile preview, and citation source picker
+- `/admin/sources?preview=usage-empty` — Source details usage states preview
 - `/admin/review` — Admin Review Queue (and `/admin/review/oleander`)
+- `/admin/sources?preview=loading` — Sources Library preview
 - `/admin/publish` — Publish validation, release result, and version history (`/admin/publish/history`)
+- `/verification/access/sign-in` — Verifier sign-in preview, password setup and recovery
 - `/verification` — Bruce B1 Verifier dashboard
 - `/verification/queue` and `/verification/queue/gis` — Catalog and GIS review queues
 - `/verification/entry/oleander` and `/verification/record/rizal` — Sample entry and distribution reviews
+- `/admin/texts` — Source picker and shared app texts
 
 The Verifier preview saves its sample checks, comments, and decisions in browser storage. It has no Verifier API integration or cross-role Admin state sync yet. See the root [GUIDE.md](../GUIDE.md#staff-frontend-preview) for the walkthrough and status variants.
 - `/admin/publish?preview=empty` — Publish loading, empty, error and no-results states

@@ -1,0 +1,17 @@
+.staff-panel.editor-state {
+  margin-top: 20px;
+  min-height: 370px;
+  border: 0;
+  border-radius: 12px;
+  padding: 50px 16px 32px 32px;
+}
+.editor-state, .editor-state > div { display: grid; align-content: start; gap: 12px; }
+.staff .editor-state h1 { font-size: 17px; line-height: 25px; letter-spacing: -.2px; }
+.editor-state p { color: var(--staff-muted); font-size: 16px; line-height: 22px; }
+.editor-state span { height: 54px; border-radius: 8px; background: #f2f0eb; }
+.editor-state[role=alert] { min-height: 275px; }
+.editor-state[role=alert] h1 { line-height: 32px; letter-spacing: -.35px; }
+.editor-state .staff-button { justify-self: start; min-height: 40px; font-size: 13px; }
+@media (max-width: 680px) {
+  .staff-panel.editor-state { padding: 32px 16px; }
+}
