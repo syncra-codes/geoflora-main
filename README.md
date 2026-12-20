@@ -20,6 +20,8 @@ Serving as the central data hub and expert workspace of the system, this reposit
 
 ## ✨ Key Features
 
+Admin staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /admin/access/sign-in.
+
 The Admin dashboard at /admin shows sample plant totals, review workload, publication status and activity.
 
 Sources Library now distinguishes a search with no matches, an empty collection and a failed read.
