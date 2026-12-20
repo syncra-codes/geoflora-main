@@ -63,7 +63,9 @@ At `/catalog/new`, save an illustrative plant draft locally or submit it for sim
 Open `/catalog?preview=error&keep=yes` and activate **Try again**. Expect the Plant Data loading panel, then the list with `keep=yes` preserved. Use `/catalog?preview=loading` to enter directly.
 
 Open Sources Library at `/admin/sources` to manage illustrative citations and report source problems in browser storage. Saved sources are available in the editor picker.
-Open `/admin/sources?preview=usage-empty`, `?preview=usage-error` or `?preview=usage-loading` and select Open on Sample et al. The prototype’s Delete source label opens Report source problem without deleting anything.
+Open `/admin/sources?preview=usage-empty`, `?preview=usage-error`, `?preview=usage-loading` or `?preview=usage-no-results` and select Open on Sample et al. The prototype’s Delete source label opens Report source problem without deleting anything. The no-results preview shows the illustrative filtered-view message and always offers Report problem, never Delete source.
+
+Click the account name at the bottom of the Admin or Verifier rail to open the Account menu popover (identity, divider, **My account** / **My profile** link, Sign out). It dismisses on an outside click or Escape, and its Sign out item opens the same confirmation as the rail's sign-out control.
 
 Open Account Management at `/admin/accounts` to preview AD-7 staff accounts (including `?preview=loading`, `empty`, `error`, and `no-results`), create a sample verifier, manage verifier access (`Disable account` / `Reset password` / `Save access`), review the pending credential change request (`/admin/accounts/verifier/credential-request`), update password and signed-in devices (`/admin/accounts/me`), and browse the immutable activity log (`/admin/accounts/activity`). All preview state is stored locally under `geoflora:ad7-accounts-preview:v1`.
 

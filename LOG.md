@@ -59,6 +59,15 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-20 PHT — AD/VR Account menu and AD-4.2 source no-results
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt) / Dwayne (cwossant)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/account-menu-and-source-no-results`
+* **Summary:** Implemented the Admin and Verifier Account menu popover (`812:11732`, `812:11740`) and the AD-4.2 Source details "Used in" no-results state (`1131:15108`). Preserved **My account** (`/admin/accounts/me`) and **My profile** (`/verification/profile`) links inside `AccountMenu`, restored the rail top divider above `.staff-account-trigger`, constrained popover width on narrow screens, and resolved integration with PR #28.
+* **Files Changed:** `client/src/components/useSignOutDialog.jsx`, `client/src/components/AccountMenu.jsx`, `client/src/components/StaffAccess.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/components/staff.css`, `client/src/pages/sources/SourceDialog.jsx`, `CODEMAP.md`, `GUIDE.md`, `LOG.md`, `docs/staff-log/account-menu-and-source-no-results.md`.
+* **Validation:** `npm run lint`, `npm run build:client`, and desktop/mobile browser checks passed (details recorded in `docs/staff-log/account-menu-and-source-no-results.md`).
+
 ### 2026-12-17 PHT — AD-AUTH Admin authentication
 
 * **Author / Contributor:** Mark (cwossant) with Codex

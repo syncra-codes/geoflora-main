@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import MenuIcon from '@mui/icons-material/Menu'
-import { StaffSignOut } from '../../components/StaffAccess'
+import AccountMenu from '../../components/AccountMenu'
 import brand from '../../assets/verifier/verifier-mark.png'
 import dashboard from '../../assets/verifier/verifier-dashboard.svg'
 import review from '../../assets/verifier/verifier-review.svg'
@@ -9,7 +9,6 @@ import sightings from '../../assets/verifier/verifier-sightings.svg'
 import tags from '../../assets/verifier/verifier-tags.svg'
 import reference from '../../assets/verifier/verifier-reference.svg'
 import history from '../../assets/verifier/verifier-history.svg'
-import chevron from '../../assets/verifier/verifier-chevron.svg'
 import '@fontsource/manrope/latin-500.css'
 import '@fontsource/manrope/latin-700.css'
 import '@fontsource/poppins/latin-600.css'
@@ -48,10 +47,9 @@ export default function VerifierShell({ children }) {
             : <span key={label} aria-disabled="true"><img src={icon} width="16" height="16" alt="" />{label}
               <span className="staff-visually-hidden"> (future phase)</span></span>)}
         </nav>
-        <div className="staff-account-area"><div className="staff-account"><Link to="/verification/profile" aria-label="My profile" className="staff-avatar" onClick={() => setMenuOpen(false)}>B</Link>
-          <div><strong>Bruce</strong><small>Verifier · Sample</small></div><img src={chevron} width="14" height="14" alt="" />
-        </div>
-          <StaffSignOut role="Verifier" base="/verification/access" />
+        <div className="staff-account-area">
+          <AccountMenu role="Verifier" base="/verification/access" initial="B" name="Bruce" subtitle="Verifier · Sample"
+            profileTo="/verification/profile" profileLabel="My profile" onNavigate={() => setMenuOpen(false)} />
         </div>
       </div>
     </aside>

@@ -8,6 +8,7 @@ const usageTitles = {
   'usage-loading': 'Loading source references…',
   'usage-empty': 'Not used in any plant yet',
   'usage-error': 'Source references could not load',
+  'usage-no-results': 'No matching plant uses found',
 }
 
 export default function SourceDialog({ mode, record, onMode, onClose, onSave, error }) {
@@ -17,6 +18,7 @@ export default function SourceDialog({ mode, record, onMode, onClose, onSave, er
   const preview = params.get('preview')
   const usagePreview = record?.id === 'sample' && Object.hasOwn(usageTitles, preview)
   const unused = usagePreview && preview === 'usage-empty'
+  const noResults = usagePreview && preview === 'usage-no-results'
   function fieldProps(name) {
     return { required: true, value: fields[name], onChange: event => setFields({ ...fields, [name]: event.target.value }) }
   }
@@ -31,10 +33,12 @@ export default function SourceDialog({ mode, record, onMode, onClose, onSave, er
         <strong role={usagePreview ? (preview === 'usage-error' ? 'alert' : 'status') : undefined}>
           {usagePreview ? usageTitles[preview] : 'Used in'}
         </strong>
-        <p>{unused ? 'This source can be removed without affecting a published entry.' : record.linked || record.usage}</p>
+        <p>{unused ? 'This source can be removed without affecting a published entry.'
+          : noResults ? 'Close this dialog to adjust the filter and see other uses.' : record.linked || record.usage}</p>
       </section>
       <div className="library-inset"><p>Citation and usage are illustrative.</p>
-        {unused ? <p>An unused source can be deleted.</p> : record.linked && <p>A source in use cannot be deleted.</p>}
+        {unused ? <p>An unused source can be deleted.</p>
+          : noResults ? <p>Deletion depends on actual usage, not this filtered view.</p> : record.linked && <p>A source in use cannot be deleted.</p>}
         {/* The approved prototype routes both labels to reporting, never to deletion. */}
         <button type="button" className="staff-button workflow-destructive" onClick={() => onMode('report')}>
           {unused ? 'Delete source' : 'Report problem'}

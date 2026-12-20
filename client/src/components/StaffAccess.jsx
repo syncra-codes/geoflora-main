@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ActionDialog, Notice } from '../pages/admin-workflow/workflowUi'
+import { Notice } from '../pages/admin-workflow/workflowUi'
+import { useSignOutDialog } from './useSignOutDialog'
 import mark from '../assets/staff/editor-official-white-mark.png'
 import './access.css'
 
@@ -117,15 +118,10 @@ function AccessForm({ role, account, workspace, base, initial }) {
 }
 
 export function StaffSignOut({ role, base }) {
-  const [open, setOpen] = useState(false)
-  const navigate = useNavigate()
+  const { setOpen, dialog } = useSignOutDialog(role, base)
   return <>
     <button type="button" className="staff-button access-signout" onClick={() => setOpen(true)}>Sign out</button>
-    {open && <ActionDialog title="Sign out of this browser?" confirm="Sign out" className="access-dialog"
-      onClose={() => setOpen(false)} onConfirm={() => navigate(base + '/signed-out', { replace: true })}>
-      <b>{role} access</b>
-      <p>Save your work before signing out. Unsaved changes may be lost.</p>
-    </ActionDialog>}
+    {dialog}
   </>
 }
 
