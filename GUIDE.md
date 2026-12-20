@@ -74,6 +74,8 @@ Staff text uses a 16–18 px responsive body scale, with supporting labels at le
 
 The Admin walkthrough uses the browser storage key `geoflora:oleander-admin-preview:v1`. A fresh browser context starts at Awaiting admin. Publishing and rollback update the local sample history.
 
+Open /verification/access/sign-in using the Figma sample bruce@example.test and ExampleOnly27. Use sample values only. Try a blank form, an incorrect password, Show password, Forgot your password, or Set up your password. Test the server-driven examples by replacing sign-in with paused, disabled, unavailable, warning or expired. Sign out from the Verifier rail. Password changes, session expiry and access decisions are illustrative. The server authentication controllers return HTTP 501.
+
 Bruce's B1 Verifier preview starts at `/verification`. The dashboard leads to Catalog and GIS queues, Oleander/Pandan entry review, and named distribution review. Check all four requirements to enable approval; Request changes, Reject, and Flag require at least 10 characters. Source preview, comments, decision outcomes, and a ten-second undo are interactive. The Verifier preview uses `geoflora:b1-verifier-preview:v1` in browser storage. Use `?preview=loading`, `empty`, `error`, `no-results`, `readonly`, `saving`, or `save-error` on a Verifier URL to inspect the Figma status variants.
 
 The B1 records, citations, and decisions are illustrative. This module has no Verifier API or role enforcement yet, and its local decisions do not change the separate Admin workflow state or publish anything. Replace sample evidence and connect the H1 → B1 → H2 handoff before release acceptance.

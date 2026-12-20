@@ -16,6 +16,9 @@ function App() {
         <Route path="/catalog/new" element={<PlantEditor key="new" newPlant />} />
         <Route path="/map" element={<Navigate to="/catalog" replace />} />
         <Route path="/verification/*" element={<VerifierWorkflow />} />
+        <Route path="/verification/access" element={<Navigate to="/verification/access/sign-in" replace />} />
+        <Route path="/verification/access/:step" element={<StaffAccess role="Verifier" base="/verification/access"
+          account="bruce@example.test" workspace="/verification" headline={['Plant knowledge.', 'Thoughtfully verified.']} />} />
         <Route path="/verifier/*" element={<Navigate to="/verification" replace />} />
         <Route path="/admin" element={<Dashboard />} />
         <Route path="/admin/access" element={<Navigate to="/admin/access/sign-in" replace />} />

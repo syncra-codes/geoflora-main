@@ -40,6 +40,8 @@ The editor keeps its clearly edged breadcrumb and desktop navigation in view whi
 
 The connected Oleander Admin preview starts at `/admin/review`. Its Catalog queue has combined plant search, stage filtering, date/name sorting, and a reset; the Catalog/GIS switch sits above the queue panel like the Publish view switch. The preview covers review, release checks, publishing, version history, and restoring v1.2.0. The sample release history and rollback record are saved locally.
 
+Verifier staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /verification/access/sign-in.
+
 Bruce's B1 Verifier frontend preview starts at `/verification`. It follows the approved light Figma split across dashboard, Catalog/GIS queues, entry and distribution review, reason dialogs, comments, and decision outcomes. It uses illustrative local records and browser storage; server-side verification and the Admin handoff are still integration work. See [the developer guide](GUIDE.md#staff-frontend-preview).
 
 * **Geospatial Provenance & Abundance Mapping:** Visualizes where medicinal plants originate and tracks regional distribution densities across Luzon provinces using Mapbox GL JS, Turf.js, and administrative shapefiles.

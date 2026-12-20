@@ -85,6 +85,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
 - **pages/admin-workflow/workflowUi.jsx**, **pages/admin-workflow/workflow.css** — Shared Admin workflow UI primitives (badges, notices, panels, dialogs) and layout styles
 - **pages/verifier/VerifierWorkflow.jsx** — Bruce B1 dashboard, queues, catalog entry review, distribution record review, source/reason dialogs, comments, decision outcomes, and preview state variants; sample decisions persist locally. The queue reuses Admin breadcrumb, page heading, segmented navigation, and filter placement.
+- **components/StaffAccess.jsx**, **components/access.css** — Verifier access preview at `/verification/access/:step` with in-memory validation and sign-out confirmation.
 - **pages/verifier/VerifierShell.jsx**, **pages/verifier/verifier.css** — Verifier navigation and responsive Harry Light layout, separate from Admin navigation; reuses shared staff tokens and workflow UI primitives, with the account anchored at the rail bottom
 - **pages/verifier/verifierData.js**, **assets/verifier/** — Illustrative B1 records/checks and exact Figma navigation assets
 - **pages/MapView.jsx** — Unrouted geospatial scaffold
