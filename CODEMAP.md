@@ -86,6 +86,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/admin-workflow/AdminWorkflow.jsx** — Admin routes and shared local state
 - **AdminWorkflow.jsx**, **GisReview.jsx**, **gisReview.css**, **gisDecision.js** — AD-5.3 Oregano GIS review.
 - **pages/admin-workflow/Review.jsx** — Admin review queue with search, stage filtering, date/name sorting, reset, and Oleander review
+- **Review.jsx**, **ReviewQueue.css**, **gisDecision.js**, **useWorkflowPreview.js** — AD-5.1 Catalog and GIS review queues.
 - **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
 - **Publishing.jsx**, **PublishState.jsx**, **publishState.css**, **useWorkflowPreview.js** — AD-6.1 Publish loading, empty, error and no-results states.
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
