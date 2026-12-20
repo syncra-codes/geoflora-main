@@ -65,6 +65,8 @@ Open `/catalog?preview=error&keep=yes` and activate **Try again**. Expect the Pl
 Open Sources Library at `/admin/sources` to manage illustrative citations and report source problems in browser storage. Saved sources are available in the editor picker.
 Open `/admin/sources?preview=usage-empty`, `?preview=usage-error` or `?preview=usage-loading` and select Open on Sample et al. The prototype’s Delete source label opens Report source problem without deleting anything.
 
+Open Account Management at `/admin/accounts` to preview AD-7 staff accounts (including `?preview=loading`, `empty`, `error`, and `no-results`), create a sample verifier, manage verifier access (`Disable account` / `Reset password` / `Save access`), review the pending credential change request (`/admin/accounts/verifier/credential-request`), update password and signed-in devices (`/admin/accounts/me`), and browse the immutable activity log (`/admin/accounts/activity`). All preview state is stored locally under `geoflora:ad7-accounts-preview:v1`.
+
 ## Public website and combined build
 
 The public Next.js site is under `public-site/`; the staff Vite app remains under `client/`. Install each with `npm ci --prefix public-site --workspaces=false` and `npm ci --prefix client --workspaces=false`. Run `npm run build:web` from the root to export both into `dist-web/`, then `npm run preview:web` to check the combined routes locally at port 4173. The public home and browsing routes use the Next.js HTML. `/admin`, `/catalog`, `/verification`, and `/verifier` load the staff app through the routes in `vercel.json`. Configure a Vercel project with this repository root as its Root Directory so that file applies.

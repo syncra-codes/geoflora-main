@@ -98,6 +98,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/verifier/VerifierShell.jsx**, **pages/verifier/verifier.css** — Verifier navigation and responsive Harry Light layout, separate from Admin navigation; reuses shared staff tokens and workflow UI primitives, with the account anchored at the rail bottom
 - **pages/verifier/verifierData.js**, **assets/verifier/** — Illustrative B1 records/checks and exact Figma navigation assets
 - **pages/MapView.jsx** — Unrouted geospatial scaffold
+- **pages/accounts/AccountManagement.jsx**, **pages/accounts/accountsData.js**, **pages/accounts/accounts.css** — AD-7 Account Management preview at `/admin/accounts/*` (staff directory with loading/empty/error/no-results states, create verifier dialog, manage verifier access, disable/reset dialogs, credential change request review, my account password and signed-in devices, staff activity log with decision details, and confirmation outcomes; persisted under `geoflora:ad7-accounts-preview:v1`)
 - **pages/AdminPanel.jsx** — Unrouted account-management scaffold
 - **App.jsx** — Eagerly rendered Admin and Verifier staff routes without route-level loading flashes. `/verification/*` loads Bruce's B1 module; `/verifier/*` redirects there, and the standalone client root points to the Admin dashboard at `/admin`.
 - **theme.js** — Material UI theme (primary green palette)

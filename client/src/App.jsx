@@ -5,6 +5,7 @@ import Catalog from './pages/Catalog'
 import Dashboard from './pages/Dashboard'
 import PlantEditor from './pages/plant-editor/PlantEditor.jsx'
 import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
+import AccountManagement from './pages/accounts/AccountManagement.jsx'
 import VerifierWorkflow from './pages/verifier/VerifierWorkflow.jsx'
 import SharedTexts from './pages/sources/SharedTexts'
 
@@ -21,6 +22,7 @@ function App() {
         <Route path="/verification/access/:step" element={<StaffAccess role="Verifier" base="/verification/access"
           account="bruce@example.test" workspace="/verification" headline={['Plant knowledge.', 'Thoughtfully verified.']} />} />
         <Route path="/verifier/*" element={<Navigate to="/verification" replace />} />
+        <Route path="/admin/accounts/*" element={<AccountManagement />} />
         <Route path="/admin" element={<Dashboard />} />
         <Route path="/admin/access" element={<Navigate to="/admin/access/sign-in" replace />} />
         <Route path="/admin/access/:step" element={<StaffAccess role="Admin" base="/admin/access"
