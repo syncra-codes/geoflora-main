@@ -25,16 +25,16 @@ export function ReviewQueue({ state }) {
   ]
   const decision = gis ? readGisDecision() : null
   const records = gis ? [{
-    plant: 'Oregano', scientific: 'Coleus amboinicus', date: 'Antipolo · Rizal', stage: decision?.stage,
+    plant: 'Oregano', scientific: 'Coleus amboinicus', date: 'Antipolo · Rizal', submittedAt: '2026-11-28', stage: decision?.stage,
     waiting: 'Dataset · Nov 28', path: '/admin/review/gis',
   }] : rows
   const matching = records.filter(row => (
     (!stage || row.stage === stage) && [row.plant, row.scientific, gis ? row.date : ''].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   )).sort((a, b) => {
-    if (sort === 'newest') return b.submittedAt.localeCompare(a.submittedAt)
+    if (sort === 'newest') return (b.submittedAt ?? '').localeCompare(a.submittedAt ?? '')
     if (sort === 'plant-asc') return a.plant.localeCompare(b.plant)
     if (sort === 'plant-desc') return b.plant.localeCompare(a.plant)
-    return a.submittedAt.localeCompare(b.submittedAt)
+    return (a.submittedAt ?? '').localeCompare(b.submittedAt ?? '')
   })
   const loading = preview === 'loading'
   const failed = preview === 'error' || (gis && !decision)
@@ -51,7 +51,7 @@ export function ReviewQueue({ state }) {
     setQuery('')
     setStage('')
     setSort('oldest')
-    changePreview('loading', nextView)
+    if (nextView) changePreview(null, nextView)
   }
 
   return (
