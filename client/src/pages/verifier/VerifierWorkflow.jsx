@@ -34,16 +34,37 @@ function ReviewRow({ row, to, status = 'Awaiting verifier' }) {
 }
 
 function Dashboard({ state }) {
-  const pending = catalogRows.filter(row => !state.decisions[`entry:${row.id}`]).length
-  return <><AppBar title="Dashboard" /><Intro title="Dashboard" description="Your Verifier workspace · All counts and records are illustrative">
-      <div className="staff-button-row"><Link className="staff-button staff-primary" to="/verification/entry/oleander">Review next entry</Link>
-        <Link className="staff-button" to={queuePath}>Open review queue</Link></div></Intro>
-    <Panel title="Waiting for review"><ReviewRow row={{ name: `Catalog entries · ${pending}`, detail: 'Oldest waiting · 7 days' }} to={queuePath} status="Needs review" />
-      <ReviewRow row={{ name: 'GIS records · 3', detail: 'Named locations and linked evidence' }} to={`${queuePath}/gis`} status="Needs review" /></Panel>
-    <Panel title="Needs attention"><ReviewRow row={catalogRows[0]} to="/verification/entry/oleander" status="Resubmitted" />
-      <ReviewRow row={catalogRows[1]} to="/verification/entry/pandan" /></Panel>
-    <Panel title="With Admin"><p>Decisions return to Admin for correction or publication. Verifier approval does not publish.</p>
-      <Link className="staff-button" to={`${queuePath}/admin`}>Open items with Admin</Link></Panel></>
+  const waiting = catalogRows.filter(row => !state.decisions['entry:' + row.id])
+  const locations = gisRows.filter(row => !state.decisions['record:' + row.id])
+  const recent = Object.entries(state.decisions).sort((a, b) => b[1].at.localeCompare(a[1].at))[0]
+  const subject = recent && [...catalogRows, ...gisRows].find(row => recent[0].endsWith(':' + row.id))
+  return <>
+    <Breadcrumb area="Verifier" to="/verification" current="Dashboard" />
+    <section className="staff-panel workflow-panel">
+      <Intro title="Dashboard" description="Your Verifier workspace · All counts and records are illustrative" />
+      <div className="staff-button-row">
+        {waiting.length > 0 && <Link className="staff-button staff-primary" to={'/verification/entry/' + waiting[0].id}>Review next entry</Link>}
+        <Link className="staff-button" to={queuePath}>Open review queue</Link>
+      </div>
+    </section>
+    <Panel title="Waiting for review">
+      <ReviewRow row={{ name: 'Catalog entries · ' + waiting.length, detail: waiting.length ? 'Oldest waiting · 7 days' : 'Nothing to review' }}
+        to={queuePath} status={waiting.length ? 'Needs review' : 'Up to date'} />
+      <ReviewRow row={{ name: 'GIS records · ' + locations.length, detail: 'Named locations and linked evidence' }}
+        to={queuePath + '/gis'} status={locations.length ? 'Needs review' : 'Up to date'} />
+    </Panel>
+    <Panel title="Needs attention">
+      {waiting.slice(0, 2).map(row => <ReviewRow key={row.id} row={row.id === 'oleander'
+        ? { name: 'Oleander', detail: 'Resubmitted · Safety citation added' }
+        : row.id === 'pandan' ? { name: 'Pandan', detail: 'First review · Source checks pending' } : row}
+        to={'/verification/entry/' + row.id} />)}
+      {!waiting.length && <p>Nothing to review</p>}
+    </Panel>
+    <Panel title="Recent decisions">
+      <p>{subject ? subject.name + ' · ' + recent[1].label : 'Oregano approved · Ready for Admin publication. Review history and detail belong to B3.'}</p>
+      <div><Link className="staff-button" to={queuePath + '/admin'}>Open items with Admin</Link></div>
+    </Panel>
+  </>
 }
 
 function Queue({ state }) {

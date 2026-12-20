@@ -1,25 +1,44 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ActionDialog } from '../admin-workflow/workflowUi'
 
 import { sourceTypes } from './library'
 
+const usageTitles = {
+  'usage-loading': 'Loading source references…',
+  'usage-empty': 'Not used in any plant yet',
+  'usage-error': 'Source references could not load',
+}
+
 export default function SourceDialog({ mode, record, onMode, onClose, onSave, error }) {
   const [fields, setFields] = useState(record ?? { title: '', author: '', year: '', type: '' })
   const [note, setNote] = useState('')
+  const [params] = useSearchParams()
+  const preview = params.get('preview')
+  const usagePreview = record?.id === 'sample' && Object.hasOwn(usageTitles, preview)
+  const unused = usagePreview && preview === 'usage-empty'
   function fieldProps(name) {
     return { required: true, value: fields[name], onChange: event => setFields({ ...fields, [name]: event.target.value }) }
   }
 
   if (mode === 'details') return (
-    <ActionDialog error={error} title="Source details" className="library-dialog" onClose={onClose} dismissLabel="Close"
+    <ActionDialog error={error} title="Source details" className={usagePreview ? 'library-dialog library-usage' : 'library-dialog'} onClose={onClose} dismissLabel="Close"
       confirm="Edit source" onConfirm={() => onMode('edit')}>
       <p>Illustrative source · {record.type}</p>
       <section><h3>{record.author}</h3><p>{record.title} · {record.year}</p></section>
       <section><strong>Check status</strong><p>{record.status} · sample status</p>{record.problem && <p>{record.problem}</p>}</section>
-      <section><strong>Used in</strong><p>{record.linked || record.usage}</p></section>
+      <section>
+        <strong role={usagePreview ? (preview === 'usage-error' ? 'alert' : 'status') : undefined}>
+          {usagePreview ? usageTitles[preview] : 'Used in'}
+        </strong>
+        <p>{unused ? 'This source can be removed without affecting a published entry.' : record.linked || record.usage}</p>
+      </section>
       <div className="library-inset"><p>Citation and usage are illustrative.</p>
-        {record.linked && <p>A source in use cannot be deleted.</p>}
-        <button type="button" className="staff-button workflow-destructive" onClick={() => onMode('report')}>Report problem</button>
+        {unused ? <p>An unused source can be deleted.</p> : record.linked && <p>A source in use cannot be deleted.</p>}
+        {/* The approved prototype routes both labels to reporting, never to deletion. */}
+        <button type="button" className="staff-button workflow-destructive" onClick={() => onMode('report')}>
+          {unused ? 'Delete source' : 'Report problem'}
+        </button>
       </div>
     </ActionDialog>
   )
@@ -34,9 +53,11 @@ export default function SourceDialog({ mode, record, onMode, onClose, onSave, er
       <p className="staff-caption">Example for design review; not a real finding.</p>
     </ActionDialog>
   )
-  const adding = mode === 'add'
+  const picker = mode === 'picker'
+  const adding = mode === 'add' || picker
+  const title = picker ? 'Add source inside picker' : adding ? 'Add source' : 'Edit source'
   return (
-    <ActionDialog error={error} title={adding ? 'Add source' : 'Edit source'} className="library-dialog" onClose={onClose}
+    <ActionDialog error={error} title={title} className={picker ? 'library-dialog text-entry' : 'library-dialog'} onClose={onClose}
       confirm={adding ? 'Save source' : 'Save changes'} onConfirm={() => onSave({
         id: record?.id ?? crypto.randomUUID(), status: 'Unchecked', usage: '0 plants', ...fields,
         title: fields.title.trim(), author: fields.author.trim(),
