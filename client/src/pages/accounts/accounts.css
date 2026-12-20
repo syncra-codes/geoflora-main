@@ -156,6 +156,7 @@
 .accounts-dialog-body {
   display: grid;
   gap: 14px;
+  padding: 24px;
 }
 
 .accounts-error-text {
@@ -172,14 +173,20 @@
   width: min(680px, calc(100% - 32px));
 }
 
-.staff-button.accounts-danger-solid {
+.staff .staff-button.accounts-danger-solid {
   border-color: #7d2f2e;
   background: #7d2f2e;
   color: #fff;
 }
 
-.staff-button.accounts-danger-solid:not(:disabled):hover {
+.staff .staff-button.accounts-danger-solid:not(:disabled):hover {
   background: #672625;
+}
+
+@media (max-width: 620px) {
+  .accounts-dialog-body {
+    padding: 16px;
+  }
 }
 
 .accounts-table-wrap {
