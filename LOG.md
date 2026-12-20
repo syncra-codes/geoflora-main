@@ -499,6 +499,23 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
 
 See the [per-module change logs](docs/staff-log/) for contributors, changed files, browser checks and integration notes.
 
+## 2026-12-20 · AD/VR Account menu and AD-4.2 source no-results
+
+* **Category:** `Feat`
+* **Summary:** Implemented the three remaining green Figma frames that had no PR yet — the Admin and Verifier Account menu popover (`812:11732`, `812:11740`) and the AD-4.2 Source details "Used in" no-results state (`1131:15108`) — as one PR against `dev`.
+* **Files Changed:**
+  * `ADDED`: `client/src/components/useSignOutDialog.jsx` — Shared sign-out confirmation dialog state extracted from `StaffAccess.jsx`.
+  * `ADDED`: `client/src/components/AccountMenu.jsx` — Chevron-triggered Account menu popover (identity, divider, Sign out), dismiss on outside click/Escape.
+  * `MODIFIED`: `client/src/components/StaffAccess.jsx` — `StaffSignOut` now consumes the extracted hook.
+  * `MODIFIED`: `client/src/components/StaffShell.jsx` — Admin rail uses `AccountMenu` in place of the static identity block and separate Sign out button.
+  * `MODIFIED`: `client/src/pages/verifier/VerifierShell.jsx` — Verifier rail uses `AccountMenu`; removed the now-unused static chevron asset import.
+  * `MODIFIED`: `client/src/components/staff.css` — Trigger, chevron and popover styling.
+  * `MODIFIED`: `client/src/pages/sources/SourceDialog.jsx` — Added the `usage-no-results` preview state.
+  * `MODIFIED`: `CODEMAP.md`, `GUIDE.md` — Documented the new component and preview state.
+  * `ADDED`: `docs/staff-log/account-menu-and-source-no-results.md` — Per-module change log.
+* **Validation:** `npm run lint` and `npm run build:client` passed. Interactive browser verification not performed this session.
+* **Branch / Commit Ref:** `feat/web/account-menu-and-source-no-results` (pending PR).
+
 ## 📝 Entry Template (Copy & Paste for Future Updates)
 
 ```markdown

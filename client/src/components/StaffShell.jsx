@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import MenuIcon from '@mui/icons-material/Menu'
-import { StaffSignOut } from './StaffAccess'
+import AccountMenu from './AccountMenu'
 import brand from '../assets/staff/editor-official-white-mark.png'
 import dashboard from '../assets/staff/editor-icon-layout-dashboard.svg'
 import leaf from '../assets/staff/editor-icon-leaf.svg'
@@ -63,11 +63,7 @@ export default function StaffShell({ area, children, onNavigate }) {
             })}
           </nav>
           <div className="staff-account-area">
-            <div className="staff-account">
-              <span className="staff-avatar" aria-hidden="true">H</span>
-              <div><strong>Harry</strong><small>Admin · Sample</small></div>
-            </div>
-            <StaffSignOut role="Admin" base="/admin/access" />
+            <AccountMenu role="Admin" base="/admin/access" initial="H" name="Harry" subtitle="Admin · Sample" />
           </div>
         </div>
       </aside>

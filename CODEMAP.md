@@ -70,6 +70,8 @@ SourcesLibrary.jsx and library.css render recovery controls. The loadLibrary fun
 App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and dashboard.css, using shared workflow links and components.
 - **components/AppShell.jsx** — Original portal scaffold retained as reference
 - **components/StaffAccess.jsx**, **components/access.css** — Admin access preview at `/admin/access/:step` with in-memory validation and sign-out confirmation.
+- **components/useSignOutDialog.jsx** — Shared sign-out confirmation dialog state, reused by `StaffSignOut` and `AccountMenu`.
+- **components/AccountMenu.jsx** — AD/VR Account menu: chevron-triggered popover anchored above the rail identity, with name/role, a divider, and a Sign out item that opens the shared sign-out confirmation. Dismisses on outside click or Escape. Used by `StaffShell.jsx` and `pages/verifier/VerifierShell.jsx`.
 - **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
 - **components/PageHeader.jsx** — Page title/subtitle component
 - **client/src/pages/plant-editor/PlantEditor.jsx, oleander.js, editorStates.css and components/staff.css** — Preview loading, retry, published draft editing, read-only access and saving on the existing Oleander editor.
@@ -91,7 +93,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
 - **AdminWorkflow.jsx**, **ReviewFollowup.jsx**, **followup.css** — AD-5 review notifications and crowd sighting triage.
 - **pages/admin-workflow/workflowUi.jsx**, **pages/admin-workflow/workflow.css** — Shared Admin workflow UI primitives (badges, notices, panels, dialogs) and layout styles
-- **pages/sources/SourceDialog.jsx** — Source details for Sample et al. now previews loading, unused and failed reference lookups.
+- **pages/sources/SourceDialog.jsx** — Source details for Sample et al. now previews loading, unused, failed, and filtered no-results reference lookups.
 - **pages/verifier/VerifierWorkflow.jsx** — Bruce B1 dashboard, queues, catalog entry review, distribution record review, source/reason dialogs, comments, decision outcomes, and preview state variants; sample decisions persist locally. The queue reuses Admin breadcrumb, page heading, segmented navigation, and filter placement.
 - **components/StaffAccess.jsx**, **components/access.css** — Verifier access preview at `/verification/access/:step` with in-memory validation and sign-out confirmation.
 - **pages/verifier/VerifierShell.jsx**, **pages/verifier/verifier.css** — Verifier navigation and responsive Harry Light layout, separate from Admin navigation; reuses shared staff tokens and workflow UI primitives, with the account anchored at the rail bottom
