@@ -114,7 +114,7 @@ function SuperAdminShell({ children }) {
               className="staff-button staff-primary"
               onClick={() => {
                 setSignOutOpen(false)
-                navigate('/admin')
+                navigate('/admin/access/signed-out')
               }}
             >
               Sign out

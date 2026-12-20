@@ -8,3 +8,10 @@
 ### 2026-12-20 PHT · Mark (cwossant)
 
 Updated route documentation and isolated shared integration edits. Added Super Admin rewrites in vercel.json and scripts/preview-web.mjs. npm run lint and npm run build:web passed with the existing chunk advisory. Tested English previews in Chromium on desktop, tablet, phone and simulated 75% zoom. Evidence in docs/screenshots/admin-oversight-*.webp.
+
+### 2026-12-20 PHT · Reviewer fixes
+
+- Added consistent dialog padding at desktop and phone widths.
+- Increased the Super Admin sign-out button selector specificity, added visible hover/focus styling, and routed sign-out to `/admin/access/signed-out`.
+- Synced this branch with current `dev` (`faec4df`) while preserving the shared access routes and existing account oversight screens.
+- Validation: pending.

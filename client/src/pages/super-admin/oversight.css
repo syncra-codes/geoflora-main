@@ -107,7 +107,7 @@
 .sa-device strong { font-size: 13px; color: var(--staff-muted); }
 .sa-device span { font-size: 15px; }
 
-.sa-dialog-body { display: grid; gap: 14px; }
+.sa-dialog-body { display: grid; gap: 14px; padding: 24px; }
 .sa-error-text { color: var(--staff-danger-text); font-size: 14px; font-weight: 700; }
 .sa-page-note { color: var(--staff-muted); font-size: 12px; }
 
@@ -129,12 +129,23 @@
 
 .staff-button.sa-danger-solid:not(:disabled):hover { background: #672625; }
 
-.sa-signout-btn {
+.staff .staff-button.sa-signout-btn {
   width: 100%;
   justify-content: center;
   border-color: var(--staff-rail-muted);
   background: var(--staff-rail-selected);
   color: var(--staff-rail-text);
+}
+
+.staff .staff-button.sa-signout-btn:hover {
+  border-color: #e2ebe1;
+  background: #3a5940;
+  color: var(--staff-rail-text);
+}
+
+.staff .staff-button.sa-signout-btn:focus-visible {
+  outline: 3px solid #e2ebe1;
+  outline-offset: 2px;
 }
 
 @media (max-width: 980px) {
@@ -143,6 +154,7 @@
 }
 
 @media (max-width: 680px) {
+  .sa-dialog-body { padding: 16px; }
   .sa-filters, .sa-meta-grid { grid-template-columns: 1fr; }
   .sa-table { min-width: 640px; }
   .sa-actions-end { justify-content: flex-start; }
