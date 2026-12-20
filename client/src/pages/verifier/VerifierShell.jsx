@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import MenuIcon from '@mui/icons-material/Menu'
+import { StaffSignOut } from '../../components/StaffAccess'
 import brand from '../../assets/verifier/verifier-mark.png'
 import dashboard from '../../assets/verifier/verifier-dashboard.svg'
 import review from '../../assets/verifier/verifier-review.svg'
@@ -48,7 +49,9 @@ export default function VerifierShell({ children }) {
         </nav>
         <div className="staff-account-area"><div className="staff-account"><Link to="/verification/profile" aria-label="My profile" className="staff-avatar" onClick={() => setMenuOpen(false)}>B</Link>
           <div><strong>Bruce</strong><small>Verifier · Sample</small></div><img src={chevron} width="14" height="14" alt="" />
-        </div></div>
+        </div>
+          <StaffSignOut role="Verifier" base="/verification/access" />
+        </div>
       </div>
     </aside>
     <main className="staff-main" id="staff-main" tabIndex={-1}>{children}</main>
