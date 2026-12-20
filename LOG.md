@@ -15,6 +15,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-17 PHT — AD-AUTH Admin authentication
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/admin-auth`
+* **Summary:** Admin staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /admin/access/sign-in. The Admin route /admin/access/:step in App.jsx uses components/StaffAccess.jsx and access.css. StaffShell opens the shared confirmation dialog. The form handles validation in memory, with no password storage or network submission. Updated the staff guide, README, code map and screenshots.
+* **Validation:** Exercised all 15 UI states, password visibility, invalid and valid setup, recovery, workspace entry, sign-out cancellation and confirmation. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Session outcomes are preview routes. Real sign-in, password updates, authorization and session management require backend support.
+* **Figma:** Harry split 657:11083, 657:11116, 657:11157, 657:11198, 657:11231, 657:11260, 657:11289, 657:11319, 657:11353, 657:11395, 657:11422, 657:11451, 657:11480, 657:11507, 657:11528.
+* **2026-12-19 PHT review follow-up:** Synced with dev aab69c0. Updated StaffAccess.jsx field errors, access.css sign-out contrast, access-forest.webp (99,550 bytes), App.jsx redirects and route documentation. Verified desktop and phone validation, dashboard entry, hover contrast, lint and production build.
+
 ### 2026-12-17 PHT — AD-1 Admin dashboard
 
 #### 2026-12-19 PHT — AD-1 dashboard states
@@ -34,6 +44,16 @@
 * **Summary:** The Admin dashboard at /admin shows sample plant totals, review workload, publication status and activity. App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and dashboard.css, using shared workflow links and components. Updated the staff guide, README, code map and screenshots.
 * **Validation:** Verified all six enabled dashboard shortcuts, including both review links, and checked layout at the staff viewport matrix. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Metrics are illustrative. GIS and Account Management are unavailable in the current staff preview.
 * **Figma:** Harry split 657:12011.
+
+### 2026-12-17 PHT — VR-AUTH Verifier authentication
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/verifier-auth`
+* **Summary:** Verifier staff can preview sign-in, invitation setup, account recovery, session notices and sign-out at /verification/access/sign-in. The Verifier route /verification/access/:step in App.jsx uses components/StaffAccess.jsx and access.css. VerifierShell opens the shared confirmation dialog. The form handles validation in memory, with no password storage or network submission. Updated the staff guide, README, code map and screenshots.
+* **Validation:** Exercised all 15 UI states, password visibility, invalid and valid setup, recovery, workspace entry, sign-out cancellation and confirmation. Chromium at 1440 × 900, 1920 × 1080, 1600 × 900, 1366 × 768, 768 and 390 px, plus simulated 75% desktop zoom. Staff lint and production build passed with the existing chunk-size advisory. English only. Session outcomes are preview routes. Real sign-in, password updates, authorization and session management require backend support.
+* **Figma:** Harry split 657:11547, 657:11580, 657:11621, 657:11662, 657:11695, 657:11724, 657:11753, 657:11783, 657:11817, 657:11859, 657:11886, 657:11915, 657:11944, 657:11971, 657:11992.
+* **2026-12-19 PHT review follow-up:** Synced with dev aab69c0. Updated StaffAccess.jsx field errors, access.css sign-out contrast, access-forest.webp (99,550 bytes), App.jsx redirects and route documentation. Verified desktop and phone validation, dashboard entry, hover contrast, lint and production build.
 
 ### 2026-12-17 PHT — AD-4.1 Sources Library states
 
