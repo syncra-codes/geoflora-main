@@ -6,6 +6,8 @@ React + Vite + Material UI frontend workspace for the GeoFlora curation portal a
 
 ## Setup & Scripts
 
+- `/super-admin/accounts` — SA-7 Super Admin account oversight preview (`/super-admin/accounts/me`, `/super-admin/accounts/activity`, `/super-admin/accounts/:id`)
+
 Install dependencies from the repository root (without workspace hoisting conflicts):
 
 ```bash

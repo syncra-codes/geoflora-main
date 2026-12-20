@@ -71,6 +71,8 @@ Open Account Management at `/admin/accounts` to preview AD-7 staff accounts (inc
 
 The public Next.js site is under `public-site/`; the staff Vite app remains under `client/`. Install each with `npm ci --prefix public-site --workspaces=false` and `npm ci --prefix client --workspaces=false`. Run `npm run build:web` from the root to export both into `dist-web/`, then `npm run preview:web` to check the combined routes locally at port 4173. The public home and browsing routes use the Next.js HTML. `/admin`, `/catalog`, `/verification`, and `/verifier` load the staff app through the routes in `vercel.json`. Configure a Vercel project with this repository root as its Root Directory so that file applies.
 
+Open `/super-admin/accounts` to preview SA-7 Super Admin account oversight, including creating Admin accounts, managing Admin access (Disable/Reset/Save dialogs), My account password and signed-in devices, Sign out confirmation, and the Staff activity log with decision details. Preview state is stored locally under `geoflora:sa7-oversight-preview:v1`.
+
 For local iteration, run `npm run dev --prefix public-site` for the public site and `npm run dev:client` for the staff preview on separate ports. The combined deployment routes are checked from `dist-web/` after `npm run build:web`. The public preview uses two featured plants and local source records; download and support destinations are pending release inputs. The staff preview is not authenticated merely because its URL is separate.
 
 The editor uses sample data and browser storage for draft fields and linked citations. Image previews last for the current session. Review submission requires a future API integration. The preview runs without a backend or MongoDB connection.
