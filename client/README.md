@@ -27,6 +27,7 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `/verifier` — Verifier entry; redirects to `/verification`
 - `/catalog/oleander/edit` — Oleander Plant Editor, profile preview, and citation source picker
 - `/admin/review` — Admin Review Queue (and `/admin/review/oleander`)
+- `/admin/sources?preview=loading` — Sources Library preview
 - `/admin/publish` — Publish validation, release result, and version history (`/admin/publish/history`)
 - `/verification/access/sign-in` — Verifier sign-in preview, password setup and recovery
 - `/verification` — Bruce B1 Verifier dashboard

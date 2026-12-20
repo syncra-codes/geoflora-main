@@ -26,6 +26,7 @@ The Admin dashboard at /admin shows sample plant totals, review workload, public
 Use `/admin?preview=loading`, `?preview=empty` or `?preview=error` on the dashboard to inspect its sample data states.
 
 Sources Library now distinguishes a search with no matches, an empty collection and a failed read.
+The Sources Library loading preview at `/admin/sources?preview=loading` preserves active filters and returns to the list after 800 ms.
 
 The public site is in [`public-site/`](public-site/) and is built alongside the existing staff client. From the repository root, install with `npm ci --prefix public-site --workspaces=false` and `npm ci --prefix client --workspaces=false`, then run `npm run build:web`. The combined static output is `dist-web/`. For a Vercel project, set the repository root as the Root Directory; [`vercel.json`](vercel.json) builds the combined output and maps staff URLs to the staff bundle. Public assets and pages remain separate from staff scripts and styles.
 

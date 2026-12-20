@@ -79,6 +79,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/Catalog.jsx** — The Plant Data loading preview at `/catalog?preview=loading` preserves active filters and returns to the list after 800 ms.
 - **pages/plant-editor/PlantEditor.jsx** — Oleander sample editor at `/catalog/oleander/edit`, with field-driven section status, independent section and support-card toggles, and a bounded preview/checks column with a custom scroll progress rail
 - **pages/plant-editor/SourcePicker.jsx** — Search, filter and link illustrative citations by editor section
+- **pages/sources/SourcesLibrary.jsx** — The Sources Library loading preview at `/admin/sources?preview=loading` preserves active filters and returns to the list after 800 ms.
 - **pages/plant-editor/oleander.js** — Sample draft and evidence data, with browser-local draft loading
 - **pages/admin-workflow/AdminWorkflow.jsx** — Admin routes and shared local state
 - **pages/admin-workflow/Review.jsx** — Admin review queue with search, stage filtering, date/name sorting, reset, and Oleander review
