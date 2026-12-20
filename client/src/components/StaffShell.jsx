@@ -45,7 +45,10 @@ export default function StaffShell({ area, children, onNavigate }) {
         <div className="staff-rail-body" data-open={menuOpen} id="staff-navigation">
           <p className="staff-eyebrow">Admin workspace</p>
           <nav aria-label="Admin workspace">
-            {navigation.map(([label, icon, path]) => {
+            {navigation.map(([name, icon, route]) => {
+              const texts = area === 'Shared app texts' && route === '/admin/sources'
+              const label = texts ? area : name
+              const path = texts ? '/admin/texts' : route
               const content = <><img src={icon} width="17" height="17" alt="" />{label}</>
               return path ? (
                 <Link key={label} to={path} onClick={event => {

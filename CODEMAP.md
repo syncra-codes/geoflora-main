@@ -81,6 +81,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/plant-editor/SourcePicker.jsx** — Search, filter and link illustrative citations by editor section
 - **pages/sources/SourcesLibrary.jsx** — The Sources Library loading preview at `/admin/sources?preview=loading` preserves active filters and returns to the list after 800 ms.
 - **pages/plant-editor/oleander.js** — Sample draft and evidence data, with browser-local draft loading
+- **client/src/pages/sources/SharedTexts.jsx and plant-editor/SourcePicker.jsx** — Create a citation inside the editor picker without losing draft changes. Manage illustrative warning templates separately at `/admin/texts`.
 - **pages/admin-workflow/AdminWorkflow.jsx** — Admin routes and shared local state
 - **pages/admin-workflow/Review.jsx** — Admin review queue with search, stage filtering, date/name sorting, reset, and Oleander review
 - **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
