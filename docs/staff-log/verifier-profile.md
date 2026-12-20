@@ -8,3 +8,10 @@
 ### 2026-12-20 PHT · Mark (cwossant)
 
 Updated route documentation and isolated shared integration edits. Kept profile navigation on the avatar alongside the separate sign-out control. npm run lint and npm run build:web passed with the existing chunk advisory. Tested English previews in Chromium on desktop, tablet, phone and simulated 75% zoom. Evidence in docs/screenshots/verifier-profile-*.webp.
+
+### 2026-12-20 PHT · Reviewer fixes
+
+- Added desktop/mobile padding to the three profile dialogs.
+- Profile routes no longer highlight Review Queue, and their breadcrumb now identifies the parent as Verifier.
+- Synced the branch with current `dev` (`faec4df`) while retaining the profile and StaffSignOut integration.
+- Validation: pending.

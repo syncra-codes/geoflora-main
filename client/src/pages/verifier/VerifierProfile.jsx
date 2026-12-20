@@ -58,7 +58,7 @@ export function VerifierProfileView({ devicesView = false }) {
 
   return (
     <>
-      <Breadcrumb area="Account Management" to={profileBase} current={pageTitle} />
+      <Breadcrumb area="Verifier" to={profileBase} current={pageTitle} />
       <header className="vr-profile-stack" style={{ gap: 10 }}>
         <div>
           <h1 tabIndex={-1}>{pageTitle}</h1>
@@ -166,7 +166,7 @@ export function VerifierProfileView({ devicesView = false }) {
         aria-labelledby="vr-password-changed-title"
         slotProps={{ paper: { className: 'staff staff-dialog workflow-dialog' } }}
       >
-        <div className="vr-profile-stack">
+        <div className="vr-profile-stack vr-profile-dialog-body">
           <h2 id="vr-password-changed-title">Password changed</h2>
           <p>Your password has been updated. Use it the next time you sign in.</p>
           <div className="vr-profile-actions-end">
@@ -187,7 +187,7 @@ export function VerifierProfileView({ devicesView = false }) {
         aria-labelledby="vr-sign-out-devices-title"
         slotProps={{ paper: { className: 'staff staff-dialog workflow-dialog' } }}
       >
-        <div className="vr-profile-stack">
+        <div className="vr-profile-stack vr-profile-dialog-body">
           <h2 id="vr-sign-out-devices-title">Sign out all other devices?</h2>
           <p>This browser stays signed in. All other sessions lose access immediately.</p>
           <div className="vr-profile-actions-end">
@@ -279,7 +279,7 @@ export function VerifierCredentialChange() {
         aria-labelledby="vr-credential-submitted-title"
         slotProps={{ paper: { className: 'staff staff-dialog workflow-dialog' } }}
       >
-        <div className="vr-profile-stack">
+        <div className="vr-profile-stack vr-profile-dialog-body">
           <h2 id="vr-credential-submitted-title">Credential request submitted</h2>
           <p>Your request was sent to Admin for review. Your current profession and affiliation stay unchanged until approved.</p>
           <div className="vr-profile-actions-end">

@@ -28,7 +28,8 @@ const navigation = [
 export default function VerifierShell({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
-  const area = pathname === '/verification' || pathname === '/verification/' ? 'Dashboard' : 'Review Queue'
+  const profileRoute = pathname.startsWith('/verification/profile')
+  const area = profileRoute ? null : pathname === '/verification' || pathname === '/verification/' ? 'Dashboard' : 'Review Queue'
 
   return <div className="staff staff-shell verifier-shell">
     <a className="staff-skip" href="#staff-main">Skip to content</a>

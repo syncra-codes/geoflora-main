@@ -11,6 +11,8 @@
   min-width: 0;
 }
 
+.vr-profile-dialog-body { padding: 24px; }
+
 .vr-profile-card {
   padding: 20px;
 }
@@ -95,6 +97,7 @@
 }
 
 @media (max-width: 680px) {
+  .vr-profile-dialog-body { padding: 16px; }
   .vr-profile-compare {
     grid-template-columns: 1fr;
   }
