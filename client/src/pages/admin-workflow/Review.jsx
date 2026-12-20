@@ -51,7 +51,7 @@ export function ReviewQueue({ state }) {
     setQuery('')
     setStage('')
     setSort('oldest')
-    if (nextView) changePreview(null, nextView)
+    changePreview(null, nextView)
   }
 
   return (

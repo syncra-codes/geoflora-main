@@ -3,6 +3,6 @@
 ## 2026-12-20 · Reviewer fixes
 
 - Added the GIS sample row's `submittedAt` value and made date sorting tolerate missing dates.
-- Catalog/GIS tab changes now clear preview state without showing an artificial loading delay. Clear filters remains synchronous; explicit loading previews and retry still use the loading state.
+- Catalog/GIS tab changes and clear-filter actions now clear preview state without showing an artificial loading delay. Explicit loading previews and retry still use the loading state.
 - Synced the branch with the current `dev` commit (`faec4df`) and retained the shared workflow helpers and documentation updates.
 - Validation: pending.
