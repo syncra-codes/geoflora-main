@@ -4,6 +4,8 @@
 
 Run `npm run dev:client` and open `/catalog/oleander/revise`. In Safety, choose Add source, confirm Sample et al. with `p. 21`, and Link sources. Resubmit for review opens a confirmation; Cancel returns to editing and Send to Verifier shows the local Awaiting Verifier result. A fresh visit starts the illustrative revision again. This preview does not send data to a backend.
 
+Open `/catalog/oleander/edit?preview=error` and use Try again. Check `?preview=loading`, `?preview=read-only`, `?preview=saving` and `?preview=published` on the same route. Save a published draft, reload it and verify that the normal editor retains its own draft.
+
 ## Getting Started
 
 ### Prerequisites
