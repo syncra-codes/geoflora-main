@@ -136,7 +136,7 @@ Track resolved and remaining `(open)` decisions here so nothing gets missed befo
 | # | Decision Topic | Decision / Options | Blocking Module | Status |
 | :---: | --- | --- | --- | --- |
 | 1 | **Saved plants storage** | Server-side `savedPlants` collection in MongoDB (synced per account) | [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-07](PLAN-BE-07.md) | **Decided** |
-| 2 | **Leaf-ID model format & hosting** | On-device inference only in v1 (no backend ML endpoint); awaiting CV engineer meeting — see [CV-HANDOFF-QUESTIONS.md](CV-HANDOFF-QUESTIONS.md) | [PLAN-BE-07](PLAN-BE-07.md) | **`(open)` — CV meeting** |
+| 2 | **Leaf-ID model format & hosting** | **MobileNetV4** on-device inference only in v1 (no backend ML endpoint); confirm variant, export format & label mapping with CV engineer — see [CV-HANDOFF-QUESTIONS.md](CV-HANDOFF-QUESTIONS.md) | [PLAN-BE-07](PLAN-BE-07.md) | **`(open)` — CV meeting** |
 | 3 | **Who approves crowd sightings** | Two-step: Admin (`super_admin`) triages first, then Verifier (`admin`) approves/requests changes | [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-06](PLAN-BE-06.md) | **Decided** |
 | 4 | **SMTP provider & free-plan limits** | Stage A local dev: console/in-memory capture (still logged in `notifications`). Live provider chosen before Stage B **Render** deploy | [PLAN-BE-09](PLAN-BE-09.md) | **Stage A decided; Stage B `(open)`** |
 | 5 | **Image storage** | MongoDB GridFS (`media` bucket, WebP via `sharp`) for v1; keep `media.service.js` swappable for post-capstone cloud object storage if needed | [PLAN-BE-09](PLAN-BE-09.md) | **Decided (MongoDB GridFS)** |

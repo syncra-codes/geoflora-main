@@ -46,9 +46,9 @@ Synced per `mobile_user` account across devices:
 - `GET /api/mobile/sightings/mine` — list authenticated user's own submitted sightings and simplified public status (`Pending review` / `Approved` / `Not accepted`).
 
 ## 3. Leaf Identification Boundary (v1)
-- **Runs on the phone after model training:** The backend API does **not** expose a leaf-classification inference endpoint in v1.
+- **Runs on the phone after model training:** Planned backbone is **MobileNetV4** running on-device. The backend API does **not** expose a leaf-classification inference endpoint in v1.
 - Mobile app identifies leaves offline/on-device, then optionally attaches the predicted `matchedPlantId` label when submitting a sighting.
-- **`(open)`** Model format, size/packaging, label-to-`plants` key mapping, confidence threshold, and toxic lookalike rules are queued for discussion with the Computer Vision engineer — see [CV-HANDOFF-QUESTIONS.md](CV-HANDOFF-QUESTIONS.md).
+- **`(open)`** MobileNetV4 variant, training framework, export format (e.g., LiteRT/TFLite, ONNX, CoreML), size/packaging, label-to-`plants` key mapping, confidence threshold, and toxic lookalike rules are queued for discussion with the Computer Vision engineer — see [CV-HANDOFF-QUESTIONS.md](CV-HANDOFF-QUESTIONS.md).
 
 ## 4. Security & Edge Cases
 - Registration always forces `role: 'mobile_user'` regardless of payload fields.

@@ -10,6 +10,7 @@
 
 ## 1. Current v1 Boundary (Backend vs On-Device)
 
+- **Planned model architecture:** **MobileNetV4** *(tentative — confirm exact variant & export format with CV engineer)*. Because MobileNetV4 is designed specifically for fast on-device mobile inference (typically ~4–15 MB once quantized), running it locally on the phone keeps Leaf-ID working offline / on weak connections without adding GPU/ML hosting cost to the backend.
 - **Where leaf identification runs in v1:** **On the phone (on-device)** inside the mobile app, so scanning keeps working even with weak or no internet connection.
 - **What the Express backend does *not* do in v1:** There is **no** `/api/ml/*` leaf-classification inference endpoint in the Node.js backend.
 - **What the Express backend *does* provide:**
@@ -21,12 +22,12 @@
 
 ## 2. Questions to Ask the Computer Vision Engineer
 
-1. **Model format & mobile runtime**
-   - What file format will the exported model use (e.g., **TensorFlow Lite / `.tflite`**, **ONNX / `.onnx`**, **PyTorch Mobile**, or **CoreML**)?
+1. **Training framework, export format & mobile runtime (MobileNetV4)**
+   - Which training framework is being used (`PyTorch / timm` vs `TensorFlow / Keras`), and what mobile export format will **MobileNetV4** be exported to (e.g., **LiteRT / TFLite `.tflite`**, **ONNX Runtime Mobile `.onnx`**, **ExecuTorch**, or **CoreML**)?
    - *Why it matters:* The mobile app needs a compatible runtime library that works smoothly on target phones (Android/iOS).
 
-2. **Model file size & delivery / updates**
-   - Roughly how big is the final quantized model (e.g., 5–30 MB vs 100+ MB)?
+2. **MobileNetV4 variant, model file size & delivery / updates**
+   - Which exact MobileNetV4 variant is being used (e.g., `Conv-S`, `Conv-M`, `Hybrid-M`), and what is the expected quantized size (`INT8` / `FP16`, e.g., 4–15 MB)?
    - Should it be **bundled directly inside the mobile app** for v1, or downloaded/updated separately as a versioned file later?
    - *Why it matters:* Affects app install size and whether the backend needs to serve a model version manifest/download URL in a future release.
 
@@ -49,7 +50,7 @@
    - *Why it matters:* GeoFlora must surface clear toxic-plant warnings immediately from the synced catalog (`isToxic`, `toxicWarningText`) and never imply edibility.
 
 7. **Image preprocessing & future retraining data**
-   - What input image size, crop, aspect ratio, or color normalization does the model expect on the phone?
+   - What exact MobileNetV4 input resolution (`224×224`, `256×256`, or `384×384`), crop, and color normalization does the exported model expect on the phone?
    - For future v2 retraining, should **approved sighting photos** stored in MongoDB GridFS (`1200 px` WebP, EXIF-stripped) be exportable later as a labeled training dataset?
    - *Why it matters:* Confirms whether our `sharp` WebP settings in `PLAN-BE-09.md` preserve enough detail for future dataset curation.
 
@@ -59,8 +60,8 @@
 
 | # | Topic | CV Engineer Decision | Impact on Backend / Mobile | Date |
 | :---: | --- | --- | --- | --- |
-| 1 | Model format & runtime | *(pending)* | Mobile inference package | — |
-| 2 | Model size & delivery (bundled vs download) | *(pending)* | App binary vs versioned asset hosting | — |
+| 1 | Model format & runtime | MobileNetV4 *(confirm framework & export format)* | Mobile inference package | — |
+| 2 | Model size & delivery (bundled vs download) | *(confirm MobileNetV4 variant & INT8/FP16 size)* | App binary vs versioned asset hosting | — |
 | 3 | Label ↔ MongoDB `plants` key | *(pending)* | Add `cvClassId` / `labels.json` contract if needed | — |
 | 4 | Exact v1 species list | *(pending)* | Update `server/scripts/seed.js` plant entries | — |
 | 5 | Confidence threshold & top-K | *(pending)* | Mobile scan UI + fallback sighting submission | — |
