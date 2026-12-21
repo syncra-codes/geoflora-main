@@ -16,14 +16,16 @@ This module defines how to connect what exists today **incrementally**, without 
 
 - **Service adapter layer:** Isolate API calls inside `client/src/services/*.service.js` (and `public-site/app/_lib/` or `public-site/lib/` fetch helpers) so components never call `fetch` or read `localStorage` directly.
 - **Per-module cutover:** Transition one domain at a time using explicit phase branches and optional transition flags (e.g., `VITE_API_MODE=api` or per-module switches) so wired modules talk to Express + MongoDB while unbuilt/in-progress screens continue functioning without regressions.
-- **Two-stage hosting & API routing (Vercel-first frontend + local-first backend):**
-  - **Stage A — Backend local only, Frontend already hosted on Vercel:**
-    - Keep `VITE_API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` **unset** (or `VITE_API_MODE=preview`) in Vercel project env vars so the live Vercel deployment stays functional in safe preview mode and **never** attempts mixed-content calls to `http://localhost:5000`.
+- **Branching, QA & two-stage hosting (`main` Vercel prototype → `dev` integration → local laptop backend → Render):**
+  - **`main` (Live Vercel Milestone — QA First):** Once the frontend prototype is complete on `dev`, merge `dev` → `main` so **Vercel** hosts the live frontend prototype (*without* deploying `server/` yet, avoiding confusion). **QAs test `main` first**, and `dev` is promoted to `main` only on Kyle-approved milestones.
+  - **`dev` (Active PR Integration):** Developers branch off `dev`, open PRs into `dev`, and test against the latest accepted commits on `dev`.
+  - **Stage A (Now — Backend local on Kyle's laptop):**
+    - Keep `VITE_API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` **unset** (or `VITE_API_MODE=preview`) on Vercel `main` so the live frontend prototype stays cleanly in preview mode and **never** attempts mixed-content calls to `http://localhost:5000`.
     - **Critical scaffold fix:** `client/src/services/index.js` currently hardcodes fallback `'http://localhost:5000/api'`. Phase F1 must replace that fallback with relative `'/api'` (when API mode is enabled) or preview mode when unset.
-    - Locally, `client/` (`:5173`) calls relative `/api/*` forwarded by Vite proxy (`client/vite.config.js`) to `http://localhost:5000` (`BE-01`), and `public-site/` (`:3000`) uses `NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api` (allowed via `CORS_ORIGINS`).
-  - **Stage B — Live Backend deployed & connected to Vercel:**
-    - **Recommended:** Add a `/api/:path*` → `https://<live-backend-host>/api/:path*` rewrite in `vercel.json` **before** the SPA `/admin`/`/catalog`/`/verification` rewrites so `client/` and `public-site/` remain **same-origin** on Vercel (zero CORS overhead, `HttpOnly; SameSite=Lax; Secure` cookies work cleanly, and `<img src="/api/media/:fileId">` loads `restricted` images natively).
-    - **Alternative (direct cross-origin):** Set `VITE_API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` to `https://<live-backend-host>/api`, add Vercel origins to `CORS_ORIGINS`, and use `SameSite=None; Secure` cookies (or Bearer refresh tokens + blob fetch for `restricted` images).
+    - Locally on Kyle's laptop, `client/` (`:5173`) calls relative `/api/*` forwarded by Vite proxy (`client/vite.config.js`) to `http://localhost:5000` (`BE-01`), and `public-site/` (`:3000`) uses `NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api` (allowed via `CORS_ORIGINS`).
+  - **Stage B (Later — Render deployment on Kyle's go-ahead, then `dev` → `main`):**
+    - **Recommended:** Deploy `server/` to **Render** (+ MongoDB Atlas) and add a `/api/:path*` → `https://<render-service>.onrender.com/api/:path*` rewrite in `vercel.json` **before** the SPA `/admin`/`/catalog`/`/verification` rewrites so `client/` and `public-site/` remain **same-origin** on Vercel (zero CORS overhead, `HttpOnly; SameSite=Lax; Secure` cookies work cleanly, and `<img src="/api/media/:fileId">` loads `restricted` images natively).
+    - **Alternative (direct cross-origin):** Set `VITE_API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` to `https://<render-service>.onrender.com/api`, add Vercel `main`/preview origins to `CORS_ORIGINS`, and use `SameSite=None; Secure` cookies (or Bearer refresh tokens + blob fetch for `restricted` images).
 
 ---
 

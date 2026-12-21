@@ -56,10 +56,10 @@ Migrate existing `server/config/index.js` and root `.env.example` away from sing
 
 - `PORT=5000`
 - `NODE_ENV=development`
-- `MONGODB_URI=mongodb://127.0.0.1:27017/geoflora` *(Stage A local MongoDB; swap to Atlas `mongodb+srv://...` in Stage B live backend deployment)*
+- `MONGODB_URI=mongodb://127.0.0.1:27017/geoflora` *(Stage A local MongoDB on Kyle's laptop; swap to Atlas `mongodb+srv://...` when deploying `server/` to **Render** in Stage B)*
 - `MONGODB_URI_TEST=mongodb://127.0.0.1:27017/geoflora_test`
-- `CORS_ORIGINS=http://localhost:5173,http://localhost:3000` *(comma-separated allowlist covering Vite `client/` + Next `public-site/`; add Vercel production/preview origin(s) in Stage B if cross-origin)*
-- `TRUST_PROXY=0` *(`0` locally; set `1` when deployed behind Render/Railway/Vercel reverse proxy so `express-rate-limit` reads real client IPs and `Secure` cookies work)*
+- `CORS_ORIGINS=http://localhost:5173,http://localhost:3000` *(comma-separated allowlist covering local Vite `client/` + Next `public-site/`; add the Vercel `main` production/preview origin(s) when deploying to **Render** in Stage B if cross-origin)*
+- `TRUST_PROXY=0` *(`0` locally on laptop; set `1` when deployed on **Render** behind HTTPS proxy so `express-rate-limit` reads real client IPs and `Secure` cookies work)*
 - `JWT_ACCESS_SECRET=` / `JWT_REFRESH_SECRET=`
 - `JWT_ACCESS_TTL=` / `JWT_REFRESH_TTL=` *(see `(open)` in BE-03)*
 - `SEED_ADMIN_EMAIL=` / `SEED_ADMIN_PASSWORD=` / `SEED_ADMIN_NAME=`

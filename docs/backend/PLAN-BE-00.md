@@ -18,13 +18,14 @@ The GeoFlora backend is a **single Node.js and Express REST API** backed by a **
 2. **Staff portal** (`client/`) — Admin and Verifier workspaces for authoring, review, GIS records, imports, accounts, releases, and audit logs.
 3. **Mobile app** — registered user accounts, crowd sighting submission, and versioned offline-resilient catalog sync.
 
-### Core Goals & Two-Stage Deployment Model
-- **Stage A — Local backend dev & testing + immediate Vercel frontend:**
-  - The combined frontend (`dist-web/` from `client/` + `public-site/`) is **hosted immediately on Vercel** in safe preview/fallback mode so teammates can review UI progress continuously without hitting `localhost:5000`.
-  - Meanwhile, the Express API and local MongoDB run strictly on the developer machine (`http://localhost:5000`), tested locally via the Vite `/api` proxy (`client/` on `:5173`), `public-site/` (`:3000`), and Jest + Supertest against `geoflora_test`.
-- **Stage B — Live backend deployment (after local testing passes):**
-  - Deploy the Express API to a Node host (e.g., Render / Railway / Fly.io) backed by MongoDB Atlas (swap `MONGODB_URI` to `mongodb+srv://...`).
-  - Connect the Vercel-hosted frontend using a same-origin `/api/:path*` proxy rewrite in `vercel.json` (recommended — avoids CORS issues, keeps `HttpOnly; SameSite=Lax; Secure` cookies working, and lets `<img src="/api/media/:fileId">` load `restricted` images natively).
+### Branching, QA & Deployment Strategy
+> **Important reminder — keep this exact split between `main`, `dev`, and the backend:**
+> - **`main` (Live Vercel Milestone — QA First):** Once the frontend prototype is complete on `dev`, merge `dev` → `main` so **Vercel** serves the live frontend prototype (*without* deploying `server/` yet, to avoid confusion). **QAs verify `main` first.** `dev` is promoted to `main` **only** when Kyle decides a milestone has been reached.
+> - **`dev` (Active Integration Branch):** Developers branch off `dev`, open PRs into `dev`, and verify against the latest accepted PR commits on `dev`. Unfinished backend/server work stays off `main` until milestone promotion.
+> - **Backend Stage A (Now — Local on Kyle's laptop):** Keep `server/` + local MongoDB running strictly locally on Kyle's laptop for development and testing (`localhost:5000`, Vite `/api` proxy `:5173`, `public-site` `:3000`, Jest/Supertest against `geoflora_test`). Do **not** deploy `server/` yet.
+> - **Backend Stage B (Later — Render on Kyle's go-ahead):** Only once Kyle explicitly approves live backend rollout, deploy `server/` to **Render** (+ MongoDB Atlas by swapping `MONGODB_URI` to `mongodb+srv://...`), connect the Vercel frontend via a same-origin `/api/:path*` proxy rewrite in `vercel.json` (recommended — avoids CORS issues, keeps `HttpOnly; SameSite=Lax; Secure` cookies working, and lets `<img src="/api/media/:fileId">` load `restricted` images natively), and promote `dev` → `main` as a milestone.
+
+### Core Goals
 - **Strict live-release isolation:** The public site and public catalog endpoints read **only** from the active live release snapshot, so drafts, rejected items, and unreviewed changes never leak to visitors.
 - **Enforced review workflow:** Move catalog entries and crowd sightings through controlled server-side transitions (`Draft` → `Published`) with immutable audit logging.
 - **Weak-connection mobile support:** Provide registered mobile accounts, sighting submission, and versioned catalog payloads so the mobile app caches data locally and refreshes only when the live release version changes.

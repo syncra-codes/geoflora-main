@@ -56,8 +56,8 @@ One focused suite per API group confirming happy paths, basic validation errors,
 - Always run against `MONGODB_URI_TEST` (`geoflora_test`), refusing to run if the URI doesn't end with `_test` or looks non-local.
 - **CI integration (optional follow-up):** Extend the existing `.github/workflows/web-validation.yml` (`repo-guardrails` + `build-and-lint`, merged in PR #37) with a parallel `server-validation` job running a MongoDB service container once `BE-01` lands in `dev`.
 
-## 5. Multi-Client Local Integration Runbook (Stage A — Before Live Backend Deployment)
-Run this full end-to-end check locally against **local MongoDB + local Express API** before deploying the backend live in Stage B (while the frontend stays safely hosted on Vercel in preview mode):
+## 5. Multi-Client Local Integration Runbook (Stage A — Local on Kyle's Laptop, Before Render)
+Run this full end-to-end check locally against **local MongoDB + local Express API on Kyle's laptop** while QA verifies the frontend prototype hosted on Vercel (`main`) and developers integrate PRs on `dev`. Only deploy `server/` to **Render** and promote `dev` → `main` once Kyle gives the go-ahead:
 1. Start local MongoDB and run `node server/scripts/seed.js` (confirm repeatability).
 2. Start `npm run dev:server` (port `5000`), `npm run dev:client` (port `5173`, proxying `/api`), and `npm run dev --prefix public-site` (port `3000`, `NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api`).
 3. **Staff Portal flow:** Sign in as `super_admin` (Admin) → create/edit plant → link source → send to Verifier → sign out → sign in as `admin` (Verifier) → add comment → approve entry → sign out → sign in as Admin → publish `v1.1.0`.
