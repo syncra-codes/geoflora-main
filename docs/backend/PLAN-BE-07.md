@@ -9,7 +9,7 @@
 ---
 
 ## 1. Scope & Goals
-Provide the Mobile API (`/api/mobile/*`) supporting registered app user accounts, versioned offline-resilient catalog sync for weak connections, saved plants **`(open)`**, and authenticated crowd sighting submission (province-only). Document the explicit architectural boundary for on-device leaf identification.
+Provide the Mobile API (`/api/mobile/*`) supporting registered app user accounts, versioned offline-resilient catalog sync for weak connections, saved plants **`(open)`**, and authenticated crowd sighting submission storing **exact location (`Point` + `provinceId`)** and **MongoDB GridFS photos** while keeping **submitter/uploader identities hidden** publicly. Document the explicit architectural boundary for on-device leaf identification.
 
 ## 2. Mobile API Endpoints
 
@@ -28,7 +28,7 @@ Designed for intermittent connectivity so the phone stores the published catalog
 - `GET /api/mobile/catalog/version` — returns `{ version, publishedAt, itemCounts }` of the active live release (`isLive: true`).
 - `GET /api/mobile/catalog/sync?sinceVersion=x.y.z` — returns:
   - `304 Not Modified` (or `{ upToDate: true, version }`) when `sinceVersion` matches the current live release.
-  - Compact delta/full snapshot of live `releaseItems` (`plants`, `provinces` map counts, `sources`, `warnings` text) when a newer release exists (or if `sinceVersion` is unknown/older than supported diff window).
+  - Compact delta/full snapshot of live `releaseItems` (`plants` with `/api/media/:fileId` URLs, `mapPins` with exact coordinates and **zero uploader PII**, `provinces` summary counts, `sources`, `warnings` text) when a newer release exists (or if `sinceVersion` is unknown/older than supported diff window).
 - Supports `If-None-Match` / `ETag` matching the live release version so mobile HTTP clients avoid re-downloading unchanged JSON.
 
 ### 2.3 Saved Plants **`(open)`**
@@ -40,9 +40,9 @@ If decided as **server-stored** (synced across devices):
 
 ### 2.4 Crowd Sighting Submission (`/api/mobile/sightings/*`)
 - `POST /api/mobile/sightings` (authenticated `mobile_user`, **rate-limited**, multipart image via `BE-09`):
-  - Accepts `reportedPlantName`, optional `matchedPlantId`, `provinceId` (or transient coordinates used **solely** to resolve `provinceId` and immediately discarded), optional `namedPlace`, `submitterNote`, and leaf photo.
-  - Strips EXIF/GPS metadata from photo before storing (`BE-09`).
-  - Creates sighting with initial status (`submitted` / `in_admin_review` per `BE-04`) and returns a confirmation receipt (never exposes internal reviewer notes).
+  - Accepts `reportedPlantName`, optional `matchedPlantId`, exact `location` (`lat`/`lng` validated into GeoJSON `Point`, or extracted from photo EXIF GPS if omitted), derived `provinceId`, optional `namedPlace`, `submitterNote`, and plant photo.
+  - Strips all EXIF/XMP/IPTC camera and device metadata via `sharp` and stores normalized WebP + thumbnail inside MongoDB GridFS (`visibility: 'restricted'` until published; `BE-09`).
+  - Stores `userId` internally for moderation and `GET /api/mobile/sightings/mine`, creates the sighting with initial status (`submitted` / `in_admin_review` per `BE-04`), and returns a confirmation receipt (never exposes internal reviewer notes).
 - `GET /api/mobile/sightings/mine` — list authenticated user's own submitted sightings and simplified public status (`Pending review` / `Approved` / `Not accepted`).
 
 ## 3. Leaf Identification Boundary (v1)
@@ -54,7 +54,8 @@ If decided as **server-stored** (synced across devices):
 - Registration always forces `role: 'mobile_user'` regardless of payload fields.
 - Mobile users receive `403` on every `/api/portal/*` route.
 - Sighting rate limiter prevents spam flooding (configurable per user + per IP).
-- Sighting responses and database records **never** retain GPS coordinates or raw EXIF metadata.
+- Sighting photos never retain raw EXIF/camera/device metadata once processed into GridFS (`BE-09`).
+- Submitter identity (`userId`, display name, email) is **strictly hidden** from public endpoints, public pins, `releaseItems`, and other mobile users.
 - Sync endpoints read **only** `releaseItems` from the active live release (`BE-05`).
 
 ## 5. Open Decisions
@@ -64,6 +65,7 @@ If decided as **server-stored** (synced across devices):
 ## 6. Acceptance Criteria & Verification
 - `POST /api/mobile/auth/register` with `{ role: 'super_admin' }` still creates a `mobile_user`.
 - `GET /api/mobile/catalog/sync?sinceVersion=<live>` returns `upToDate: true` / `304` without re-sending the entire catalog payload.
-- Submitting a sighting with raw GPS coordinates resolves `provinceId` and persists **zero** coordinate fields.
+- Submitting a sighting with exact GPS coordinates (or photo EXIF GPS fallback) persists validated GeoJSON `Point` + derived `provinceId`, stores stripped WebP images in MongoDB GridFS, and keeps `userId` internal only.
+- Once approved and published in a release, the sighting pin appears in `/api/public/map/pins` and `/api/mobile/catalog/sync` with exact coordinates and zero uploader identity fields.
 - Rate limiter returns `429` after repeated sighting submissions inside the configured window.
 - Unauthenticated `POST /api/mobile/sightings` returns `401`.

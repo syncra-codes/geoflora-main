@@ -9,7 +9,7 @@
 ---
 
 ## 1. Scope & Goals
-Implement the safe, staged Excel bulk-import pipeline for occurrence data exported from **GBIF** and **iNaturalist** (primary sources) into `importBatches`. Enforce strict validation, **coordinate-to-province resolution with immediate coordinate discard**, duplicate detection, and Admin review before any staged row becomes a `Record`. Live external GBIF/iNaturalist API calls are **skipped** in v1.
+Implement the safe, staged Excel bulk-import pipeline for occurrence data exported from **GBIF** and **iNaturalist** (primary sources) into `importBatches`. Enforce strict validation, **validated GeoJSON `Point` coordinate persistence alongside derived `provinceId`**, **observer/collector PII stripping** on public-bound fields, duplicate detection, and Admin review before any staged row becomes a `Record`. Live external GBIF/iNaturalist API calls are **skipped** in v1.
 
 ## 2. Import Lifecycle & Staging Process
 ```text
@@ -19,7 +19,7 @@ Implement the safe, staged Excel bulk-import pipeline for occurrence data export
   Parse & Map Columns (GBIF / iNaturalist / generic template)
             │
             ▼
-  Validate row fields + Resolve provinceId (discard lat/lng immediately)
+  Validate fields + GeoJSON Point `[lng, lat]` + derive provinceId + strip observer PII
             │
             ▼
   Flag duplicates against existing `records` + within-batch duplicates
@@ -38,12 +38,12 @@ Implement the safe, staged Excel bulk-import pipeline for occurrence data export
 - **Column normalization profiles:**
   - **GBIF export columns:** e.g. `species` / `scientificName`, `stateProvince`, `locality`, `decimalLatitude`, `decimalLongitude`, `year`, `datasetKey` / `institutionCode`.
   - **iNaturalist export columns:** e.g. `scientific_name`, `place_state_name`, `place_guess`, `latitude`, `longitude`, `observed_on`, `id`.
-  - **GeoFlora template:** explicit columns matching `Plant`, `Province`, `NamedPlace`, `Year`, `Source`, `Confidence`.
-- **Province resolution & discard:**
-  1. First match `stateProvince` / `province` string against `provinces.name` and `provinces.aliases[]` (case-insensitive normalized).
-  2. If missing and transient `lat`/`lng` columns are present, run server-side point-in-province lookup *(or flag row for manual province selection if polygon lookup data is not loaded yet)*.
-  3. **Immediately delete/discard `lat`/`lng` before saving `stagedRows` to MongoDB.** Neither `importBatches` nor `records` stores raw coordinates.
-- **Duplicate detection:** Compute `dedupeKey` from `(plantId, provinceId, normalizedNamedPlace, sourceType, observationYear)` and warn on matches inside `records` or earlier rows in the same batch.
+  - **GeoFlora template:** explicit columns matching `Plant`, `Latitude`, `Longitude`, `Province`, `NamedPlace`, `Year`, `Source`, `Confidence`.
+- **Coordinate validation, province resolution & PII stripping:**
+  1. Parse `decimalLatitude`/`decimalLongitude` (GBIF) or `latitude`/`longitude` (iNaturalist) into GeoJSON `Point` (`[lng, lat]`). Reject out-of-range values (`lat` outside `[-90, 90]`, `lng` outside `[-180, 180]`) as row errors; flag points outside the Philippine bounding box as warnings for Admin review.
+  2. Match `stateProvince` / `province` string against `provinces.name` and `provinces.aliases[]` (case-insensitive normalized), or derive `provinceId` from the point when boundary data is loaded *(flag for manual province selection if missing)*.
+  3. **Persist both validated `location` (`Point`) and `provinceId`** in `stagedRows` and promoted `records`. **Strip personal observer/collector usernames and emails** (`recordedBy`, `user_login`, emails) so only structured dataset/source citations carry forward.
+- **Duplicate detection:** Compute `dedupeKey` from `(plantId, rounded coordinate cell or provinceId, sourceType, observationYear)` and warn on matches inside `records` or earlier rows in the same batch.
 - **Verification flag:** Promoted records enter with `verificationFlag: 'unverified'` (and `status: 'in_admin_review'`), so they still pass through Admin/Verifier review and release publishing (`BE-04`, `BE-05`).
 
 ## 4. Processes & Operations
@@ -58,11 +58,12 @@ Implement the safe, staged Excel bulk-import pipeline for occurrence data export
 - Prevent approving an already `approved` or `rejected` batch (`409 CONFLICT`).
 
 ## 6. Open Decisions
-- Whether offline Philippine province boundary GeoJSON will be committed under `server/data/` for transient lat/lng-to-province resolution or whether imports rely on province name matching first.
+- Whether offline Philippine province boundary GeoJSON will be committed under `server/data/` for automatic lat/lng-to-province derivation or whether imports rely on province name matching first.
 
 ## 7. Acceptance Criteria & Verification
 - Uploading a sample GBIF/iNaturalist spreadsheet stages rows in `importBatches` with **zero** documents added to `records`.
-- Inspecting saved `importBatches` documents confirms **zero** `latitude`/`longitude`/`coordinates` fields exist.
+- Inspecting saved `importBatches` and promoted `records` confirms validated GeoJSON `Point` coordinates (`[lng, lat]`) and `provinceId` are preserved while personal observer/collector usernames and emails are omitted.
+- Out-of-range coordinates fail row validation; points outside the Philippine bounding box produce row-level warnings.
 - Duplicate rows are clearly flagged as warnings in the staged preview.
 - Rejecting a batch writes zero records; approving a batch promotes only valid rows with `verificationFlag: 'unverified'` and writes an `auditLogs` entry.
 - Re-approving the same batch returns `409`.

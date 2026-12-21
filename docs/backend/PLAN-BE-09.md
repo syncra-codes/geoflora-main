@@ -10,22 +10,28 @@
 
 ## 1. Scope & Goals
 Implement two supporting infrastructure services:
-1. **Image Service:** Safe upload validation, EXIF/GPS metadata stripping, `sharp` resizing/compression, and local disk storage under `server/uploads/` **`(open: long-term storage)`**.
+1. **Image Service (MongoDB GridFS):** Safe in-memory upload validation, optional EXIF GPS fallback read, full EXIF/XMP/IPTC metadata stripping, `sharp` WebP resizing/compression, binary persistence inside **MongoDB GridFS** (`media` bucket), and controlled streaming via `GET /api/media/:fileId`.
 2. **Email Service:** Automatic transactional emails via `nodemailer` over SMTP **`(open: provider & free-plan limits)`** with delivery tracking and safe retry.
 
-## 2. Image Service (`server/services/media.service.js` + `exif.middleware.js`)
-- **Upload validation (`multer`):**
+## 2. Image Service (`server/services/media.service.js` + `exif.middleware.js` + `routes/media.routes.js`)
+- **Upload validation (`multer.memoryStorage()`):**
   - Allowed MIME types & extensions: `image/jpeg`, `image/png`, `image/webp`.
-  - Size cap: `5 MB` per image (matches Plant Editor UI limit).
+  - Size cap: `MEDIA_MAX_BYTES` (default `5 MB`, matches Plant Editor UI limit).
   - Verify magic bytes / decode via `sharp` so spoofed non-image files are rejected (`400 INVALID_IMAGE`).
-- **EXIF / GPS stripping & resize:**
-  - `sharp` re-encodes every uploaded image **without** calling `.withMetadata()`, stripping all EXIF/GPS/camera tags automatically before writing to disk.
-  - Generate normalized WebP output (e.g., max width `1200 px` for detail view and `400 px` thumbnail for catalog cards/mobile sync).
-- **Local storage layout (`UPLOAD_DIR`, default `server/uploads/`):**
-  - Save under generated UUID filenames (`plants/<uuid>.webp`, `sightings/<uuid>.webp`) — never trust user-supplied filenames.
-  - Serve safely via static route or download helper with strict path-traversal guard (`resolvedPath.startsWith(uploadRoot)`).
-  - Keep `server/uploads/` in `.gitignore`.
-- **Storage interface boundary:** Abstract `saveImage()` / `deleteImage()` behind `media.service.js` so swapping local disk for S3/R2/Cloudinary later requires zero controller changes.
+- **Optional EXIF GPS extraction & full metadata stripping:**
+  - When a sighting upload omits explicit coordinates, an EXIF helper may read GPS `{ lat, lng }` in memory **before** image processing to populate `location` (`BE-07`).
+  - `sharp` then re-encodes every uploaded image **without** calling `.withMetadata()`, stripping all EXIF/GPS/XMP/IPTC/camera/owner tags from the stored image bytes automatically.
+  - Generate normalized WebP outputs: full detail view (`max width 1200 px`) and thumbnail (`max width 400 px`).
+- **MongoDB GridFS persistence (`MEDIA_BUCKET_NAME`, default `media`):**
+  - Stream WebP buffers directly into `mongoose.mongo.GridFSBucket` (`media.files` and `media.chunks`) — no local disk files, no 16 MB BSON document bloat, and included automatically in MongoDB backups.
+  - Generate UUID filenames (`plants/<uuid>.webp`, `sightings/<uuid>.webp`) — never trust user-supplied filenames.
+  - Store metadata: `{ ownerType: 'plant' | 'sighting', ownerId, variant: 'full' | 'thumb', visibility: 'public' | 'restricted', uploadedBy }`.
+  - New uploads default to `visibility: 'restricted'`; publishing a release (`BE-05`) promotes referenced files to `visibility: 'public'`.
+- **Controlled media serving (`GET /api/media/:fileId`):**
+  - Validate `fileId` is a valid `ObjectId` (`400`/`404` otherwise).
+  - Access check: allow unauthenticated read **only** when `metadata.visibility === 'public'`. When `'restricted'`, require authenticated `super_admin` / `admin` or the owning `uploadedBy` `mobile_user` (return `403`/`404` otherwise).
+  - Stream bytes with `Content-Type: image/webp`, `ETag`, `Cache-Control` (`public, max-age=31536000, immutable` for public snapshots; `private, no-store` for restricted), and `X-Content-Type-Options: nosniff`. Never emit `uploadedBy` or user info in headers.
+- **Storage interface boundary:** Abstract `saveImage()`, `getImageStream()`, `setVisibility()`, and `deleteImage()` behind `media.service.js` so swapping MongoDB GridFS for S3/R2/Cloudinary post-capstone requires zero controller changes.
 
 ## 3. Email Notification Service (`server/services/email.service.js`)
 - **Transport:** `nodemailer` configured purely from `.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`).
@@ -41,16 +47,16 @@ Implement two supporting infrastructure services:
 
 ## 4. Security & Edge Cases
 - Never store raw user filenames or accept SVG uploads (XSS vector).
-- Never persist raw unstripped uploads to disk (process buffer in memory via `multer.memoryStorage()` → `sharp` → write clean WebP).
+- Never persist raw unstripped uploads anywhere (process buffer in memory via `multer.memoryStorage()` → optional GPS read → `sharp` strip/resize → stream clean WebP to MongoDB GridFS).
 - Never put real SMTP credentials or passwords into source code or `LOG.md`.
 - Rate-limit notification retry endpoints to respect SMTP free-plan caps.
 
 ## 5. Open Decisions
-- **`(open)` Long-term image storage:** Local disk for capstone demo vs cloud object storage (S3 / Cloudflare R2 / Cloudinary) later.
+- **Image storage (decided for v1):** MongoDB GridFS (`media` bucket) with `sharp` WebP compression. Revisit cloud object storage (S3 / Cloudflare R2 / Cloudinary) only if post-capstone traffic outgrows MongoDB storage.
 - **`(open)` SMTP provider & free-plan limits:** Select provider (e.g., Mailtrap for dev, Brevo / Resend / Gmail SMTP for demo) and record daily/monthly sending limits.
 
 ## 6. Acceptance Criteria & Verification
-- Uploading a JPEG containing EXIF GPS tags saves a stripped `.webp` file whose metadata contains **zero** GPS tags.
-- Uploading a renamed text file (`.jpg` extension) or `> 5 MB` file returns `400` / `413`.
-- Filename traversal attempts (`../../etc/passwd`) are neutralized by UUID naming and path guards.
+- Uploading a JPEG containing EXIF GPS/camera tags optionally returns GPS `{ lat, lng }` for sighting placement, and persists WebP full + thumbnail files inside MongoDB `media.files` / `media.chunks` whose binary metadata contains **zero** EXIF/GPS/camera tags.
+- Unauthenticated `GET /api/media/:fileId` returns `403`/`404` for `restricted` draft/pending images and `200 image/webp` (with zero uploader headers) once marked `public` by a live release.
+- Uploading a renamed text file (`.jpg` extension), SVG, or `> 5 MB` file returns `400` / `413`.
 - Simulating SMTP failure during a workflow handoff still saves the workflow transition and marks the notification `failed` so retrying succeeds later without duplicating the review decision.

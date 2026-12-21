@@ -22,7 +22,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - `GET /api/portal/admin/plants/:id` — full draft detail with source links and review history.
 - `PATCH /api/portal/admin/plants/:id` — update editable fields (rejected if currently `in_verifier_review`).
 - `POST /api/portal/admin/plants/:id/transitions` — invoke `workflow.service` (`submit`, `send_to_verifier`, `return_with_notes`, `resubmit`).
-- `POST /api/portal/admin/plants/:id/image` — upload/replace cover image (via `BE-09`).
+- `POST /api/portal/admin/plants/:id/image` — upload/replace cover image (resized WebP + thumbnail stored in MongoDB GridFS via `BE-09`).
 
 ### 2.3 Sources Library & Shared Warning Templates
 - `GET /api/portal/admin/sources` / `POST` / `GET /:id` / `PATCH /:id`
@@ -30,10 +30,10 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - `DELETE /api/portal/admin/sources/:id` — allowed only when referenced by zero plants/records (`409 SOURCE_IN_USE` otherwise).
 - `GET /api/portal/admin/settings/warnings` / `POST` / `PATCH /:id` — manage `appSettings` warning templates.
 
-### 2.4 Geoinformation (Province Records) & Triage
-- `GET /api/portal/admin/records` / `POST` / `GET /:id` / `PATCH /:id` — province-only records CRUD (**never accepts/persists pins**; coordinates if supplied on create are converted to `provinceId` and discarded).
+### 2.4 Geoinformation (Exact-Location Records) & Triage
+- `GET /api/portal/admin/records` / `POST` / `GET /:id` / `PATCH /:id` — occurrence records CRUD storing validated exact GeoJSON `Point` `location` (`[lng, lat]`) **and** derived `provinceId`.
 - `POST /api/portal/admin/records/:id/transitions` — invoke `workflow.service`.
-- `GET /api/portal/admin/sightings` / `GET /:id` / `POST /:id/triage` — crowd sighting triage queue (`approve_to_gis` or `reject` with 10+ char reason).
+- `GET /api/portal/admin/sightings` / `GET /:id` / `POST /:id/triage` — crowd sighting triage queue (`approve_to_gis` or `reject` with 10+ char reason). Staff inspect exact coordinates, GridFS photo (`/api/media/:fileId`), and internal submitter reference for moderation/abuse review; **submitter identity is never copied into public records or `releaseItems`**.
 
 ### 2.5 Accounts & Oversight
 - `GET /api/portal/admin/accounts` — list staff accounts with search/filter (`role`, `status`, `accessLevel`).
@@ -53,14 +53,15 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - `GET /api/portal/verifier/queue` — query params `view=catalog|gis|sightings|admin`, search, toxic filter, stage, sort, pagination (read-only).
 - `GET /api/portal/verifier/entries/:id` — read-only plant entry detail, linked sources, comments, checklist.
 - `POST /api/portal/verifier/entries/:id/decision` — `approve`, `request_changes`, or `reject` (enforces 4 checks on approve; min 10-char reason otherwise).
-- `GET /api/portal/verifier/records/:id` / `POST /:id/decision` — read-only GIS province record review (`approve` or `flag`).
-- `GET /api/portal/verifier/sightings/:id` / `POST /:id/decision` — crowd sighting review `(open: confirm who approves sightings)`.
+- `GET /api/portal/verifier/records/:id` / `POST /:id/decision` — read-only GIS occurrence record review inspecting exact coordinates and `provinceId` (`approve` or `flag`).
+- `GET /api/portal/verifier/sightings/:id` / `POST /:id/decision` — crowd sighting review inspecting exact coordinates, GridFS photo, and internal moderation context `(open: confirm who approves sightings)`.
 - `POST /api/portal/verifier/comments` — append review comment (max 500 chars) on assigned item.
 - `GET /api/portal/verifier/history` — Verifier's own past review decisions.
 
 ## 4. Processes & Operations
 - **Direct replacement mapping for `client/`:** each endpoint mirrors the existing preview routes (`/admin`, `/catalog`, `/admin/sources`, `/admin/review`, `/admin/publish`, `/admin/accounts`, `/super-admin/accounts`, `/verification/*`), enabling incremental swap-out of `localStorage` helpers.
 - **No direct edit for Verifiers:** Verifier routes return read-only projections and expose no `PUT`/`PATCH`/`DELETE` handlers for plants, sources, or records.
+- **UI copy alignment note:** Existing staff preview screens ([`client/src/pages/admin-workflow/GisReview.jsx`](../../client/src/pages/admin-workflow/GisReview.jsx) and [`client/src/pages/verifier/VerifierWorkflow.jsx`](../../client/src/pages/verifier/VerifierWorkflow.jsx)) still display legacy text stating no precise coordinates are stored; update that copy when connecting those views to these endpoints.
 - **Locked-while-in-review rule:** Admin edit endpoints reject mutations (`409 LOCKED_IN_REVIEW`) when an item is in `in_verifier_review`.
 
 ## 5. Security & Edge Cases

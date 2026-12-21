@@ -9,7 +9,7 @@
 ---
 
 ## 1. Scope & Goals
-Centralize the canonical review state machine (`Draft` → `Published`) for catalog entries (`plants`), province occurrence records (`records`), and crowd sightings (`sightings`), enforce all transition and readiness rules server-side, and provide an append-only `auditLogs` service recording who changed what and when.
+Centralize the canonical review state machine (`Draft` → `Published`) for catalog entries (`plants`), occurrence records (`records`), and crowd sightings (`sightings`), enforce all transition and readiness rules server-side, and provide an append-only `auditLogs` service recording who changed what and when.
 
 ## 2. Canonical Status Model
 | Status Key | Screen Label | Meaning |
@@ -40,7 +40,8 @@ All transitions run inside `server/services/workflow.service.js` — controllers
 ## 4. Readiness Gates (Server-Enforced)
 - **Catalog plant entry:** `englishName`, `scientificName`, `description`, `habitat`, at least one linked source for `basic` and `overview`; if `isToxic === true`, `toxicWarningText` and a linked `safety` source are required and `preparationNotes` must be empty.
 - **Unblocked sources:** Any linked source with `checkStatus === 'problem_found'` blocks handoff to `in_verifier_review` and blocks release publication.
-- **Province record:** valid `plantId`, valid `provinceId`, `sourceId`, `observationYear`, `confidence`.
+- **Occurrence record:** valid `plantId`, valid GeoJSON `Point` `location` (`lng` in `[-180, 180]`, `lat` in `[-90, 90]`), valid `provinceId`, `sourceId`, `observationYear`, `confidence`.
+- **Crowd sighting promotion:** when an approved sighting is promoted into `records`, copy `location`, `provinceId`, and photo reference (`imageFileId` / `thumbFileId`) — **do not** copy `userId` or submitter display name onto public-facing fields.
 
 ## 5. Immutable Audit Log Service (`server/services/audit.service.js`)
 - `recordAudit({ actor, action, targetType, targetId, summary, metadata })`:

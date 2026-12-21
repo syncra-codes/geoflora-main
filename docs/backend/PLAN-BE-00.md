@@ -41,7 +41,7 @@ Per the Dec 5 meeting minutes, **technical role values** in the database and API
 | `super_admin` | **Admin** | Prepare catalog entries, manage geoinformation & province records, manage staff accounts, run Excel imports, publish/rollback releases, manage shared warning templates, read activity logs. |
 | `admin` | **Verifier** | Read-only review queues for catalog entries and GIS records, leave comments, approve or request changes/reject, review crowd sightings `(open: who approves sightings)`, manage own password & request credential changes. Cannot edit catalog data directly. |
 | `mobile_user` | *(none — app account)* | Register/log in/out in mobile app, view profile, view live catalog & map, save plants `(open: server vs phone-only)`, submit crowd sightings. |
-| *(unauthenticated)* | Public visitor | Read-only access to live published catalog, plant details (with sources & Toxic Plant flag), province map counts, sources list, and safety warnings text. No registration or login. |
+| *(unauthenticated)* | Public visitor | Read-only access to live published catalog, plant details (with sources & Toxic Plant flag), exact map pins & province counts (with uploader/submitter identities hidden), sources list, and safety warnings text. No registration or login. |
 
 ### Account Provisioning Rules
 - Staff accounts (`super_admin` and `admin`) are created **only** via the seed script (for the initial `super_admin`) or by an authenticated `super_admin` through Account Management.
@@ -60,14 +60,15 @@ Per the Dec 5 meeting minutes, **technical role values** in the database and API
   ┌────────────────────────────────────────────────────────────────────────────────┐
   │                       Express API (`server/app.js`)                            │
   │  Middleware: helmet · CORS (local) · JSON parser · rate-limit · validation     │
-  │              auth (JWT) · RBAC · EXIF strip · error format                     │
-  ├────────────────────┬──────────────────────────┬────────────────────────────────┤
-  │  /api/public/*     │  /api/portal/*           │  /api/mobile/*                 │
-  │  (live release)    │  auth · admin · verifier │  auth · catalog · sightings    │
-  ├────────────────────┴──────────────────────────┴────────────────────────────────┤
+  │              auth (JWT) · RBAC · EXIF read/strip · PII strip · error format    │
+  ├──────────────────┬──────────────────────┬──────────────────┬───────────────────┤
+  │  /api/public/*   │  /api/portal/*       │  /api/mobile/*   │  /api/media/*     │
+  │  (live release)  │  auth·admin·verifier │  auth·catalog·   │  (MongoDB GridFS  │
+  │                  │                      │  sightings       │   WebP images)    │
+  ├──────────────────┴──────────────────────┴──────────────────┴───────────────────┤
   │  Services: Workflow · Releases · Import (staging) · Audit Log · Email · Media  │
   ├────────────────────────────────────────────────────────────────────────────────┤
-  │  Mongoose Models (`server/models/`)  →  Local MongoDB (`MONGODB_URI`)          │
+  │  Mongoose Models (`server/models/`) + GridFS `media` → MongoDB (`MONGODB_URI`) │
   └────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -86,15 +87,15 @@ Work through one module per branch (`feat/backend/<module-slug>` or `chore/backe
 | Order | Plan | Module | Key Deliverables | Depends On | Suggested Branch | Status |
 | :---: | --- | --- | --- | --- | --- | --- |
 | 1 | [PLAN-BE-01](PLAN-BE-01.md) | Foundation, Architecture, Local Env & Seeding | Layered layout, `app.js` / `server.js` split, local MongoDB config, Vite `/api` proxy, `.env.example`, standard error format, idempotent seed script | — | `chore/backend/foundation-and-seed` | Planned |
-| 2 | [PLAN-BE-02](PLAN-BE-02.md) | Data Model & Province-Only Geospatial Rules | Mongoose schemas & indexes for all collections, migration away from legacy `2dsphere` coordinates, province-only privacy invariant | BE-01 | `feat/backend/data-models` | Planned |
+| 2 | [PLAN-BE-02](PLAN-BE-02.md) | Data Model, Geospatial Coordinates & Privacy Rules | Mongoose schemas & indexes for all collections, `2dsphere` GeoJSON `Point` coordinates + `provinceId` on occurrences, GridFS image refs, public submitter anonymity | BE-01 | `feat/backend/data-models` | Planned |
 | 3 | [PLAN-BE-03](PLAN-BE-03.md) | Security, Authentication & RBAC | `bcryptjs`, JWT access/refresh tokens, auth/RBAC middleware, `helmet`, rate limiting, validation, `/api/portal/auth/*`, staff account guards | BE-01, BE-02 | `feat/backend/auth-and-rbac` | Planned |
 | 4 | [PLAN-BE-04](PLAN-BE-04.md) | Workflow Engine & Audit Log Service | `Draft → Published` state machine, role-gated transitions, server readiness checks, immutable `auditLogs` service & query API | BE-02, BE-03 | `feat/backend/workflow-and-audit` | Planned |
-| 5 | [PLAN-BE-05](PLAN-BE-05.md) | Releases, Version Control & Public API | Immutable snapshots, atomic live pointer, rollback, source-block guard, read-only `/api/public/*` (live release only) | BE-02, BE-04 | `feat/backend/releases-and-public-api` | Planned |
-| 6 | [PLAN-BE-06](PLAN-BE-06.md) | Portal API (Admin & Verifier Operations) | `/api/portal/admin/*` and `/api/portal/verifier/*` routes wired to workflow, accounts, sources, GIS records, settings, and audit log | BE-03, BE-04, BE-05 | `feat/backend/portal-api` | Planned |
-| 7 | [PLAN-BE-07](PLAN-BE-07.md) | Mobile API & Offline Catalog Sync | `/api/mobile/*` auth, versioned catalog sync, saved plants `(open)`, sighting submission, on-device leaf-ID boundary | BE-02, BE-03, BE-05 | `feat/backend/mobile-api` | Planned |
-| 8 | [PLAN-BE-08](PLAN-BE-08.md) | Data Import Pipeline (Excel Staging) | `importBatches` staging workflow, GBIF/iNaturalist tabular column mapping, coordinate-to-province resolution & discard, duplicate checks | BE-02, BE-04, BE-06 | `feat/backend/import-pipeline` | Planned |
-| 9 | [PLAN-BE-09](PLAN-BE-09.md) | Media (Images) & Email Notification Services | `multer` + EXIF strip + `sharp` local storage, `nodemailer` SMTP queue/retry notifications for review & account events | BE-01, BE-03, BE-04 | `feat/backend/media-and-email` | Planned |
-| 10 | [PLAN-BE-10](PLAN-BE-10.md) | Automated Testing, QA & Integration Runbook | Jest + Supertest harness, route-group smoke tests, workflow/release/RBAC rule tests, local multi-client QA runbook | BE-01..09 | `test/backend/api-test-suite` | Planned |
+| 5 | [PLAN-BE-05](PLAN-BE-05.md) | Releases, Version Control & Public API | Immutable snapshots (with uploader PII stripped), atomic live pointer, rollback, source-block guard, read-only `/api/public/*` (exact map pins + province counts) | BE-02, BE-04 | `feat/backend/releases-and-public-api` | Planned |
+| 6 | [PLAN-BE-06](PLAN-BE-06.md) | Portal API (Admin & Verifier Operations) | `/api/portal/admin/*` and `/api/portal/verifier/*` routes wired to workflow, accounts, sources, exact GIS records, GridFS media, settings, and audit log | BE-03, BE-04, BE-05 | `feat/backend/portal-api` | Planned |
+| 7 | [PLAN-BE-07](PLAN-BE-07.md) | Mobile API & Offline Catalog Sync | `/api/mobile/*` auth, versioned catalog sync (exact pins, anonymous attribution), saved plants `(open)`, sighting submission with GridFS photo, on-device leaf-ID boundary | BE-02, BE-03, BE-05 | `feat/backend/mobile-api` | Planned |
+| 8 | [PLAN-BE-08](PLAN-BE-08.md) | Data Import Pipeline (Excel Staging) | `importBatches` staging workflow, GBIF/iNaturalist column mapping, validated GeoJSON `Point` + `provinceId` persistence, observer PII stripping, duplicate checks | BE-02, BE-04, BE-06 | `feat/backend/import-pipeline` | Planned |
+| 9 | [PLAN-BE-09](PLAN-BE-09.md) | Media (GridFS Images) & Email Notification Services | `multer` memory upload + optional EXIF GPS read + metadata strip + `sharp` WebP stored in MongoDB GridFS (`/api/media/:fileId`), `nodemailer` SMTP notifications | BE-01, BE-03, BE-04 | `feat/backend/media-and-email` | Planned |
+| 10 | [PLAN-BE-10](PLAN-BE-10.md) | Automated Testing, QA & Integration Runbook | Jest + Supertest harness, route-group smoke tests, workflow/release/RBAC/anonymity/GridFS rule tests, local multi-client QA runbook | BE-01..09 | `test/backend/api-test-suite` | Planned |
 
 *(Note: `PLAN-BE-09` media/email services can be built in parallel with `PLAN-BE-07` or `PLAN-BE-08` once `BE-04` is merged. Baseline Jest/Supertest setup can start in `BE-01` and expand with each module, with `BE-10` closing the full rule coverage and multi-client runbook.)*
 
@@ -106,14 +107,16 @@ The repository currently includes a minimal Express scaffold that predates the D
 
 | Existing File | Current State | Gap / Required Change | Covered In |
 | --- | --- | --- | --- |
-| `server/server.js` | Calls `app.listen()` directly; mounts `/api/auth`, `/api/flora`, `/api/submissions`, `/api/gis`; no MongoDB connect or `helmet`/rate-limit | Split `app.js` from `server.js` for Supertest; connect local MongoDB; mount `/api/public`, `/api/portal`, `/api/mobile`; add security middleware | BE-01, BE-03 |
+| `server/server.js` | Calls `app.listen()` directly; mounts `/api/auth`, `/api/flora`, `/api/submissions`, `/api/gis`; no MongoDB connect or `helmet`/rate-limit | Split `app.js` from `server.js` for Supertest; connect local MongoDB; mount `/api/public`, `/api/portal`, `/api/mobile`, `/api/media`; add security middleware | BE-01, BE-03, BE-09 |
 | `server/models/User.js` | Legacy enum `['User', 'Conservationist', 'Admin']`, no status/display-name/refresh fields | Update to `['super_admin', 'admin', 'mobile_user']` plus status, password-reset flag, immutable Admin name rules, and token tracking | BE-02, BE-03 |
-| `server/models/Flora.js` | Stores `location` GeoJSON `Point` with `2dsphere` index; lacks workflow, sources, toxic flag, Tagalog/English fields | Remove coordinate storage; split into `plants`, `records` (province-only), `sources`, and `releases` snapshots | BE-02, BE-05 |
-| `server/models/Submission.js` | Stores `location` GeoJSON `Point` with `2dsphere` index; simple `pending/verified/rejected` enum | Replace with province-only `sightings` using the canonical workflow state machine; discard raw coordinates after lookup | BE-02, BE-04, BE-07 |
+| `server/models/Flora.js` | Stores `location` GeoJSON `Point` with `2dsphere` index; lacks workflow, sources, toxic flag, Tagalog/English fields | Retain `2dsphere` GeoJSON `Point` on split `records` collection; separate catalog (`plants` with GridFS image refs), `records` (exact location + `provinceId`), `sources`, and `releases` snapshots | BE-02, BE-05 |
+| `server/models/Submission.js` | Stores `location` GeoJSON `Point` with `2dsphere` index; simple `pending/verified/rejected` enum | Retain `2dsphere` GeoJSON `Point` + add derived `provinceId`, GridFS `imageFileId`/`thumbFileId`, and canonical workflow states (`sightings`); hide `userId` publicly | BE-02, BE-04, BE-07 |
 | `server/controllers/*.js` | Stubs returning HTTP 501 | Replace progressively with thin controllers delegating to `services/` | BE-03..09 |
-| `server/middleware/exif.middleware.js` | Placeholder | Implement EXIF/GPS stripping + `sharp` pipeline before disk persistence | BE-09 |
+| `server/middleware/exif.middleware.js` | Placeholder | Read optional EXIF GPS fallback before stripping all EXIF/XMP/IPTC metadata and streaming WebP to MongoDB GridFS | BE-09 |
 | `client/vite.config.js` | React plugin only; no `/api` proxy | Add local dev proxy forwarding `/api` to `http://localhost:5000` | BE-01 |
 | `server/package.json` | Missing `helmet`, `express-rate-limit`, `nodemailer`, `sharp`, spreadsheet parser, `jest`, `supertest`, validation lib; `test` script is a stub | Add required dependencies and Jest/Supertest test scripts | BE-01, BE-10 |
+
+> **Frontend copy note:** Two existing staff UI preview screens ([`client/src/pages/admin-workflow/GisReview.jsx`](../../client/src/pages/admin-workflow/GisReview.jsx) and [`client/src/pages/verifier/VerifierWorkflow.jsx`](../../client/src/pages/verifier/VerifierWorkflow.jsx)) still display legacy copy stating that no precise coordinates are stored or displayed. Update that UI copy when wiring those screens to the live backend API (`BE-06`).
 
 ---
 
@@ -127,7 +130,7 @@ Track every unresolved `(open)` item here so decisions are recorded before block
 | 2 | **Leaf-ID model format & hosting** | TensorFlow Lite / ONNX / CoreML bundled on-device vs downloadable versioned model artifact | [PLAN-BE-07](PLAN-BE-07.md) | `(open)` |
 | 3 | **Who approves crowd sightings** | Admin (`super_admin`) triage + Verifier (`admin`) approval, Verifier-only, or Admin-only | [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-06](PLAN-BE-06.md) | `(open)` |
 | 4 | **SMTP provider & free-plan limits** | Brevo / Resend / Gmail SMTP / Mailtrap (local dev) and daily/monthly caps | [PLAN-BE-09](PLAN-BE-09.md) | `(open)` |
-| 5 | **Long-term image storage** | Keep local disk for capstone demo vs migrate to S3/R2/Cloudinary later | [PLAN-BE-09](PLAN-BE-09.md) | `(open)` |
+| 5 | **Image storage** | MongoDB GridFS (`media` bucket, WebP via `sharp`) for v1; keep `media.service.js` swappable for post-capstone cloud object storage (S3/R2/Cloudinary) if needed | [PLAN-BE-09](PLAN-BE-09.md) | **Decided (MongoDB GridFS for v1)** |
 | 6 | **JWT access & refresh lifetimes** | e.g., 15 min access + 7 d refresh (portal), 30 min + 30 d (mobile) | [PLAN-BE-03](PLAN-BE-03.md) | `(open)` |
 
 ---

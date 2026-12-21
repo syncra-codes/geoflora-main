@@ -64,7 +64,7 @@
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
 * **Category:** Docs
 * **Branch / Commit Ref:** `docs/web/backend-implementation-plans`
-* **Summary:** Added `docs/backend/PLAN-BE-00.md` (master backend plan, role mapping, architecture overview, scaffold gap analysis, open decisions register, and operational processes) plus 10 modular per-module plans (`docs/backend/PLAN-BE-01.md` through `docs/backend/PLAN-BE-10.md`) covering foundation/seeding, province-only data models, auth/RBAC, workflow & audit log, releases & public API, portal API, mobile API & offline sync, Excel/GBIF/iNaturalist import staging, media/email services, and Jest/Supertest QA runbook. Updated `CODEMAP.md`.
+* **Summary:** Added `docs/backend/PLAN-BE-00.md` (master backend plan, role mapping, architecture overview, scaffold gap analysis, open decisions register, and operational processes) plus 10 modular per-module plans (`docs/backend/PLAN-BE-01.md` through `docs/backend/PLAN-BE-10.md`) covering foundation/seeding, exact GeoJSON `Point` + `provinceId` data models with public uploader/submitter anonymity, auth/RBAC, workflow & audit log, releases & public API (including `/api/public/map/pins` and `/api/public/map/provinces`), portal API, mobile API & offline sync, Excel/GBIF/iNaturalist import staging, MongoDB GridFS image storage (`/api/media/:fileId`) & SMTP email services, and Jest/Supertest QA runbook. Updated `CODEMAP.md`.
 * **Files Changed:** `docs/backend/PLAN-BE-00.md` through `docs/backend/PLAN-BE-10.md`, `CODEMAP.md`, `LOG.md`.
 * **Validation:** `git diff --check` and cross-plan link verification passed. Docs-only change; no runtime code or dependencies modified.
 
