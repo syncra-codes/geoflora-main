@@ -78,17 +78,18 @@ const distRoot = 'dist-web'
 const shouldCheckDist = requireDist || fs.existsSync(distRoot)
 if (shouldCheckDist) {
   const requiredHtml = [
-    'dist-web/index.html',
-    'dist-web/staff.html',
-    'dist-web/plants/index.html',
-    'dist-web/map/index.html',
-    'dist-web/scan/index.html',
+    ['dist-web/index.html'],
+    ['dist-web/staff.html'],
+    ['dist-web/plants.html', 'dist-web/plants/index.html'],
+    ['dist-web/map.html', 'dist-web/map/index.html'],
+    ['dist-web/scan.html', 'dist-web/scan/index.html'],
   ]
-  for (const file of requiredHtml) {
-    if (!fs.existsSync(file) || fs.statSync(file).size === 0) {
-      failures.push(`Missing or empty build artifact: ${file}`)
+  for (const candidates of requiredHtml) {
+    const matched = candidates.find(file => fs.existsSync(file) && fs.statSync(file).size > 0)
+    if (!matched) {
+      failures.push(`Missing or empty build artifact: ${candidates.join(' or ')}`)
     } else {
-      checks.push(`artifact OK: ${file}`)
+      checks.push(`artifact OK: ${matched}`)
     }
   }
 
