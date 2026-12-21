@@ -68,23 +68,23 @@ Deliver all four files together for each model release:
      "inputShape": [1, 224, 224, 3],
      "colorSpace": "RGB",
      "normalization": { "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225] },
-     "topK": 3,
-     "highConfidenceThreshold": 0.75,
-     "uncertainThreshold": 0.50
+     "topK": 5,
+     "highConfidenceThreshold": 0.95,
+     "uncertainThreshold": 0.25
    }
    ```
 4. **`evaluation_report.md`** — held-out test metrics (overall accuracy, macro F1, per-class precision/recall/F1, and confusion matrix across all 10 PITAHC herbs), explicitly flagging any frequently confused pairs or toxic lookalikes.
 
 ### 2.4 Confidence Gating & Toxic Plant Safety Rules
-The model must output calibrated softmax probabilities supporting **Top-3** predictions. The mobile app enforces:
+The model must output calibrated softmax probabilities supporting **Top-5** predictions. The mobile app does **not** pretend to be 100% certain unless confidence reaches `95%`:
 
 | Top-1 Confidence | App Behavior |
 | --- | --- |
-| **`>= 0.75`** | Show confident match and open the matching plant profile from the synced catalog (`PLAN-BE-07`). |
-| **`0.50 – 0.74`** | Show Top-3 candidates with a **"Low confidence — verify carefully"** notice plus an option to submit a crowd sighting (`POST /api/mobile/sightings`). |
-| **`< 0.50`** *(or `unknown` class)* | Do **not** guess a species. Show **"Plant not confidently recognized"** and prompt crowd sighting submission for Admin + Verifier review. |
+| **`>= 0.95` (`95%+`)** | Immediately show/open the matched plant profile from the synced catalog (`PLAN-BE-07`). |
+| **`0.25 – 0.94` (`25%–94%`)** | Do **not** claim a single definitive match. Display the **Top-5 most likely plants with confidence percentages**, a *"Verify carefully before relying on this result"* notice, and an option to submit a crowd sighting (`POST /api/mobile/sightings`). |
+| **`< 0.25` (`< 25%`)** *(or `unknown` class)* | Show **"Plant not clearly recognized"** (still allowing review of the low-confidence Top-5 list only with a clear disclaimer) and prompt crowd sighting submission for Admin + Verifier review. |
 
-- **Toxic safety rule (non-negotiable):** Whenever **any** species flagged `isToxic: true` in the synced catalog appears anywhere inside the Top-3 candidates, display a prominent **Toxic Plant Warning** banner immediately and suppress preparation/consumption notes.
+- **Toxic safety rule (non-negotiable):** Whenever **any** species flagged `isToxic: true` in the synced catalog appears as the direct match or anywhere inside the **Top-5** candidates, display a prominent **Toxic Plant Warning** banner immediately and suppress preparation/consumption notes.
 
 ### 2.5 Retraining Data Compatibility (Backend Guarantee)
 - Every approved crowd sighting photo stored in MongoDB GridFS (`PLAN-BE-09`) is preserved as an EXIF-stripped WebP image (`max 1200 px` wide, zero uploader PII) so approved records can be exported later as a clean v2 retraining dataset.
