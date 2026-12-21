@@ -11,7 +11,7 @@
 ## 1. Scope & Goals
 Implement two supporting infrastructure services:
 1. **Image Service (MongoDB GridFS):** Safe in-memory upload validation, optional EXIF GPS fallback read, full EXIF/XMP/IPTC metadata stripping, `sharp` WebP resizing/compression, binary persistence inside **MongoDB GridFS** (`media` bucket), and controlled streaming via `GET /api/media/:fileId`.
-2. **Email Service:** Automatic transactional emails via `nodemailer` over SMTP **`(open: provider & free-plan limits)`** with delivery tracking and safe retry.
+2. **Email Service:** Automatic transactional emails via `nodemailer` over SMTP (Stage A local dev: **console/in-memory capture**; live SMTP provider **`(open)` before Stage B Render deployment**) with delivery tracking and safe retry.
 
 ## 2. Image Service (`server/services/media.service.js` + `exif.middleware.js` + `routes/media.routes.js`)
 - **Upload validation (`multer.memoryStorage()`):**
@@ -38,7 +38,7 @@ Implement two supporting infrastructure services:
 
 ## 3. Email Notification Service (`server/services/email.service.js`)
 - **Transport:** `nodemailer` configured purely from `.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`).
-- **Local dev fallback:** When SMTP credentials are absent in `NODE_ENV=development` or `test`, log/capture outgoing messages safely in memory or Ethereal/Mailtrap instead of crashing workflow endpoints.
+- **Stage A local dev mode (decided):** Capture outgoing messages safely via console/in-memory log when SMTP credentials are absent in `NODE_ENV=development` or `test` — all records still persist in `notifications` so delivery tracking and retry endpoints work end-to-end without blocking local development.
 - **Notification triggers:**
   1. **Sent for Verifier review** (catalog entry or GIS record handed off to `admin`).
   2. **Changes requested / rejected** (returned to `super_admin` with summary).
@@ -56,7 +56,8 @@ Implement two supporting infrastructure services:
 
 ## 5. Open Decisions
 - **Image storage (decided for v1):** MongoDB GridFS (`media` bucket) with `sharp` WebP compression. Revisit cloud object storage (S3 / Cloudflare R2 / Cloudinary) only if post-capstone traffic outgrows MongoDB storage.
-- **`(open)` SMTP provider & free-plan limits:** Select provider (e.g., Mailtrap for dev, Brevo / Resend / Gmail SMTP for demo) and record daily/monthly sending limits.
+- **Stage A email capture (decided):** Console / in-memory log capture during local development (with full `notifications` DB tracking and retry support).
+- **`(open)` Stage B live SMTP provider & free-plan limits:** Choose provider (e.g., Brevo / Resend / Gmail SMTP / Mailtrap) and record daily/monthly sending limits before deploying `server/` to **Render**.
 
 ## 6. Acceptance Criteria & Verification
 - Uploading a JPEG containing EXIF GPS/camera tags optionally returns GPS `{ lat, lng }` for sighting placement, and persists WebP full + thumbnail files inside MongoDB `media.files` / `media.chunks` whose binary metadata contains **zero** EXIF/GPS/camera tags.

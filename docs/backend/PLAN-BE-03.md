@@ -22,7 +22,7 @@ Implement secure password hashing, short-lived JWT access tokens with refresh to
 - Password policy (matches staff UI previews): minimum **10 characters**, at least **one letter** and **one number**, must differ from temporary/current password.
 - **Access token:** short-lived signed JWT (`sub: userId`, `role`, `tv: tokenVersion`).
 - **Refresh token:** signed with a separate `JWT_REFRESH_SECRET` (or opaque hashed token stored per session/device), rotated on refresh, invalidated immediately when `tokenVersion` increments (password change, password reset, disable account, sign out all devices).
-- **Token lifetimes:** **`(open)`** — confirm exact TTLs (suggested defaults: portal 15m access / 7d refresh; mobile 30m access / 30d refresh).
+- **Token lifetimes (decided):** Portal `15m` access / `7d` refresh; Mobile `30m` access / `30d` refresh.
 
 ### 3.2 Middleware Stack
 - `app.set('trust proxy', config.trustProxy)` (`0` locally on laptop; `1` when deployed to **Render** behind HTTPS proxy so `express-rate-limit` reads real client IPs and `Secure` cookies work in production).
@@ -62,8 +62,7 @@ Implement secure password hashing, short-lived JWT access tokens with refresh to
 - Account lock/disable flow: updating `status` to `paused` or `disabled` increments `tokenVersion` and writes an `auditLogs` entry (`BE-04`).
 
 ## 5. Open Decisions
-- **`(open)` JWT access & refresh lifetimes** for portal vs mobile sessions.
-- Refresh token transport for web portal: `HttpOnly; SameSite=Lax` cookie vs `Authorization` header (cookie recommended for XSS resistance on the local Vite proxy).
+- None — JWT lifetimes (`15m`/`7d` portal, `30m`/`30d` mobile) and `HttpOnly; SameSite=Lax` cookie transport (same-origin Vite `/api` proxy locally and Vercel `/api/:path*` rewrite → Render in Stage B) are **decided**.
 
 ## 6. Acceptance Criteria & Verification
 - Unauthenticated calls to any `/api/portal/admin/*` or `/api/portal/verifier/*` route return `401`.

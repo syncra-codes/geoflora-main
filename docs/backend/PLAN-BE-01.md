@@ -61,9 +61,10 @@ Migrate existing `server/config/index.js` and root `.env.example` away from sing
 - `CORS_ORIGINS=http://localhost:5173,http://localhost:3000` *(comma-separated allowlist covering local Vite `client/` + Next `public-site/`; add the Vercel `main` production/preview origin(s) when deploying to **Render** in Stage B if cross-origin)*
 - `TRUST_PROXY=0` *(`0` locally on laptop; set `1` when deployed on **Render** behind HTTPS proxy so `express-rate-limit` reads real client IPs and `Secure` cookies work)*
 - `JWT_ACCESS_SECRET=` / `JWT_REFRESH_SECRET=`
-- `JWT_ACCESS_TTL=` / `JWT_REFRESH_TTL=` *(see `(open)` in BE-03)*
+- `JWT_PORTAL_ACCESS_TTL=15m` / `JWT_PORTAL_REFRESH_TTL=7d` *(decided in BE-03)*
+- `JWT_MOBILE_ACCESS_TTL=30m` / `JWT_MOBILE_REFRESH_TTL=30d` *(decided in BE-03)*
 - `SEED_ADMIN_EMAIL=` / `SEED_ADMIN_PASSWORD=` / `SEED_ADMIN_NAME=`
-- `SMTP_HOST=` / `SMTP_PORT=` / `SMTP_USER=` / `SMTP_PASS=` / `SMTP_FROM=` *(BE-09)*
+- `SMTP_HOST=` / `SMTP_PORT=` / `SMTP_USER=` / `SMTP_PASS=` / `SMTP_FROM=` *(optional in Stage A — console/in-memory capture locally; live provider before Stage B Render deploy, BE-09)*
 - `MEDIA_BUCKET_NAME=media` / `MEDIA_MAX_BYTES=5242880` *(MongoDB GridFS, BE-09)*
 
 ## 4. Processes & Operations

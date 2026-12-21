@@ -47,8 +47,8 @@ Define all Mongoose schemas, references, validation constraints, and indexes for
     - `actorId`, `actorName` (snapshot at event time), `actorRole`, `action`, `targetType`, `targetId`, `summary`, `metadata` (sanitized JSON diff — never passwords/tokens), `createdAt`.
 11. **`appSettings`**
     - `key` (unique, e.g. `toxic_warning_default`, `non_consumption_notice`), `title`, `body`, `type` (`toxicity` | `preparation` | `general`), `appliesTo[]`, `severity`, `updatedBy`, `timestamps`.
-12. **`savedPlants`** **`(open)`**
-    - Optional collection `{ userId, plantId, createdAt }` with unique compound index `{ userId: 1, plantId: 1 }` if saved plants are synced on the server rather than stored solely on the phone.
+12. **`savedPlants`** *(server-side per-account bookmarks — decided)*
+    - `{ userId, plantId, createdAt }` with unique compound index `{ userId: 1, plantId: 1 }`, synced across mobile devices via `BE-07`.
 13. **`media.files` & `media.chunks`** *(MongoDB GridFS, managed by `BE-09`)*
     - Binary WebP images stored directly inside MongoDB via `mongoose.mongo.GridFSBucket` (bucket name `media`).
     - `metadata`: `{ ownerType: 'plant' | 'sighting', ownerId, variant: 'full' | 'thumb', visibility: 'public' | 'restricted', uploadedBy }`.
@@ -71,9 +71,10 @@ Define all Mongoose schemas, references, validation constraints, and indexes for
 - `releaseItems`: `{ releaseId: 1, itemType: 1 }`, `{ releaseId: 1, sourceEntityId: 1 }`, `{ 'snapshot.location': '2dsphere' }` with `partialFilterExpression: { itemType: 'record' }` *(omit `snapshot.location` completely — never set `null` — on non-`record` snapshots so MongoDB `2dsphere` never rejects inserts)*
 - `notifications`: `{ status: 1, createdAt: -1 }`, `{ targetType: 1, targetId: 1 }`
 - `auditLogs`: `{ createdAt: -1 }`, `{ targetType: 1, targetId: 1, createdAt: -1 }`
+- `savedPlants`: `{ userId: 1, plantId: 1 }` (unique)
 
 ## 6. Open Decisions
-- **`(open)` Saved plants storage:** Server-side `savedPlants` collection vs phone-only local storage (`BE-07`).
+- None — all `BE-02` data model decisions are resolved (`savedPlants` confirmed server-side in MongoDB).
 
 ## 7. Acceptance Criteria & Verification
 - `2dsphere` indexes exist and validate on `records`, `sightings`, and partial-filtered `releaseItems` (`itemType: 'record'`).

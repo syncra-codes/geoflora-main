@@ -9,7 +9,7 @@
 ---
 
 ## 1. Scope & Goals
-Provide the Mobile API (`/api/mobile/*`) supporting registered app user accounts, versioned offline-resilient catalog sync for weak connections, saved plants **`(open)`**, and authenticated crowd sighting submission storing **exact location (`Point` + `provinceId`)** and **MongoDB GridFS photos** while keeping **submitter/uploader identities hidden** publicly. Document the explicit architectural boundary for on-device leaf identification.
+Provide the Mobile API (`/api/mobile/*`) supporting registered app user accounts, versioned offline-resilient catalog sync for weak connections, server-side `savedPlants` bookmarks, and authenticated crowd sighting submission storing **exact location (`Point` + `provinceId`)** and **MongoDB GridFS photos** while keeping **submitter/uploader identities hidden** publicly. Document the explicit architectural boundary for on-device leaf identification ([CV handoff questions](CV-HANDOFF-QUESTIONS.md)).
 
 ## 2. Mobile API Endpoints
 
@@ -32,12 +32,11 @@ Designed for intermittent connectivity so the phone stores the published catalog
   - Compact delta/full snapshot of live `releaseItems` (`plants` with `/api/media/:fileId` URLs, `mapPins` with exact coordinates and **zero uploader PII**, `provinces` summary counts + reference list `code`/`name`/`islandGroup` for offline sighting forms, `sources`, `warnings` text) when a newer release exists (or if `sinceVersion` is unknown/older than supported diff window).
 - Supports `If-None-Match` / `ETag` matching the live release version so mobile HTTP clients avoid re-downloading unchanged JSON.
 
-### 2.3 Saved Plants **`(open)`**
-If decided as **server-stored** (synced across devices):
+### 2.3 Saved Plants *(decided — MongoDB `savedPlants`)*
+Synced per `mobile_user` account across devices:
 - `GET /api/mobile/saved-plants` — list authenticated user's saved live plant slugs/IDs.
 - `PUT /api/mobile/saved-plants/:plantId` — idempotently bookmark a live plant.
 - `DELETE /api/mobile/saved-plants/:plantId` — remove bookmark.
-*(If decided as **phone-only**, omit these endpoints and keep bookmarks solely in mobile local storage.)*
 
 ### 2.4 Crowd Sighting Submission (`/api/mobile/sightings/*`)
 - `POST /api/mobile/sightings` (authenticated `mobile_user`, **rate-limited**, multipart image via `BE-09`):
@@ -49,7 +48,7 @@ If decided as **server-stored** (synced across devices):
 ## 3. Leaf Identification Boundary (v1)
 - **Runs on the phone after model training:** The backend API does **not** expose a leaf-classification inference endpoint in v1.
 - Mobile app identifies leaves offline/on-device, then optionally attaches the predicted `matchedPlantId` label when submitting a sighting.
-- **`(open)`** Model format (e.g., TensorFlow Lite / ONNX / CoreML) and model distribution/hosting strategy remain undecided.
+- **`(open)`** Model format, size/packaging, label-to-`plants` key mapping, confidence threshold, and toxic lookalike rules are queued for discussion with the Computer Vision engineer — see [CV-HANDOFF-QUESTIONS.md](CV-HANDOFF-QUESTIONS.md).
 
 ## 4. Security & Edge Cases
 - Registration always forces `role: 'mobile_user'` regardless of payload fields.
@@ -60,8 +59,7 @@ If decided as **server-stored** (synced across devices):
 - Sync endpoints read **only** `releaseItems` from the active live release (`BE-05`).
 
 ## 5. Open Decisions
-- **`(open)` Saved plants storage:** Server-side (`savedPlants` collection) vs phone-only local storage.
-- **`(open)` Leaf-ID model format & hosting:** Bundled in app binary vs downloaded separately later.
+- **`(open)` Leaf-ID model format, hosting & label mapping:** Deferred until meeting with the Computer Vision engineer — tracked in [CV-HANDOFF-QUESTIONS.md](CV-HANDOFF-QUESTIONS.md). *(Saved plants storage is decided: MongoDB `savedPlants`.)*
 
 ## 6. Acceptance Criteria & Verification
 - `POST /api/mobile/auth/register` with `{ role: 'super_admin' }` still creates a `mobile_user`.

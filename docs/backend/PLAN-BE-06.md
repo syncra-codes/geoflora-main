@@ -37,7 +37,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - `GET /api/portal/admin/sightings` / `GET /:id` / `POST /:id/triage` — crowd sighting triage queue (`approve_to_gis` or `reject` with 10+ char reason). Staff inspect exact coordinates, GridFS photo (`/api/media/:fileId`), and internal submitter reference for moderation/abuse review; **submitter identity is never copied into public records or `releaseItems`**.
 
 ### 2.5 Accounts & Oversight
-- `GET /api/portal/admin/accounts` — list staff accounts with search/filter (`role`, `status`, `accessLevel`).
+- `GET /api/portal/admin/accounts` — list staff accounts with search/filter (`role`, `status`, `accessLevel`); supports `?role=admin` and `?role=super_admin` so both `/admin/accounts/*` and `/super-admin/accounts/*` UI views stay supported as built.
 - `POST /api/portal/admin/accounts` — create `admin` (Verifier) or `super_admin` (Admin) account with temporary password & `mustChangePassword: true` (triggers invite email via `BE-09`).
 - `GET /api/portal/admin/accounts/:id` — account detail + recent audit events.
 - `PATCH /api/portal/admin/accounts/:id` — update `accessLevel` / `status` (`active` / `paused` / `disabled`, matching `users.status` in `BE-02`); enforces **last active `super_admin` guard** and **immutable Admin self-name guard**.
@@ -56,7 +56,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - `GET /api/portal/verifier/entries/:id` — read-only plant entry detail, linked sources, comments, checklist.
 - `POST /api/portal/verifier/entries/:id/decision` — `approve`, `request_changes`, or `reject` (enforces 4 checks on approve; min 10-char reason otherwise).
 - `GET /api/portal/verifier/records/:id` / `POST /:id/decision` — read-only GIS occurrence record review inspecting exact coordinates and `provinceId` (`approve` or `flag`).
-- `GET /api/portal/verifier/sightings/:id` / `POST /:id/decision` — crowd sighting review inspecting exact coordinates, GridFS photo, and internal moderation context `(open: confirm who approves sightings)`.
+- `GET /api/portal/verifier/sightings/:id` / `POST /:id/decision` — crowd sighting review inspecting exact coordinates, GridFS photo, and internal moderation context (step 2 of decided two-step flow: Admin triage → Verifier approval).
 - `POST /api/portal/verifier/comments` — append review comment (max 500 chars) on assigned item.
 - `GET /api/portal/verifier/history` — Verifier's own past review decisions.
 
@@ -73,7 +73,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - All pagination limits are capped (e.g., `max 100`) to prevent accidental heavy queries.
 
 ## 6. Open Decisions
-- **`(open)` Who approves crowd sightings** (affects which role accesses sighting approval decision routes).
+- None — two-step crowd sighting approval (Admin `super_admin` triage → Verifier `admin` final approval) is **decided**.
 
 ## 7. Acceptance Criteria & Verification
 - Every Admin endpoint rejects unauthenticated (`401`) and `admin`/Verifier (`403`) requests.

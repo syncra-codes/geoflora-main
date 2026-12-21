@@ -35,7 +35,7 @@ All transitions run inside `server/services/workflow.service.js` — controllers
 | `changes_requested` | `in_admin_review` | `super_admin` | Re-run readiness checks |
 | `approved` | `published` | `super_admin` (via Releases `BE-05` only) | Included in atomic release publish |
 
-*(Crowd sightings use two additional status values outside catalog authoring: initial `submitted` from mobile and terminal `rejected` with a 10+ char `rejectionReason`; accepted sightings move `submitted` → `in_admin_review` → `in_verifier_review` → `approved` and are promoted into `records`, finalized once **`(open)` who approves sightings** is decided. Editing an already-`published` plant transitions the mutable `plants` draft back to `draft` for re-review without altering the active `releaseItems` snapshot.)*
+*(Crowd sightings use two additional status values outside catalog authoring: initial `submitted` from mobile and terminal `rejected` with a 10+ char `rejectionReason`. Confirmed **two-step approval**: Admin (`super_admin`) triages first (`submitted` → `in_admin_review` → `in_verifier_review` or `rejected`), then Verifier (`admin`) approves (`in_verifier_review` → `approved`, promoted into `records`) or requests changes. Editing an already-`published` plant transitions the mutable `plants` draft back to `draft` for re-review without altering the active `releaseItems` snapshot.)*
 
 ## 4. Readiness Gates (Server-Enforced)
 - **Catalog plant entry:** `englishName`, `scientificName`, `description`, `habitat`, at least one linked source for `basic` and `overview`; if `isToxic === true`, `toxicWarningText` and a linked `safety` source are required and `preparationNotes` must be empty.
@@ -59,7 +59,7 @@ All transitions run inside `server/services/workflow.service.js` — controllers
   5. Enqueues optional email notification hook (`BE-09`) **outside** the critical state write so email outages never roll back a saved decision.
 
 ## 7. Open Decisions
-- **`(open)` Who approves crowd sightings:** Admin triage + Verifier approval (matches current UI previews), Verifier-only, or Admin-only.
+- None — two-step crowd sighting approval (Admin `super_admin` triage → Verifier `admin` final approval) is **decided**.
 
 ## 8. Acceptance Criteria & Verification
 - Invalid jumps (e.g., `draft` → `published`, `in_verifier_review` → `published`) return `409 INVALID_TRANSITION`.

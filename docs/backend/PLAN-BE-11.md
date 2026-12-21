@@ -60,7 +60,7 @@ This module defines how to connect what exists today **incrementally**, without 
 | `/admin/texts` | `pages/sources/SharedTexts.jsx` | `geoflora:warning-templates:v1` | `GET/POST /api/portal/admin/settings/warnings`, `PATCH /:id` | BE-06 | Shared toxic/non-consumption warning templates |
 | `/admin/review*` | `pages/admin-workflow/AdminWorkflow.jsx`, `Review.jsx`, `GisReview.jsx`, `ReviewFollowup.jsx`, `workflowState.js`, `gisDecision.js` | `geoflora:oleander-admin-preview:v1`, `geoflora:gis-oregano-review:v1` | `POST /api/portal/admin/plants/:id/transitions`, `/api/portal/admin/provinces`, `/api/portal/admin/records*`, `/api/portal/admin/sightings*`, `GET /api/portal/admin/notifications`, `POST /api/portal/admin/notifications/:id/retry` | BE-04, BE-06, BE-09 | Replace hardcoded sample records (`oleander`, `oregano`) and update legacy privacy copy in `GisReview.jsx` |
 | `/admin/publish*` | `pages/admin-workflow/Publishing.jsx`, `PublishState.jsx`, `workflowState.js` | `geoflora:oleander-admin-preview:v1` | `GET /api/portal/admin/releases`, `GET /:version`, `POST /publish`, `POST /:version/rollback` | BE-05, BE-06 | Handle `409 CONFLICT` / `problem_found` source blockers cleanly |
-| `/admin/accounts/*`, `/super-admin/accounts/*` | `pages/accounts/AccountManagement.jsx`, `accountsData.js`, `pages/super-admin/AdminOversight.jsx`, `oversightData.js` | `geoflora:ad7-accounts-preview:v1`, `geoflora:sa7-oversight-preview:v1` | `/api/portal/admin/accounts*`, `/api/portal/admin/credential-requests*`, `/api/portal/admin/audit-logs`, `POST /api/portal/auth/change-password` | BE-03, BE-04, BE-06 | Reconcile overlapping account routes (see `(open)` in §4 & §6) |
+| `/admin/accounts/*`, `/super-admin/accounts/*` | `pages/accounts/AccountManagement.jsx`, `accountsData.js`, `pages/super-admin/AdminOversight.jsx`, `oversightData.js` | `geoflora:ad7-accounts-preview:v1`, `geoflora:sa7-oversight-preview:v1` | `/api/portal/admin/accounts*` (`?role=admin` / `?role=super_admin`), `/api/portal/admin/credential-requests*`, `/api/portal/admin/audit-logs`, `POST /api/portal/auth/change-password` | BE-03, BE-04, BE-06 | Keep both UI views as currently built (decided v1) |
 | `/verification/*`, `/verification/profile/*` | `pages/verifier/VerifierWorkflow.jsx`, `VerifierProfile.jsx`, `VerifierShell.jsx`, `verifierData.js` | `geoflora:b1-verifier-preview:v1` | `/api/portal/verifier/*`, `POST /api/portal/auth/change-password`, `POST /api/portal/auth/credential-request` | BE-03, BE-04, BE-06 | Enforce read-only UI for `accessLevel === 'read_only'`; update legacy privacy copy in `VerifierWorkflow.jsx` |
 
 ---
@@ -81,8 +81,8 @@ Track incomplete or unbuilt frontend work explicitly so backend contracts stay r
    - `PlantEditor.jsx`, triage, and Verifier screens need `multipart/form-data` upload wired to `POST /api/portal/admin/plants/:id/image` and authenticated rendering of `restricted` GridFS images served by `GET /api/media/:fileId` (`BE-09`).
 5. **Legacy Privacy Copy Updates — Outdated text**
    - `client/src/pages/admin-workflow/GisReview.jsx` and `client/src/pages/verifier/VerifierWorkflow.jsx` still display copy stating `"No precise coordinates are stored or displayed"`. Update those strings to reflect exact coordinates stored/displayed with public uploader anonymity.
-6. **Account Management vs Super Admin Oversight Consolidation — `(open)`**
-   - Both `/admin/accounts/*` (`AccountManagement.jsx`) and `/super-admin/accounts/*` (`AdminOversight.jsx`) exist as separate preview flows. Align both under the canonical two-staff-role model (`super_admin` = Admin, `admin` = Verifier) or keep one as a redirect/alias.
+6. **Account Management vs Super Admin Oversight views — Decided (v1)**
+   - Keep both `/admin/accounts/*` (`AccountManagement.jsx`) and `/super-admin/accounts/*` (`AdminOversight.jsx`) as currently designed in the UI, backed by the same `/api/portal/admin/accounts*` endpoints (`super_admin`) using `?role=admin` / `?role=super_admin` filters.
 7. **Legacy Unrouted Scaffolds Cleanup**
    - Decide whether to retire or repurpose unrouted files (`AdminPanel.jsx`, `MapView.jsx`, `VerificationQueue.jsx`, `AppShell.jsx`) as real routes replace previews.
 8. **Public Website (`public-site/`) Live Data & Static Export Constraints — Incomplete**
@@ -91,7 +91,7 @@ Track incomplete or unbuilt frontend work explicitly so backend contracts stay r
      - Fetch live published data from `GET /api/public/plants`, `/api/public/plants/:slug`, `/api/public/map/pins`, `/api/public/map/provinces`, `/api/public/provinces`, `/api/public/sources`, and `/api/public/settings/warnings`.
      - Render plant and sighting images from GridFS via `GET /api/media/:fileId`.
      - Add an exact map pin layer inside `atlas-explorer.tsx` / `luzon-map.tsx` displaying published pins anonymously (zero uploader names) alongside province shading/counts.
-     - Resolve how dynamic plant detail slugs work under `output: "export"` (tracked as `(open)` in §6).
+     - Keep `output: "export"` compatible with `scripts/assemble-web.mjs` and `vercel.json`, and fetch live plant catalog/detail data client-side from `/api/public/*` so newly published plants appear immediately without rebuilding `public-site/` (decided — §6).
      - Clarify `/scan` page scope (interactive browser demo vs companion link to the mobile app where on-device leaf ID runs).
 
 ---
@@ -108,11 +108,11 @@ Track incomplete or unbuilt frontend work explicitly so backend contracts stay r
 
 ---
 
-## 6. Open Integration Decisions
+## 6. Integration Decisions (Resolved)
 
-- **`(open)` `public-site/` dynamic plant routing vs `output: "export"`:** Keep static export with client-side query/fallback detail page vs switch to Next.js server/ISR mode when hosted.
-- **`(open)` Unifying `/admin/accounts/*` and `/super-admin/accounts/*`:** Consolidate into one `super_admin` (Admin) workspace vs preserve `/super-admin/accounts/*` as an alias/redirect.
-- **`(open)` Authenticated `<img>` rendering for `restricted` GridFS media:** Same-origin `HttpOnly` cookie over the Vite `/api` proxy (Stage A local) **and** Vercel `/api/:path*` rewrite (Stage B live — recommended for `<img src="/api/media/:fileId">`) vs authenticated `fetch` blob URLs / short-lived signed URLs if calling the backend cross-origin.
+- **Decided — `public-site/` dynamic plant routing:** Keep `output: "export"` compatible with `scripts/assemble-web.mjs` and Vercel, and fetch live plant catalog/detail data client-side from `/api/public/*` (local Express in Stage A; **Render** via Vercel `/api/:path*` rewrite in Stage B).
+- **Decided (v1) — `/admin/accounts/*` and `/super-admin/accounts/*`:** Keep both existing UI views as currently built, backed by the same `/api/portal/admin/accounts*` (`super_admin`) endpoints with role filters.
+- **Decided — Authenticated `<img>` rendering for `restricted` GridFS media:** Simplest path — same-origin `HttpOnly` cookie (works automatically locally via Vite `/api` proxy in Stage A when both `client/` and `server/` run locally, and via Vercel `/api/:path*` rewrite → **Render** in Stage B).
 
 ---
 
