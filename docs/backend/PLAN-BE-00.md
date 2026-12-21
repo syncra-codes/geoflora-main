@@ -18,14 +18,19 @@ The GeoFlora backend is a **single Node.js and Express REST API** backed by a **
 2. **Staff portal** (`client/`) — Admin and Verifier workspaces for authoring, review, GIS records, imports, accounts, releases, and audit logs.
 3. **Mobile app** — registered user accounts, crowd sighting submission, and versioned offline-resilient catalog sync.
 
-### Core Goals
-- **Run locally first:** Express on the developer machine, local MongoDB instance, and a Vite `/api` proxy in `client/vite.config.js`. No cloud hosting yet.
+### Core Goals & Two-Stage Deployment Model
+- **Stage A — Local backend dev & testing + immediate Vercel frontend:**
+  - The combined frontend (`dist-web/` from `client/` + `public-site/`) is **hosted immediately on Vercel** in safe preview/fallback mode so teammates can review UI progress continuously without hitting `localhost:5000`.
+  - Meanwhile, the Express API and local MongoDB run strictly on the developer machine (`http://localhost:5000`), tested locally via the Vite `/api` proxy (`client/` on `:5173`), `public-site/` (`:3000`), and Jest + Supertest against `geoflora_test`.
+- **Stage B — Live backend deployment (after local testing passes):**
+  - Deploy the Express API to a Node host (e.g., Render / Railway / Fly.io) backed by MongoDB Atlas (swap `MONGODB_URI` to `mongodb+srv://...`).
+  - Connect the Vercel-hosted frontend using a same-origin `/api/:path*` proxy rewrite in `vercel.json` (recommended — avoids CORS issues, keeps `HttpOnly; SameSite=Lax; Secure` cookies working, and lets `<img src="/api/media/:fileId">` load `restricted` images natively).
 - **Strict live-release isolation:** The public site and public catalog endpoints read **only** from the active live release snapshot, so drafts, rejected items, and unreviewed changes never leak to visitors.
 - **Enforced review workflow:** Move catalog entries and crowd sightings through controlled server-side transitions (`Draft` → `Published`) with immutable audit logging.
 - **Weak-connection mobile support:** Provide registered mobile accounts, sighting submission, and versioned catalog payloads so the mobile app caches data locally and refreshes only when the live release version changes.
 
 ### Out of Scope for v1
-- Cloud deployment, managed database hosting, or CDN media infrastructure (local runtime only for now).
+- Separate CDN or S3/R2/Cloudinary media infrastructure (MongoDB GridFS `media` bucket is used for v1).
 - Live external API polling against GBIF or iNaturalist (tabular Excel imports into staging are used first).
 - Server-hosted leaf-identification ML inference (training runs separately; inference is targeted on-device).
 - Public self-registration or publicly linked login addresses for the staff portal.
@@ -74,9 +79,9 @@ Per the Dec 5 meeting minutes, **technical role values** in the database and API
 
 ### Target Libraries
 - **Core runtime:** `express`, `mongoose`, `dotenv`, `cors` (already installed).
-- **Security & auth:** `bcryptjs`, `jsonwebtoken` (already installed), plus `helmet`, `express-rate-limit`, and a request validation library (`zod` or `joi`, decided in `PLAN-BE-01`).
-- **Services:** `multer` (already installed), `sharp` (image resizing/compression), `nodemailer` (SMTP email), `xlsx` / spreadsheet parser (Excel import staging).
-- **Testing:** `jest`, `supertest`.
+- **Security & auth:** `bcryptjs`, `jsonwebtoken` (already installed), plus `helmet`, `express-rate-limit`, `cookie-parser` (for `HttpOnly` refresh cookies), and a request validation library (`zod` or `joi`, decided in `PLAN-BE-01`).
+- **Services:** `multer` (already installed at `^1.4.5-lts.1` — review/upgrade during `BE-01`), `sharp` (image resizing/compression), `nodemailer` (SMTP email), `xlsx` / spreadsheet parser (Excel import staging).
+- **Testing:** `jest`, `supertest`, `cross-env` (cross-platform `NODE_ENV=test` on Windows & Linux CI).
 
 ---
 
@@ -114,8 +119,10 @@ The repository currently includes a minimal Express scaffold that predates the D
 | `server/models/Submission.js` | Stores `location` GeoJSON `Point` with `2dsphere` index; simple `pending/verified/rejected` enum | Retain `2dsphere` GeoJSON `Point` + add derived `provinceId`, GridFS `imageFileId`/`thumbFileId`, and canonical workflow states (`sightings`); hide `userId` publicly | BE-02, BE-04, BE-07 |
 | `server/controllers/*.js` | Stubs returning HTTP 501 | Replace progressively with thin controllers delegating to `services/` | BE-03..09 |
 | `server/middleware/exif.middleware.js` | Placeholder | Read optional EXIF GPS fallback before stripping all EXIF/XMP/IPTC metadata and streaming WebP to MongoDB GridFS | BE-09 |
+| `server/config/index.js` & `.env.example` | Uses single `JWT_SECRET`, single `CORS_ORIGIN`, Atlas-only URI example; no `TRUST_PROXY` | Migrate to `JWT_ACCESS_SECRET` + `JWT_REFRESH_SECRET`, multi-origin `CORS_ORIGINS`, `TRUST_PROXY`, `MEDIA_BUCKET_NAME`, and local-first + Atlas URI comments | BE-01, BE-03 |
+| `client/src/services/index.js` | Hardcodes fallback `'http://localhost:5000/api'` (would fail on live Vercel site) | Replace fallback with relative `'/api'` (when API mode enabled) or safe preview mode when backend isn't deployed yet | BE-11 |
 | `client/vite.config.js` | React plugin only; no `/api` proxy | Add local dev proxy forwarding `/api` to `http://localhost:5000` | BE-01 |
-| `server/package.json` | Missing `helmet`, `express-rate-limit`, `nodemailer`, `sharp`, spreadsheet parser, `jest`, `supertest`, validation lib; `test` script is a stub | Add required dependencies and Jest/Supertest test scripts | BE-01, BE-10 |
+| `server/package.json` | Missing `helmet`, `express-rate-limit`, `cookie-parser`, `nodemailer`, `sharp`, spreadsheet parser, `jest`, `supertest`, `cross-env`, validation lib; `test` script is a stub; `multer` pinned at `1.4.5-lts.1` | Add required dependencies, review `multer` version, and wire Jest/Supertest test scripts | BE-01, BE-10 |
 
 > **Frontend copy & gap note:** Two existing staff UI preview screens ([`client/src/pages/admin-workflow/GisReview.jsx`](../../client/src/pages/admin-workflow/GisReview.jsx) and [`client/src/pages/verifier/VerifierWorkflow.jsx`](../../client/src/pages/verifier/VerifierWorkflow.jsx)) still display legacy copy stating that no precise coordinates are stored or displayed. See [PLAN-BE-11](PLAN-BE-11.md) for the complete `client/` and `public-site/` wiring matrix and missing/incomplete frontend component tracker (`/admin/gis`, `/admin/imports`, dynamic routes, `output: "export"` constraints).
 
@@ -150,7 +157,7 @@ Track every unresolved `(open)` item here so decisions are recorded before block
    git checkout -b feat/backend/<module-slug>
    ```
 3. Implement only the module's scope, keeping controllers thin and business rules inside `services/`.
-4. Write/update Jest + Supertest tests covering happy path, validation errors, RBAC denials, and workflow invariants.
+4. Write/update Jest + Supertest tests covering happy path, validation errors, RBAC denials, and workflow invariants; run repo checks (`npm run check:pr`, `npm run check:web`, `npm run lint --prefix client -- --max-warnings=0`, `npm run typecheck --prefix public-site`).
 5. Keep `.env.example`, `CODEMAP.md`, `GUIDE.md` (if setup changes), and `LOG.md` in sync in the same PR. Never commit `.env`, credentials, uploads, or personal planning notes.
 6. Update the module status in this file (`Planned` → `In Progress` → `Merged`).
 7. Open a PR against `dev` using the full [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md), wait for CI checks and review, and delete the branch after merge.

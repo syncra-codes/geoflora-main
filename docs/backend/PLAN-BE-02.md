@@ -31,10 +31,10 @@ Define all Mongoose schemas, references, validation constraints, and indexes for
 4. **`provinces`**
    - `code` (unique standard code), `name` (unique), `islandGroup` (`Luzon` | `Visayas` | `Mindanao`), optional `aliases[]` for robust import matching, optional boundary reference for server-side `provinceId` derivation.
 5. **`records`** *(exact-location occurrences with `provinceId`)*
-   - `plantId` (ref `Plant`), `location` (`{ type: 'Point', coordinates: [lng, lat] }`, required GeoJSON `Point` with `2dsphere` index), `provinceId` (ref `Province`, required), `namedPlace` (optional text label like barangay/city name), `sourceId` (ref `Source`), `sourceType` (`GBIF` | `iNaturalist` | `Excel` | `Manual` | `Sighting`), `observationYear` (number), `confidence` (`low` | `medium` | `high`), `verificationFlag` (`verified` | `unverified`), `status` (workflow enum), `importBatchId` (optional ref), `dedupeKey` (hash of plant + rounded coordinate cell or province + source + year), `timestamps`.
+   - `plantId` (ref `Plant`), `location` (`{ type: 'Point', coordinates: [lng, lat] }`, required GeoJSON `Point` with `2dsphere` index), `provinceId` (ref `Province`, required), `namedPlace` (optional text label like barangay/city name), `sourceId` (ref `Source` — **required** for `GBIF`/`iNaturalist`/`Excel`/`Manual`; **optional** or mapped to a seeded system `"Community sighting"` source when `sourceType === 'Sighting'`), `sourceType` (`GBIF` | `iNaturalist` | `Excel` | `Manual` | `Sighting`), `imageFileId` & `thumbFileId` (optional `ObjectId` ref GridFS `media.files`, copied when promoted from a crowd sighting), `observationYear` (number), `confidence` (`low` | `medium` | `high`), `verificationFlag` (`verified` | `unverified`), `status` (workflow enum), `importBatchId` (optional ref), `dedupeKey` (hash of plant + rounded coordinate cell or province + source + year), `timestamps`.
    - **Rule:** Never store uploader/submitter display names, emails, or `userId` on public-bound `records`. Promoted crowd sightings carry `sourceType: 'Sighting'` anonymously (internal link back to `sightings` stays staff-only).
 6. **`sightings`** *(mobile crowd submissions)*
-   - `userId` (ref `User`, required — **internal only, never exposed on public APIs or to other mobile users**), `reportedPlantName`, `matchedPlantId` (optional ref `Plant`), `location` (`{ type: 'Point', coordinates: [lng, lat] }`, required GeoJSON `Point` with `2dsphere` index), `provinceId` (ref `Province`, required), `namedPlace` (optional text), `imageFileId` & `thumbFileId` (`ObjectId` ref GridFS `media.files`, EXIF-stripped), `submitterNote`, `status` (workflow enum), `rejectionReason`, `promotedRecordId` (optional ref `Record`), `timestamps`.
+   - `userId` (ref `User`, required — **internal only, never exposed on public APIs or to other mobile users**), `reportedPlantName`, `matchedPlantId` (optional ref `Plant`), `location` (`{ type: 'Point', coordinates: [lng, lat] }`, required GeoJSON `Point` with `2dsphere` index), `provinceId` (ref `Province`, required), `namedPlace` (optional text), `imageFileId` & `thumbFileId` (`ObjectId` ref GridFS `media.files`, EXIF-stripped), `submitterNote`, `status` (`submitted` | canonical workflow enum | `rejected`), `rejectionReason` (required when `status === 'rejected'`), `promotedRecordId` (optional ref `Record`), `timestamps`.
 7. **`reviews` & `comments`**
    - `reviews`: `targetType` (`plant` | `record` | `sighting`), `targetId`, `reviewerId`, `reviewerRole`, `decision` (`approved` | `changes_requested` | `rejected` | `flagged`), `checklist` (4 boolean checks), `reason`, `createdAt`.
    - `comments`: `targetType`, `targetId`, `authorId`, `authorRole`, `body` (max 500 chars), `createdAt`.
@@ -53,6 +53,8 @@ Define all Mongoose schemas, references, validation constraints, and indexes for
     - Binary WebP images stored directly inside MongoDB via `mongoose.mongo.GridFSBucket` (bucket name `media`).
     - `metadata`: `{ ownerType: 'plant' | 'sighting', ownerId, variant: 'full' | 'thumb', visibility: 'public' | 'restricted', uploadedBy }`.
     - `uploadedBy` is strictly internal for access control and moderation; never returned in HTTP response headers or public API payloads.
+14. **`notifications`** *(transactional email delivery log, managed by `BE-09`)*
+    - `type`, `recipientEmail`, `subject`, `status` (`queued` | `sent` | `failed`), `attempts` (number), `lastError`, `targetType`, `targetId`, `sentAt`, `timestamps`.
 
 ## 4. Exact Location & Public Submitter Anonymity Rules
 - **Exact coordinates stored & indexed:** `Record`, `Sighting`, and staged `importBatches` rows store validated GeoJSON `Point` coordinates (`[lng, lat]`) indexed with `2dsphere`, **plus** derived `provinceId` so both exact map pins and province-level rollups stay fast and consistent.
@@ -66,14 +68,15 @@ Define all Mongoose schemas, references, validation constraints, and indexes for
 - `records`: `{ location: '2dsphere' }`, `{ plantId: 1, provinceId: 1, status: 1 }`, `{ dedupeKey: 1 }`
 - `sightings`: `{ location: '2dsphere' }`, `{ status: 1, createdAt: -1 }`, `{ userId: 1, createdAt: -1 }`
 - `releases`: `{ version: 1 }` (unique), partial unique `{ isLive: 1 }` where `isLive: true`
-- `releaseItems`: `{ releaseId: 1, itemType: 1 }`, `{ releaseId: 1, sourceEntityId: 1 }`, `{ 'snapshot.location': '2dsphere' }` (sparse)
+- `releaseItems`: `{ releaseId: 1, itemType: 1 }`, `{ releaseId: 1, sourceEntityId: 1 }`, `{ 'snapshot.location': '2dsphere' }` with `partialFilterExpression: { itemType: 'record' }` *(omit `snapshot.location` completely — never set `null` — on non-`record` snapshots so MongoDB `2dsphere` never rejects inserts)*
+- `notifications`: `{ status: 1, createdAt: -1 }`, `{ targetType: 1, targetId: 1 }`
 - `auditLogs`: `{ createdAt: -1 }`, `{ targetType: 1, targetId: 1, createdAt: -1 }`
 
 ## 6. Open Decisions
 - **`(open)` Saved plants storage:** Server-side `savedPlants` collection vs phone-only local storage (`BE-07`).
 
 ## 7. Acceptance Criteria & Verification
-- `2dsphere` indexes exist and validate on `records`, `sightings`, and sparse `releaseItems` `snapshot.location`.
+- `2dsphere` indexes exist and validate on `records`, `sightings`, and partial-filtered `releaseItems` (`itemType: 'record'`).
 - `plants` and `sightings` store valid GridFS `ObjectId` references (`imageFileId`, `thumbFileId`) rather than local filesystem paths.
 - Public `releaseItems` snapshot schema contains zero uploader/submitter/reviewer identity fields (`userId`, `submittedBy`, `email`, `displayName`).
 - All new models export cleanly from `server/models/index.js`.

@@ -18,7 +18,7 @@ Establish the layered Express architecture, local MongoDB connection, Vite `/api
 | Database | No Mongoose connection helper | `server/config/db.js` connects to local MongoDB via `MONGODB_URI` with clean startup/shutdown handling |
 | Client dev proxy | `client/vite.config.js` has no proxy | Proxy `/api` → `http://localhost:5000` so portal talks to local API seamlessly |
 | Error handling | Basic `error.middleware.js` | Consistent JSON error envelope `{ error: { code, message, details? } }` and centralized `404` handler |
-| Packages | `express`, `mongoose`, `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv`, `multer` | Add `helmet`, `express-rate-limit`, `nodemailer`, `sharp`, spreadsheet parser (`xlsx` or `exceljs`), validation library (`zod`), `jest`, `supertest` |
+| Packages | `express`, `mongoose`, `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv`, `multer` (`^1.4.5-lts.1`) | Add `helmet`, `express-rate-limit`, `cookie-parser`, `nodemailer`, `sharp`, spreadsheet parser (`xlsx` or `exceljs`), validation library (`zod`), `jest`, `supertest`, `cross-env`; review/upgrade `multer` if needed |
 | Seeding | None | Idempotent `server/scripts/seed.js` creating initial `super_admin`, sample Verifier, provinces, sources, sample plants, safety warnings, and baseline release |
 
 ## 3. Technical Design
@@ -52,12 +52,14 @@ server/
   ```
 
 ### 3.3 Environment Variables (`.env.example`)
-Keep real secrets out of Git. Document placeholders in `.env.example`:
+Migrate existing `server/config/index.js` and root `.env.example` away from single `JWT_SECRET` / `CORS_ORIGIN`. Keep real secrets out of Git and resolve `.env` relative to `server/` (via `import.meta.url`) so `node server/server.js` from repo root and `npm run dev --prefix server` load the exact same file.
+
 - `PORT=5000`
 - `NODE_ENV=development`
-- `MONGODB_URI=mongodb://127.0.0.1:27017/geoflora` (local MongoDB first)
+- `MONGODB_URI=mongodb://127.0.0.1:27017/geoflora` *(Stage A local MongoDB; swap to Atlas `mongodb+srv://...` in Stage B live backend deployment)*
 - `MONGODB_URI_TEST=mongodb://127.0.0.1:27017/geoflora_test`
-- `CORS_ORIGIN=http://localhost:5173`
+- `CORS_ORIGINS=http://localhost:5173,http://localhost:3000` *(comma-separated allowlist covering Vite `client/` + Next `public-site/`; add Vercel production/preview origin(s) in Stage B if cross-origin)*
+- `TRUST_PROXY=0` *(`0` locally; set `1` when deployed behind Render/Railway/Vercel reverse proxy so `express-rate-limit` reads real client IPs and `Secure` cookies work)*
 - `JWT_ACCESS_SECRET=` / `JWT_REFRESH_SECRET=`
 - `JWT_ACCESS_TTL=` / `JWT_REFRESH_TTL=` *(see `(open)` in BE-03)*
 - `SEED_ADMIN_EMAIL=` / `SEED_ADMIN_PASSWORD=` / `SEED_ADMIN_NAME=`

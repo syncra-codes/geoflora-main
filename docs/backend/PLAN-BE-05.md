@@ -17,12 +17,13 @@ Implement immutable release snapshots, versioned publication, rollback, and the 
   2. Require non-empty `changelog` (max 500 chars).
   3. Gather all selected `approved` items (`plants`, `records`, `sources`, `appSettings`) and verify **zero** linked sources have `checkStatus === 'problem_found'`.
   4. Write immutable `releaseItems` snapshot documents containing frozen JSON copies of each entity (never live mutable references). Explicitly **strip/omit all user, uploader, submitter, and staff reviewer PII** (`userId`, `submittedBy`, `createdBy`, `reviewedBy`, user names, emails). Represent promoted crowd sightings anonymously (`sourceType: 'Sighting'`, display label `"Community sighting"`).
-  5. Mark GridFS `media.files` documents referenced by the new live release as `metadata.visibility = 'public'` so `/api/media/:fileId` serves them publicly (while draft/pending media remains `'restricted'`).
+  5. Call `mediaService.reconcilePublicVisibility(liveFileIds)` so GridFS `media.files` referenced by the new live release become `metadata.visibility = 'public'` and files no longer in the live release revert to `'restricted'` (never delete files referenced by historical `releaseItems`).
   6. Atomically flip `isLive: false` on previous release and `isLive: true` on the new release (using MongoDB transaction when replica set is available, or guarded two-step update with rollback on failure for standalone local MongoDB).
   7. Transition included `approved` items to `published` and write an `auditLogs` entry.
 - **Rollback flow (`super_admin` only):**
   - Requires target prior `version` and `reason` (10–500 chars).
   - Flips `isLive: true` back to the target release snapshot **without deleting** the rolled-back release history.
+  - Calls `mediaService.reconcilePublicVisibility(targetReleaseFileIds)` so media unique to the rolled-back release reverts to `'restricted'` while the restored release's images are `'public'` again.
   - Records `rolledBackFrom` and writes an `auditLogs` entry.
 
 ## 3. Public API Endpoints (`/api/public/*`)
@@ -35,6 +36,7 @@ All Public API endpoints are **read-only (`GET`)**, require **no login**, apply 
 | `GET` | `/api/public/plants/:slug` | — | Full published plant detail, `imageUrl` / `thumbUrl` (`/api/media/:fileId`), linked sources snapshot, `isToxic` flag & warning text (no `preparationNotes` if toxic) |
 | `GET` | `/api/public/map/pins` | `plant`, `province`, `verified`, `bbox` | Exact published occurrence pins (`location` GeoJSON `Point`, `plantSlug`, `provinceCode`, `sourceType`, `observationYear`, `verificationFlag`, optional `thumbUrl`) — **zero uploader/user identity fields** |
 | `GET` | `/api/public/map/provinces` | `plant` (slug or id) | Aggregated record counts per province (`provinceCode`, `provinceName`, `islandGroup`, `count`, `verifiedCount`) |
+| `GET` | `/api/public/provinces` | — | Province reference list (`code`, `name`, `islandGroup`) for map/catalog filters |
 | `GET` | `/api/public/sources` | `q`, `type`, `page`, `limit` | Published source citations snapshot |
 | `GET` | `/api/public/settings/warnings` | — | Live safety warning & non-consumption notices from `appSettings` snapshot |
 
@@ -44,7 +46,7 @@ All Public API endpoints are **read-only (`GET`)**, require **no login**, apply 
 - Empty live release fallback: if no release has `isLive: true` yet, Public API returns empty arrays (`{ data: [], meta: { total: 0 } }`) and `release: null` rather than falling back to draft collections.
 - Editing a plant after publication creates/updates a mutable draft in `plants` while `releaseItems` continues serving the previously published snapshot until the next approved release.
 - Cache header hint: include `ETag` or `X-GeoFlora-Release: <version>` header so the public website and mobile app can detect new releases cheaply.
-- Frontend cutover tracking: see [PLAN-BE-11](PLAN-BE-11.md) for switching `public-site/` from static `preview-data.ts` (`output: "export"`) to `/api/public/*` and `/api/media/:fileId`.
+- Frontend cutover tracking: see [PLAN-BE-11](PLAN-BE-11.md) for switching `public-site/` from static `preview-data.ts` (`output: "export"`) to `/api/public/*` and `/api/media/:fileId`, keeping Vercel safe in preview mode during Stage A local backend testing and connecting via Vercel `/api/:path*` rewrite in Stage B.
 
 ## 5. Security & Edge Cases
 - Never query `plants`, `records`, or `sightings` directly inside `/api/public/*` controllers.

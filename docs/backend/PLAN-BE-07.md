@@ -14,6 +14,7 @@ Provide the Mobile API (`/api/mobile/*`) supporting registered app user accounts
 ## 2. Mobile API Endpoints
 
 ### 2.1 Mobile Authentication (`/api/mobile/auth/*`)
+*(Mobile clients use Bearer access + refresh tokens via JSON headers/body — not browser cookies. Connect via LAN IP or HTTPS tunnel during Stage A local backend testing, and via the HTTPS live backend URL in Stage B.)*
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
 | `POST` | `/api/mobile/auth/register` | Public (rate-limited) | Self-register a `mobile_user` account only (hardcode role to `mobile_user`; ignore any client-supplied role) |
@@ -28,7 +29,7 @@ Designed for intermittent connectivity so the phone stores the published catalog
 - `GET /api/mobile/catalog/version` — returns `{ version, publishedAt, itemCounts }` of the active live release (`isLive: true`).
 - `GET /api/mobile/catalog/sync?sinceVersion=x.y.z` — returns:
   - `304 Not Modified` (or `{ upToDate: true, version }`) when `sinceVersion` matches the current live release.
-  - Compact delta/full snapshot of live `releaseItems` (`plants` with `/api/media/:fileId` URLs, `mapPins` with exact coordinates and **zero uploader PII**, `provinces` summary counts, `sources`, `warnings` text) when a newer release exists (or if `sinceVersion` is unknown/older than supported diff window).
+  - Compact delta/full snapshot of live `releaseItems` (`plants` with `/api/media/:fileId` URLs, `mapPins` with exact coordinates and **zero uploader PII**, `provinces` summary counts + reference list `code`/`name`/`islandGroup` for offline sighting forms, `sources`, `warnings` text) when a newer release exists (or if `sinceVersion` is unknown/older than supported diff window).
 - Supports `If-None-Match` / `ETag` matching the live release version so mobile HTTP clients avoid re-downloading unchanged JSON.
 
 ### 2.3 Saved Plants **`(open)`**

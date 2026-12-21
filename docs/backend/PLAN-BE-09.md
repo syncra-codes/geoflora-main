@@ -15,6 +15,7 @@ Implement two supporting infrastructure services:
 
 ## 2. Image Service (`server/services/media.service.js` + `exif.middleware.js` + `routes/media.routes.js`)
 - **Upload validation (`multer.memoryStorage()`):**
+  - Review/upgrade `server/package.json` `multer` (`^1.4.5-lts.1`) for current security patches during `BE-01`/`BE-09`.
   - Allowed MIME types & extensions: `image/jpeg`, `image/png`, `image/webp`.
   - Size cap: `MEDIA_MAX_BYTES` (default `5 MB`, matches Plant Editor UI limit).
   - Verify magic bytes / decode via `sharp` so spoofed non-image files are rejected (`400 INVALID_IMAGE`).
@@ -26,12 +27,14 @@ Implement two supporting infrastructure services:
   - Stream WebP buffers directly into `mongoose.mongo.GridFSBucket` (`media.files` and `media.chunks`) — no local disk files, no 16 MB BSON document bloat, and included automatically in MongoDB backups.
   - Generate UUID filenames (`plants/<uuid>.webp`, `sightings/<uuid>.webp`) — never trust user-supplied filenames.
   - Store metadata: `{ ownerType: 'plant' | 'sighting', ownerId, variant: 'full' | 'thumb', visibility: 'public' | 'restricted', uploadedBy }`.
-  - New uploads default to `visibility: 'restricted'`; publishing a release (`BE-05`) promotes referenced files to `visibility: 'public'`.
+  - New uploads default to `visibility: 'restricted'`; publishing or rolling back a release (`BE-05`) calls `reconcilePublicVisibility(liveFileIds)` so referenced files in the active live release are `'public'` and files outside the active release revert to `'restricted'`.
+  - **Retention rule:** Never hard-delete GridFS files still referenced by any historical `releaseItems` snapshot so release rollbacks never produce broken images.
 - **Controlled media serving (`GET /api/media/:fileId`):**
   - Validate `fileId` is a valid `ObjectId` (`400`/`404` otherwise).
   - Access check: allow unauthenticated read **only** when `metadata.visibility === 'public'`. When `'restricted'`, require authenticated `super_admin` / `admin` or the owning `uploadedBy` `mobile_user` (return `403`/`404` otherwise).
+  - **Vercel Stage B note:** Using a `/api/:path*` proxy rewrite in `vercel.json` keeps `<img src="/api/media/:fileId">` same-origin on Vercel so `HttpOnly` auth cookies work automatically for `restricted` draft/pending images.
   - Stream bytes with `Content-Type: image/webp`, `ETag`, `Cache-Control` (`public, max-age=31536000, immutable` for public snapshots; `private, no-store` for restricted), and `X-Content-Type-Options: nosniff`. Never emit `uploadedBy` or user info in headers.
-- **Storage interface boundary:** Abstract `saveImage()`, `getImageStream()`, `setVisibility()`, and `deleteImage()` behind `media.service.js` so swapping MongoDB GridFS for S3/R2/Cloudinary post-capstone requires zero controller changes.
+- **Storage interface boundary:** Abstract `saveImage()`, `getImageStream()`, `reconcilePublicVisibility()`, and `deleteImage()` behind `media.service.js` so swapping MongoDB GridFS for S3/R2/Cloudinary post-capstone requires zero controller changes.
 
 ## 3. Email Notification Service (`server/services/email.service.js`)
 - **Transport:** `nodemailer` configured purely from `.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`).

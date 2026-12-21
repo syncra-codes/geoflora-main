@@ -25,8 +25,13 @@ Implement secure password hashing, short-lived JWT access tokens with refresh to
 - **Token lifetimes:** **`(open)`** — confirm exact TTLs (suggested defaults: portal 15m access / 7d refresh; mobile 30m access / 30d refresh).
 
 ### 3.2 Middleware Stack
+- `app.set('trust proxy', config.trustProxy)` (`0` locally; `1` behind Render/Railway/Vercel reverse proxy so `express-rate-limit` reads real client IPs and `Secure` cookies work in production).
 - `helmet()` enabled globally with sane defaults.
-- `cors({ origin: config.corsOrigin, credentials: true })` restricted strictly to local client origin(s).
+- `cookie-parser()` for reading `HttpOnly` refresh cookies on web portal endpoints.
+- `cors({ origin: allowlistFn, credentials: true })` parsing comma-separated `CORS_ORIGINS` (`http://localhost:5173`, `http://localhost:3000` locally, plus Vercel production/preview origin(s) in Stage B if called cross-origin).
+- **Cookie attributes by deployment mode:**
+  - Same-origin proxy mode (Vite `/api` proxy locally **and** recommended Vercel `/api/:path*` rewrite in Stage B): `HttpOnly; SameSite=Lax` (add `Secure` in HTTPS production).
+  - Direct cross-origin backend domain (no Vercel rewrite): requires `HttpOnly; SameSite=None; Secure` over HTTPS (or Bearer refresh tokens).
 - `express-rate-limit`:
   - Strict limiter on login, password reset/setup, and refresh endpoints.
   - Dedicated limiter on mobile sighting submissions (`BE-07`).

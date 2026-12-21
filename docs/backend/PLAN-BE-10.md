@@ -44,21 +44,22 @@ One focused suite per API group confirming happy paths, basic validation errors,
 - **Release isolation:** Draft/in-review/approved plants never appear on `/api/public/*` or `/api/mobile/catalog/sync`; editing a published plant leaves the live snapshot unchanged until the next SemVer release; rollback restores the prior release while preserving history.
 - **RBAC & account guards:** `admin` (Verifier) blocked from Admin mutations; `read_only` Verifier blocked from decisions/comments; `mobile_user` blocked from portal login & all `/api/portal/*`; Admin self-rename rejected; last active `super_admin` disable returns `409`.
 - **Exact location & uploader anonymity:** Assert `2dsphere` indexes exist and exact GeoJSON `Point` coordinates persist on `records` and `sightings` and appear on `/api/public/map/pins` once published; assert **zero** `userId`, `submittedBy`, `createdBy`, `reviewedBy`, display names, or emails appear anywhere in `releaseItems`, `/api/public/*`, `/api/mobile/catalog/*`, or `/api/media/:fileId` headers.
-- **GridFS media & EXIF strip:** Assert uploaded JPEGs store stripped WebP full + thumbnail files inside MongoDB `media.files` / `media.chunks` with zero EXIF/camera metadata; verify unauthenticated `GET /api/media/:fileId` rejects `restricted` draft/pending photos (`403`/`404`) and serves `200 image/webp` for live-release `public` photos.
+- **GridFS media & EXIF strip:** Assert uploaded JPEGs store stripped WebP full + thumbnail files inside MongoDB `media.files` / `media.chunks` with zero EXIF/camera metadata; verify unauthenticated `GET /api/media/:fileId` rejects `restricted` draft/pending photos (`403`/`404`), serves `200 image/webp` for live-release `public` photos, and reverts images unique to a rolled-back release back to `restricted`.
+- **CORS & proxy rate-limiting:** Assert `CORS_ORIGINS` allows configured local/Vercel origins and blocks unlisted origins; verify `trust proxy` configuration works with `express-rate-limit`.
 - **Resilience:** Mocked SMTP error still persists workflow transitions and records a `failed` notification ready for retry.
 
 ## 4. Test Data & Commands
 - Add to `server/package.json`:
-  - `"test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"`
+  - `"test": "cross-env NODE_ENV=test node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"`
   - `"test:smoke": "... tests/smoke"`
   - `"test:rules": "... tests/rules"`
 - Always run against `MONGODB_URI_TEST` (`geoflora_test`), refusing to run if the URI doesn't end with `_test` or looks non-local.
-- **CI integration (optional follow-up):** Extend `.github/workflows/web-validation.yml` with a MongoDB service container once backend modules begin landing in `dev`.
+- **CI integration (optional follow-up):** Extend the existing `.github/workflows/web-validation.yml` (`repo-guardrails` + `build-and-lint`, merged in PR #37) with a parallel `server-validation` job running a MongoDB service container once `BE-01` lands in `dev`.
 
-## 5. Multi-Client Local Integration Runbook
-Manual end-to-end verification against the **same local Express API** before capstone demo sign-off (see [PLAN-BE-11](PLAN-BE-11.md) for phased `client/` and `public-site/` wiring prerequisites):
+## 5. Multi-Client Local Integration Runbook (Stage A — Before Live Backend Deployment)
+Run this full end-to-end check locally against **local MongoDB + local Express API** before deploying the backend live in Stage B (while the frontend stays safely hosted on Vercel in preview mode):
 1. Start local MongoDB and run `node server/scripts/seed.js` (confirm repeatability).
-2. Start `npm run dev:server` (port `5000`), `npm run dev:client` (port `5173`, proxying `/api`), and `npm run dev --prefix public-site`.
+2. Start `npm run dev:server` (port `5000`), `npm run dev:client` (port `5173`, proxying `/api`), and `npm run dev --prefix public-site` (port `3000`, `NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api`).
 3. **Staff Portal flow:** Sign in as `super_admin` (Admin) → create/edit plant → link source → send to Verifier → sign out → sign in as `admin` (Verifier) → add comment → approve entry → sign out → sign in as Admin → publish `v1.1.0`.
 4. **Public Website flow:** Refresh catalog & map → confirm `v1.1.0` plant appears with Toxic Plant warning, GridFS image (`/api/media/:fileId`), exact occurrence pins on `/api/public/map/pins`, and province counts (no draft plants, no uploader/submitter names).
 5. **Mobile App flow:** Register `mobile_user` → call catalog sync (`sinceVersion`) → submit a crowd sighting with exact location & photo → confirm sighting enters Admin triage queue, photo is saved as stripped WebP in MongoDB GridFS (`restricted`), and once published its pin shows anonymously without the user's name.

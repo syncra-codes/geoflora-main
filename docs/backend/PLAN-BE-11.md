@@ -16,9 +16,14 @@ This module defines how to connect what exists today **incrementally**, without 
 
 - **Service adapter layer:** Isolate API calls inside `client/src/services/*.service.js` (and `public-site/app/_lib/` or `public-site/lib/` fetch helpers) so components never call `fetch` or read `localStorage` directly.
 - **Per-module cutover:** Transition one domain at a time using explicit phase branches and optional transition flags (e.g., `VITE_API_MODE=api` or per-module switches) so wired modules talk to Express + MongoDB while unbuilt/in-progress screens continue functioning without regressions.
-- **Local dev proxy alignment:**
-  - `client/` calls relative `/api/*`, forwarded by the Vite dev proxy in `client/vite.config.js` to `http://localhost:5000` (`BE-01`).
-  - `public-site/` reads `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:5000/api` in local dev, or same-origin `/api` behind a reverse proxy later).
+- **Two-stage hosting & API routing (Vercel-first frontend + local-first backend):**
+  - **Stage A — Backend local only, Frontend already hosted on Vercel:**
+    - Keep `VITE_API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` **unset** (or `VITE_API_MODE=preview`) in Vercel project env vars so the live Vercel deployment stays functional in safe preview mode and **never** attempts mixed-content calls to `http://localhost:5000`.
+    - **Critical scaffold fix:** `client/src/services/index.js` currently hardcodes fallback `'http://localhost:5000/api'`. Phase F1 must replace that fallback with relative `'/api'` (when API mode is enabled) or preview mode when unset.
+    - Locally, `client/` (`:5173`) calls relative `/api/*` forwarded by Vite proxy (`client/vite.config.js`) to `http://localhost:5000` (`BE-01`), and `public-site/` (`:3000`) uses `NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api` (allowed via `CORS_ORIGINS`).
+  - **Stage B — Live Backend deployed & connected to Vercel:**
+    - **Recommended:** Add a `/api/:path*` → `https://<live-backend-host>/api/:path*` rewrite in `vercel.json` **before** the SPA `/admin`/`/catalog`/`/verification` rewrites so `client/` and `public-site/` remain **same-origin** on Vercel (zero CORS overhead, `HttpOnly; SameSite=Lax; Secure` cookies work cleanly, and `<img src="/api/media/:fileId">` loads `restricted` images natively).
+    - **Alternative (direct cross-origin):** Set `VITE_API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` to `https://<live-backend-host>/api`, add Vercel origins to `CORS_ORIGINS`, and use `SameSite=None; Secure` cookies (or Bearer refresh tokens + blob fetch for `restricted` images).
 
 ---
 
@@ -51,7 +56,7 @@ This module defines how to connect what exists today **incrementally**, without 
 | `/catalog`, `/catalog/new`, `/catalog/oleander/edit`, `/catalog/oleander/revise` | `pages/Catalog.jsx`, `pages/plant-editor/PlantEditor.jsx`, `SourcePicker.jsx`, `oleander.js` | `geoflora:sample-oleander:v1`, `geoflora:published-oleander-draft:v1`, `geoflora:new-plant:v1`, `geoflora:new-plant-submission:v1`, `geoflora:oleander-revision:v1` | `GET/POST /api/portal/admin/plants`, `GET/PATCH /:id`, `POST /:id/transitions`, `POST /:id/image` | BE-04, BE-06, BE-09 | Generalize hardcoded `oleander` routes to dynamic `/catalog/:id/edit` and `/catalog/:id/revise` |
 | `/admin/sources` | `pages/sources/SourcesLibrary.jsx`, `SourceDialog.jsx`, `library.js` | `geoflora:sources-library:v1` | `GET/POST /api/portal/admin/sources`, `GET/PATCH/DELETE /:id`, `POST /:id/report-problem` | BE-06 | Keep error recovery UI for `409 SOURCE_IN_USE` and API outages |
 | `/admin/texts` | `pages/sources/SharedTexts.jsx` | `geoflora:warning-templates:v1` | `GET/POST /api/portal/admin/settings/warnings`, `PATCH /:id` | BE-06 | Shared toxic/non-consumption warning templates |
-| `/admin/review*` | `pages/admin-workflow/AdminWorkflow.jsx`, `Review.jsx`, `GisReview.jsx`, `ReviewFollowup.jsx`, `workflowState.js`, `gisDecision.js` | `geoflora:oleander-admin-preview:v1`, `geoflora:gis-oregano-review:v1` | `POST /api/portal/admin/plants/:id/transitions`, `/api/portal/admin/records*`, `/api/portal/admin/sightings*`, `POST /api/portal/admin/notifications/:id/retry` | BE-04, BE-06, BE-09 | Replace hardcoded sample records (`oleander`, `oregano`) and update legacy privacy copy in `GisReview.jsx` |
+| `/admin/review*` | `pages/admin-workflow/AdminWorkflow.jsx`, `Review.jsx`, `GisReview.jsx`, `ReviewFollowup.jsx`, `workflowState.js`, `gisDecision.js` | `geoflora:oleander-admin-preview:v1`, `geoflora:gis-oregano-review:v1` | `POST /api/portal/admin/plants/:id/transitions`, `/api/portal/admin/provinces`, `/api/portal/admin/records*`, `/api/portal/admin/sightings*`, `GET /api/portal/admin/notifications`, `POST /api/portal/admin/notifications/:id/retry` | BE-04, BE-06, BE-09 | Replace hardcoded sample records (`oleander`, `oregano`) and update legacy privacy copy in `GisReview.jsx` |
 | `/admin/publish*` | `pages/admin-workflow/Publishing.jsx`, `PublishState.jsx`, `workflowState.js` | `geoflora:oleander-admin-preview:v1` | `GET /api/portal/admin/releases`, `GET /:version`, `POST /publish`, `POST /:version/rollback` | BE-05, BE-06 | Handle `409 CONFLICT` / `problem_found` source blockers cleanly |
 | `/admin/accounts/*`, `/super-admin/accounts/*` | `pages/accounts/AccountManagement.jsx`, `accountsData.js`, `pages/super-admin/AdminOversight.jsx`, `oversightData.js` | `geoflora:ad7-accounts-preview:v1`, `geoflora:sa7-oversight-preview:v1` | `/api/portal/admin/accounts*`, `/api/portal/admin/credential-requests*`, `/api/portal/admin/audit-logs`, `POST /api/portal/auth/change-password` | BE-03, BE-04, BE-06 | Reconcile overlapping account routes (see `(open)` in §4 & §6) |
 | `/verification/*`, `/verification/profile/*` | `pages/verifier/VerifierWorkflow.jsx`, `VerifierProfile.jsx`, `VerifierShell.jsx`, `verifierData.js` | `geoflora:b1-verifier-preview:v1` | `/api/portal/verifier/*`, `POST /api/portal/auth/change-password`, `POST /api/portal/auth/credential-request` | BE-03, BE-04, BE-06 | Enforce read-only UI for `accessLevel === 'read_only'`; update legacy privacy copy in `VerifierWorkflow.jsx` |
@@ -81,7 +86,7 @@ Track incomplete or unbuilt frontend work explicitly so backend contracts stay r
 8. **Public Website (`public-site/`) Live Data & Static Export Constraints — Incomplete**
    - `public-site/next.config.ts` currently uses `output: "export"`, and `public-site/app/(explore)/preview-data.ts` reads hardcoded static files (`public/luzon-province-records.json` and 2 featured plants from `landing-content.ts`).
    - Needed:
-     - Fetch live published data from `GET /api/public/plants`, `/api/public/plants/:slug`, `/api/public/map/pins`, `/api/public/map/provinces`, `/api/public/sources`, and `/api/public/settings/warnings`.
+     - Fetch live published data from `GET /api/public/plants`, `/api/public/plants/:slug`, `/api/public/map/pins`, `/api/public/map/provinces`, `/api/public/provinces`, `/api/public/sources`, and `/api/public/settings/warnings`.
      - Render plant and sighting images from GridFS via `GET /api/media/:fileId`.
      - Add an exact map pin layer inside `atlas-explorer.tsx` / `luzon-map.tsx` displaying published pins anonymously (zero uploader names) alongside province shading/counts.
      - Resolve how dynamic plant detail slugs work under `output: "export"` (tracked as `(open)` in §6).
@@ -105,7 +110,7 @@ Track incomplete or unbuilt frontend work explicitly so backend contracts stay r
 
 - **`(open)` `public-site/` dynamic plant routing vs `output: "export"`:** Keep static export with client-side query/fallback detail page vs switch to Next.js server/ISR mode when hosted.
 - **`(open)` Unifying `/admin/accounts/*` and `/super-admin/accounts/*`:** Consolidate into one `super_admin` (Admin) workspace vs preserve `/super-admin/accounts/*` as an alias/redirect.
-- **`(open)` Authenticated `<img>` rendering for `restricted` GridFS media:** Same-origin `HttpOnly` cookie over the Vite `/api` proxy (recommended for `<img src="/api/media/:fileId">`) vs authenticated `fetch` blob URLs / short-lived signed URLs.
+- **`(open)` Authenticated `<img>` rendering for `restricted` GridFS media:** Same-origin `HttpOnly` cookie over the Vite `/api` proxy (Stage A local) **and** Vercel `/api/:path*` rewrite (Stage B live — recommended for `<img src="/api/media/:fileId">`) vs authenticated `fetch` blob URLs / short-lived signed URLs if calling the backend cross-origin.
 
 ---
 

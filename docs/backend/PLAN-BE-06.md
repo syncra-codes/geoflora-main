@@ -31,6 +31,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - `GET /api/portal/admin/settings/warnings` / `POST` / `PATCH /:id` — manage `appSettings` warning templates.
 
 ### 2.4 Geoinformation (Exact-Location Records) & Triage
+- `GET /api/portal/admin/provinces` — province reference list (`code`, `name`, `islandGroup`) for occurrence forms (may share service with `GET /api/public/provinces`).
 - `GET /api/portal/admin/records` / `POST` / `GET /:id` / `PATCH /:id` — occurrence records CRUD storing validated exact GeoJSON `Point` `location` (`[lng, lat]`) **and** derived `provinceId`.
 - `POST /api/portal/admin/records/:id/transitions` — invoke `workflow.service`.
 - `GET /api/portal/admin/sightings` / `GET /:id` / `POST /:id/triage` — crowd sighting triage queue (`approve_to_gis` or `reject` with 10+ char reason). Staff inspect exact coordinates, GridFS photo (`/api/media/:fileId`), and internal submitter reference for moderation/abuse review; **submitter identity is never copied into public records or `releaseItems`**.
@@ -39,13 +40,14 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - `GET /api/portal/admin/accounts` — list staff accounts with search/filter (`role`, `status`, `accessLevel`).
 - `POST /api/portal/admin/accounts` — create `admin` (Verifier) or `super_admin` (Admin) account with temporary password & `mustChangePassword: true` (triggers invite email via `BE-09`).
 - `GET /api/portal/admin/accounts/:id` — account detail + recent audit events.
-- `PATCH /api/portal/admin/accounts/:id` — update `accessLevel` / `status` (`enabled` / `disabled`); enforces **last active `super_admin` guard** and **immutable Admin self-name guard**.
+- `PATCH /api/portal/admin/accounts/:id` — update `accessLevel` / `status` (`active` / `paused` / `disabled`, matching `users.status` in `BE-02`); enforces **last active `super_admin` guard** and **immutable Admin self-name guard**.
 - `POST /api/portal/admin/accounts/:id/reset-password` — issue temporary password, set `mustChangePassword: true`, increment `tokenVersion`, send reset email (`BE-09`).
 - `GET /api/portal/admin/credential-requests` / `POST /:id/decide` — approve/reject Verifier credential change requests.
 
-### 2.6 Releases, Imports & Audit Log
+### 2.6 Releases, Imports, Notifications & Audit Log
 - `GET /api/portal/admin/releases` / `GET /:version` / `POST /publish` / `POST /:version/rollback` — wraps `release.service` (`BE-05`).
 - `GET /api/portal/admin/imports` / `POST` / `GET /:id` / `POST /:id/approve` / `POST /:id/reject` — wraps `import.service` (`BE-08`).
+- `GET /api/portal/admin/notifications` / `POST /:id/retry` — list email delivery logs and retry `failed` notifications (`BE-09`).
 - `GET /api/portal/admin/audit-logs` — filterable, read-only activity log (`BE-04`).
 
 ## 3. Verifier Routes (`/api/portal/verifier/*` — `admin` only)

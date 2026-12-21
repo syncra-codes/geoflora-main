@@ -34,7 +34,7 @@ Implement the safe, staged Excel bulk-import pipeline for occurrence data export
 ```
 
 ## 3. Technical Design (`server/services/import.service.js`)
-- **Accepted formats:** `.xlsx` and `.csv` uploaded via `multer` (memory or temp dir, strict size limit, e.g., 10 MB, max row cap e.g., 5,000 rows per batch).
+- **Accepted formats:** `.xlsx` and `.csv` uploaded via `multer.memoryStorage()` (strict size cap e.g. `10 MB`, max row cap e.g. `5,000` rows per batch — zero leftover temp files on disk).
 - **Column normalization profiles:**
   - **GBIF export columns:** e.g. `species` / `scientificName`, `stateProvince`, `locality`, `decimalLatitude`, `decimalLongitude`, `year`, `datasetKey` / `institutionCode`.
   - **iNaturalist export columns:** e.g. `scientific_name`, `place_state_name`, `place_guess`, `latitude`, `longitude`, `observed_on`, `id`.
@@ -48,7 +48,7 @@ Implement the safe, staged Excel bulk-import pipeline for occurrence data export
 
 ## 4. Processes & Operations
 - **No silent partial promotion:** Admin inspects batch summary (`totalRows`, `validRows`, `warningRows`, `errorRows`), chooses whether to skip flagged duplicates, then triggers explicit approval.
-- **Temp file cleanup:** Always remove uploaded spreadsheet temp files in a `finally` block regardless of parse success/failure.
+- **Memory upload hygiene:** Parse directly from `req.file.buffer`; if disk temp storage is ever substituted for much larger files later, delete temp files inside a `finally` block regardless of parse success/failure.
 - **Audit trail:** Record `IMPORT_STAGED`, `IMPORT_APPROVED` (with promoted count), and `IMPORT_REJECTED` events in `auditLogs`.
 
 ## 5. Security & Edge Cases

@@ -35,12 +35,12 @@ All transitions run inside `server/services/workflow.service.js` — controllers
 | `changes_requested` | `in_admin_review` | `super_admin` | Re-run readiness checks |
 | `approved` | `published` | `super_admin` (via Releases `BE-05` only) | Included in atomic release publish |
 
-*(Crowd sightings add the initial triage step: `submitted` → `in_admin_review` → `in_verifier_review` or rejected — finalized once **`(open)` who approves sightings** is decided.)*
+*(Crowd sightings use two additional status values outside catalog authoring: initial `submitted` from mobile and terminal `rejected` with a 10+ char `rejectionReason`; accepted sightings move `submitted` → `in_admin_review` → `in_verifier_review` → `approved` and are promoted into `records`, finalized once **`(open)` who approves sightings** is decided. Editing an already-`published` plant transitions the mutable `plants` draft back to `draft` for re-review without altering the active `releaseItems` snapshot.)*
 
 ## 4. Readiness Gates (Server-Enforced)
 - **Catalog plant entry:** `englishName`, `scientificName`, `description`, `habitat`, at least one linked source for `basic` and `overview`; if `isToxic === true`, `toxicWarningText` and a linked `safety` source are required and `preparationNotes` must be empty.
 - **Unblocked sources:** Any linked source with `checkStatus === 'problem_found'` blocks handoff to `in_verifier_review` and blocks release publication.
-- **Occurrence record:** valid `plantId`, valid GeoJSON `Point` `location` (`lng` in `[-180, 180]`, `lat` in `[-90, 90]`), valid `provinceId`, `sourceId`, `observationYear`, `confidence`.
+- **Occurrence record:** valid `plantId`, valid GeoJSON `Point` `location` (`lng` in `[-180, 180]`, `lat` in `[-90, 90]`), valid `provinceId`, `observationYear`, `confidence`; `sourceId` required for `GBIF`/`iNaturalist`/`Excel`/`Manual` and optional (or system `"Community sighting"` source) for `sourceType: 'Sighting'`.
 - **Crowd sighting promotion:** when an approved sighting is promoted into `records`, copy `location`, `provinceId`, and photo reference (`imageFileId` / `thumbFileId`) — **do not** copy `userId` or submitter display name onto public-facing fields.
 
 ## 5. Immutable Audit Log Service (`server/services/audit.service.js`)
