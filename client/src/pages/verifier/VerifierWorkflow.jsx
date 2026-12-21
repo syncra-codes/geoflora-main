@@ -4,6 +4,10 @@ import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } f
 import VerifierShell from './VerifierShell'
 import { VerifierCredentialChange, VerifierProfileView } from './VerifierProfile'
 import { catalogRows, entryChecks, entrySections, gisRows, recordChecks } from './verifierData'
+import VerifierNames from './VerifierNames'
+import VerifierReference, { PlantDetail } from './VerifierReference'
+import VerifierReviewHistory from './VerifierReviewHistory'
+import VerifierSightings from './VerifierSightings'
 import '../admin-workflow/workflow.css'
 import './verifier.css'
 
@@ -372,6 +376,15 @@ export default function VerifierWorkflow() {
     <Route path="profile" element={<VerifierProfileView />} />
     <Route path="profile/devices" element={<VerifierProfileView devicesView />} />
     <Route path="profile/credential-change" element={<VerifierCredentialChange />} />
+    <Route path="names" element={<VerifierNames />} />
+    <Route path="reference" element={<VerifierReference />} />
+    <Route path="reference/:tab" element={<VerifierReference />} />
+    <Route path="reference/plant/:id" element={<PlantDetail />} />
+    <Route path="reference/plant/:id/:section" element={<PlantDetail />} />
+    <Route path="history" element={<VerifierReviewHistory />} />
+    <Route path="sightings" element={<VerifierSightings />} />
+    <Route path="sightings/counts" element={<VerifierSightings view="counts" />} />
+    <Route path="sightings/review/:id" element={<VerifierSightings />} />
     <Route path="*" element={<Navigate to="/verification" replace />} />
   </Routes>}{saveError ? <ActionDialog title="Decision could not be saved" confirm="Try again" onConfirm={submit}
     dismissLabel="Back to review" onClose={() => setSaveError(false)}>

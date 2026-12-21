@@ -1,0 +1,7 @@
+### `[2026-12-21 PHT]` — Implement VR-6 Reference preview
+* **Category:** `Feat`
+* **Summary:** Implemented the read-only VR-6 Reference library at `/verification/reference` (Plants / Locations / Sources segmented tabs) and `/verification/reference/plant/:id/:section` (plant-detail sub-tabs: Basic Information, Overview, Growing and Care, Reported Uses, Safety, Sources, Review Notes), plus Distribution records and Source details dialogs. All content is read only; the Admin maintains the underlying records.
+* **Files changed:** `client/src/pages/verifier/VerifierReference.jsx`, `verifierModulesData.js`, `VerifierPreviewState.jsx`, `verifierPreviewUtil.js`, `VerifierShell.jsx`, `VerifierWorkflow.jsx`, `CODEMAP.md`, `GUIDE.md`, `LOG.md`.
+* **Figma:** `1212:13998/14316/14438` (Plants/Locations/Sources tab mains), `1212:15098/15222/15343/15467` / `1212:15588/15705/15819/15936` / `1212:16050/16167/16281/16398` (loading/empty/error/no-results per tab), `1216:15205` + `1216:14587/14733/14876/15022` (plant detail main + states), `1215:14412/14606/14793/15001/15181/15354/15520` (plant-detail sub-tabs), `1216:15327` (Distribution records), `1216:15454` (Source details), `1219:15057` (Pandan plant detail, used as visual reference only).
+* **Validation:** `npm run lint` passed (0 errors, 0 warnings); `npm run build:web` and `npm run check:web` passed. Visual/responsive browser checks are pending (not performed this session).
+* **Branch:** `feat/web/verifier-reference-and-sighting-modules` from `dev`.

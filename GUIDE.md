@@ -103,6 +103,14 @@ Bruce's B1 Verifier preview starts at `/verification`. The dashboard leads to Ca
 
 VR-7 Verifier Profile & Security is available from the Bruce account card at the bottom of the Verifier rail or directly at `/verification/profile`, `/verification/profile/devices`, and `/verification/profile/credential-change`. It includes password validation, show/hide passwords, signed-in devices sign-out confirmation, and the credential change request submission preview.
 
+VR-5 Names and Labels is at `/verification/names` from the Verifier rail. Search dataset rows, filter by Open/Decided, and Open decision to record one of four decisions (Use a different species, Use a corrected spelling, Keep as in the dataset, Cannot decide yet) with required evidence and an optional link; the Verifier records a decision and the Admin applies any name change. Use `?preview=loading`, `empty`, `error`, or `no-results` to inspect the Figma status variants. Local decisions persist under `geoflora:vr5-names-preview:v1`.
+
+VR-6 Reference is at `/verification/reference` from the Verifier rail (Plants / Locations / Sources segmented tabs, read only). Open plant for the plant-detail sub-tabs (Basic Information, Overview, Growing and Care, Reported Uses, Safety, Sources, Review Notes); open Distribution records from the Sources sub-tab, or Open source from a Sources-tab row for source details. Use `?preview=loading`, `empty`, `error`, or `no-results` on any of the three tabs or the plant detail route.
+
+VR-7.1 Review History is at `/verification/history` from the Verifier rail. Search recorded decisions, filter by decision outcome, View details for a decision's reviewer/date/evidence note, and Export filtered rows for the export-ready confirmation. Use `?preview=loading`, `empty`, `error`, or `no-results` to inspect the Figma status variants.
+
+B2 Crowd Sighting Verification is at `/verification/sightings` from the Verifier rail (Queue / Verified counts segmented tabs). Review opens a submitted sighting; complete all three review checks (Species matches the photo, Province is plausible, Photo is clear evidence) to enable Confirm Tier 2, or Reject with the sighting removed from the queue. Open counts on the Verified counts tab shows the counts-detail dialog. Use `?preview=loading`, `empty`, `error`, or `no-results` on the queue, counts, or review routes. Local decisions persist under `geoflora:b2-sightings-preview:v1`.
+
 The B1 records, citations, and decisions are illustrative. This module has no Verifier API or role enforcement yet, and its local decisions do not change the separate Admin workflow state or publish anything. Replace sample evidence and connect the H1 → B1 → H2 handoff before release acceptance.
 
 ## Project Structure
