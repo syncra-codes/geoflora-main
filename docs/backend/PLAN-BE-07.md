@@ -46,9 +46,9 @@ Synced per `mobile_user` account across devices:
 - `GET /api/mobile/sightings/mine` — list authenticated user's own submitted sightings and simplified public status (`Pending review` / `Approved` / `Not accepted`).
 
 ## 3. Leaf Identification Boundary (v1)
-- **Runs on the phone after model training:** **MobileNetV4** bundled on-device (`.tflite` default / `.onnx` alt, `<= 25 MB`). The backend API does **not** expose a leaf-classification inference endpoint in v1.
+- **Runs on the phone after model training:** **MobileNetV4** bundled on-device for single-photo capture (accuracy-first, no hard size cap, `.tflite` default / `.onnx` alt). The backend API does **not** expose a leaf-classification inference endpoint in v1.
 - Mobile app identifies leaves offline/on-device, then optionally attaches the predicted `matchedPlantId` (resolved from the immutable `slug` in `labels.json`) when submitting a sighting.
-- Full non-negotiable contract, deliverables (`labels.json`, `model_config.json`, `evaluation_report.md`), Top-5 confidence gating (`>= 95%` direct match, `25%–94%` Top-5 percentages), and toxic lookalike safety rules live in [CV-INTEGRATION-SPEC.md](CV-INTEGRATION-SPEC.md).
+- Full non-negotiable contract, deliverables (`labels.json`, `model_config.json`, `evaluation_report.md`, `golden_tests/` parity pack), camera preprocessing rules, calibration/negative tests, Top-5 confidence gating (`>= 95%` direct match, `25%–94%` Top-5 percentages), and toxic lookalike safety rules live in [CV-INTEGRATION-SPEC.md](CV-INTEGRATION-SPEC.md).
 
 ## 4. Security & Edge Cases
 - Registration always forces `role: 'mobile_user'` regardless of payload fields.
