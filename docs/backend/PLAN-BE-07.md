@@ -9,7 +9,7 @@
 ---
 
 ## 1. Scope & Goals
-Provide the Mobile API (`/api/mobile/*`) supporting registered app user accounts, versioned offline-resilient catalog sync for weak connections, server-side `savedPlants` bookmarks, and authenticated crowd sighting submission storing **exact location (`Point` + `provinceId`)** and **MongoDB GridFS photos** while keeping **submitter/uploader identities hidden** publicly. Document the explicit architectural boundary for on-device leaf identification ([CV handoff questions](CV-HANDOFF-QUESTIONS.md)).
+Provide the Mobile API (`/api/mobile/*`) supporting registered app user accounts, versioned offline-resilient catalog sync for weak connections, server-side `savedPlants` bookmarks, and authenticated crowd sighting submission storing **exact location (`Point` + `provinceId`)** and **MongoDB GridFS photos** while keeping **submitter/uploader identities hidden** publicly. Document the explicit architectural boundary for on-device **MobileNetV4** leaf identification ([CV integration spec](CV-INTEGRATION-SPEC.md)).
 
 ## 2. Mobile API Endpoints
 
@@ -46,9 +46,9 @@ Synced per `mobile_user` account across devices:
 - `GET /api/mobile/sightings/mine` — list authenticated user's own submitted sightings and simplified public status (`Pending review` / `Approved` / `Not accepted`).
 
 ## 3. Leaf Identification Boundary (v1)
-- **Runs on the phone after model training:** Planned backbone is **MobileNetV4** running on-device. The backend API does **not** expose a leaf-classification inference endpoint in v1.
-- Mobile app identifies leaves offline/on-device, then optionally attaches the predicted `matchedPlantId` label when submitting a sighting.
-- **`(open)`** MobileNetV4 variant, training framework, export format (e.g., LiteRT/TFLite, ONNX, CoreML), size/packaging, label-to-`plants` key mapping, confidence threshold, and toxic lookalike rules are queued for discussion with the Computer Vision engineer — see [CV-HANDOFF-QUESTIONS.md](CV-HANDOFF-QUESTIONS.md).
+- **Runs on the phone after model training:** **MobileNetV4** bundled on-device (`.tflite` default / `.onnx` alt, `<= 25 MB`). The backend API does **not** expose a leaf-classification inference endpoint in v1.
+- Mobile app identifies leaves offline/on-device, then optionally attaches the predicted `matchedPlantId` (resolved from the immutable `slug` in `labels.json`) when submitting a sighting.
+- Full non-negotiable contract, deliverables (`labels.json`, `model_config.json`, `evaluation_report.md`), confidence thresholds (`0.75` / `0.50`), and toxic lookalike safety rules live in [CV-INTEGRATION-SPEC.md](CV-INTEGRATION-SPEC.md).
 
 ## 4. Security & Edge Cases
 - Registration always forces `role: 'mobile_user'` regardless of payload fields.
@@ -59,7 +59,7 @@ Synced per `mobile_user` account across devices:
 - Sync endpoints read **only** `releaseItems` from the active live release (`BE-05`).
 
 ## 5. Open Decisions
-- **`(open)` Leaf-ID model format, hosting & label mapping:** Deferred until meeting with the Computer Vision engineer — tracked in [CV-HANDOFF-QUESTIONS.md](CV-HANDOFF-QUESTIONS.md). *(Saved plants storage is decided: MongoDB `savedPlants`.)*
+- None blocking `BE-07` — both server-side `savedPlants` and the v1 **MobileNetV4** on-device contract ([CV-INTEGRATION-SPEC.md](CV-INTEGRATION-SPEC.md)) are decided.
 
 ## 6. Acceptance Criteria & Verification
 - `POST /api/mobile/auth/register` with `{ role: 'super_admin' }` still creates a `mobile_user`.
