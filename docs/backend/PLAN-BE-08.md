@@ -39,6 +39,11 @@ Implement the safe, staged Excel bulk-import pipeline for occurrence data export
   - **GBIF export columns:** e.g. `species` / `scientificName`, `stateProvince`, `locality`, `decimalLatitude`, `decimalLongitude`, `year`, `datasetKey` / `institutionCode`.
   - **iNaturalist export columns:** e.g. `scientific_name`, `place_state_name`, `place_guess`, `latitude`, `longitude`, `observed_on`, `id`.
   - **GeoFlora template:** explicit columns matching `Plant`, `Latitude`, `Longitude`, `Province`, `NamedPlace`, `Year`, `Source`, `Confidence`.
+- **Botanical synonym mapping (PITAHC 10 core herbs):** Map common GBIF/iNaturalist taxonomic synonyms to the canonical `plants.scientificName` so valid rows are not dropped during import:
+  - *Cassia alata* → *Senna alata* (`akapulko`)
+  - *Combretum indicum* → *Quisqualis indica* (`niyog-niyogan`)
+  - *Ehretia microphylla* → *Carmona retusa* (`tsaang-gubat`)
+  - *Mentha × villosa* / *Mentha arvensis* → *Mentha cordifolia* (`yerba-buena`) *(flag for Admin confirmation when uncertain)*
 - **Coordinate validation, province resolution & PII stripping:**
   1. Parse `decimalLatitude`/`decimalLongitude` (GBIF) or `latitude`/`longitude` (iNaturalist) into GeoJSON `Point` (`[lng, lat]`). Reject out-of-range values (`lat` outside `[-90, 90]`, `lng` outside `[-180, 180]`) as row errors; flag points outside the Philippine bounding box as warnings for Admin review.
   2. Match `stateProvince` / `province` string against `provinces.name` and `provinces.aliases[]` (case-insensitive normalized), or derive `provinceId` from the point when boundary data is loaded *(flag for manual province selection if missing)*.

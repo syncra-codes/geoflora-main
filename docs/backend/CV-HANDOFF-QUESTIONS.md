@@ -36,9 +36,19 @@
    - Can we agree on a **permanent, unchanging key** per species (such as `slug`, `scientificName`, or a dedicated immutable `cvClassId` field + versioned `labels.json`)?
    - *Why it matters:* If someone edits a plant's common name in the Admin portal later, the trained model must never point to the wrong species.
 
-4. **Exact species list for v1**
-   - Which exact Philippine medicinal flora species are included in the v1 training dataset (exact scientific names)?
-   - *Why it matters:* So `server/scripts/seed.js` (`BE-01`) seeds matching catalog records and every trained label has a real plant profile behind it.
+4. **Mandatory v1 species list (PITAHC 10 herbs) & any extras**
+   - GeoFlora's **non-negotiable core target set** comes from the [PITAHC Directory of Herbs](https://pitahc.gov.ph/herbs-directory/) (exact canonical `slug`s below must match `server/scripts/seed.js` and MobileNetV4 labels):
+     1. `bawang` — Bawang / Garlic (*Allium sativum*)
+     2. `sambong` — Sambong / Ngai camphor (*Blumea balsamifera*)
+     3. `tsaang-gubat` — Tsaang-gubat / Wild tea (*Carmona retusa*)
+     4. `ampalaya` — Ampalaya / Bitter melon (*Momordica charantia*)
+     5. `yerba-buena` — Yerba buena / Mint (*Mentha cordifolia*)
+     6. `ulasimang-bato` — Ulasimang bato (Pansit-pansitan) / Shiny bush (*Peperomia pellucida*)
+     7. `bayabas` — Bayabas / Guava (*Psidium guajava*)
+     8. `akapulko` — Akapulko / Ringworm bush (*Senna alata*)
+     9. `lagundi` — Lagundi / Five-leaved chaste tree (*Vitex negundo*)
+     10. `niyog-niyogan` — Niyog-niyogan / Rangoon creeper (*Quisqualis indica*)
+   - *Confirm with CV engineer:* Are any **additional** species beyond these 10 (e.g., Tawa-tawa or toxic lookalikes like Oleander) also included in the v1 MobileNetV4 training set?
 
 5. **Confidence thresholds & unknown leaves**
    - What minimum confidence score counts as a reliable match (e.g., `>= 75%`)?
@@ -63,7 +73,7 @@
 | 1 | Model format & runtime | MobileNetV4 *(confirm framework & export format)* | Mobile inference package | — |
 | 2 | Model size & delivery (bundled vs download) | *(confirm MobileNetV4 variant & INT8/FP16 size)* | App binary vs versioned asset hosting | — |
 | 3 | Label ↔ MongoDB `plants` key | *(pending)* | Add `cvClassId` / `labels.json` contract if needed | — |
-| 4 | Exact v1 species list | *(pending)* | Update `server/scripts/seed.js` plant entries | — |
+| 4 | Exact v1 species list | 10 PITAHC herbs mandatory (`pitahc.gov.ph/herbs-directory/`); confirm any extras | Seed all 10 + any confirmed extras in `server/scripts/seed.js` | — |
 | 5 | Confidence threshold & top-K | *(pending)* | Mobile scan UI + fallback sighting submission | — |
 | 6 | Toxic lookalike handling | *(pending)* | Mobile warning banner rules | — |
 | 7 | Input specs & v2 retraining export | *(pending)* | Confirm `BE-09` WebP resolution & future export script | — |

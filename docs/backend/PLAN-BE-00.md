@@ -30,6 +30,22 @@ The GeoFlora backend is a **single Node.js and Express REST API** backed by a **
 - **Enforced review workflow:** Move catalog entries and crowd sightings through controlled server-side transitions (`Draft` → `Published`) with immutable audit logging.
 - **Weak-connection mobile support:** Provide registered mobile accounts, sighting submission, and versioned catalog payloads so the mobile app caches data locally and refreshes only when the live release version changes.
 
+### Target Species Baseline (Non-Negotiable — PITAHC 10 Herbs)
+Source: [PITAHC Directory of Herbs](https://pitahc.gov.ph/herbs-directory/). These **10 scientifically validated Philippine medicinal herbs** are the mandatory core catalog and MobileNetV4 baseline. Additional medicinal or toxic species (e.g., Tawa-tawa, Oleander) may be added alongside this core set.
+
+| # | Canonical `slug` | Filipino / Tagalog Name | English Name | Scientific Name |
+| :---: | --- | --- | --- | --- |
+| 1 | `bawang` | Bawang | Garlic | *Allium sativum* |
+| 2 | `sambong` | Sambong | Ngai camphor | *Blumea balsamifera* |
+| 3 | `tsaang-gubat` | Tsaang-gubat | Wild tea | *Carmona retusa* |
+| 4 | `ampalaya` | Ampalaya | Bitter melon | *Momordica charantia* |
+| 5 | `yerba-buena` | Yerba buena | Mint | *Mentha cordifolia* |
+| 6 | `ulasimang-bato` | Ulasimang bato (Pansit-pansitan) | Shiny bush | *Peperomia pellucida* |
+| 7 | `bayabas` | Bayabas | Guava | *Psidium guajava* |
+| 8 | `akapulko` | Akapulko | Ringworm bush | *Senna alata* |
+| 9 | `lagundi` | Lagundi | Five-leaved chaste tree | *Vitex negundo* |
+| 10 | `niyog-niyogan` | Niyog-niyogan | Rangoon creeper | *Quisqualis indica* |
+
 ### Out of Scope for v1
 - Separate CDN or S3/R2/Cloudinary media infrastructure (MongoDB GridFS `media` bucket is used for v1).
 - Live external API polling against GBIF or iNaturalist (tabular Excel imports into staging are used first).

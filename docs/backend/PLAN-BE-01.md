@@ -19,7 +19,7 @@ Establish the layered Express architecture, local MongoDB connection, Vite `/api
 | Client dev proxy | `client/vite.config.js` has no proxy | Proxy `/api` → `http://localhost:5000` so portal talks to local API seamlessly |
 | Error handling | Basic `error.middleware.js` | Consistent JSON error envelope `{ error: { code, message, details? } }` and centralized `404` handler |
 | Packages | `express`, `mongoose`, `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv`, `multer` (`^1.4.5-lts.1`) | Add `helmet`, `express-rate-limit`, `cookie-parser`, `nodemailer`, `sharp`, spreadsheet parser (`xlsx` or `exceljs`), validation library (`zod`), `jest`, `supertest`, `cross-env`; review/upgrade `multer` if needed |
-| Seeding | None | Idempotent `server/scripts/seed.js` creating initial `super_admin`, sample Verifier, provinces, sources, sample plants, safety warnings, and baseline release |
+| Seeding | None | Idempotent `server/scripts/seed.js` creating initial `super_admin`, sample Verifier, provinces, sources (including PITAHC Directory of Herbs), **all 10 non-negotiable PITAHC herbs** (listed in [PLAN-BE-00](PLAN-BE-00.md)), at least 1 toxic sample plant (e.g., Oleander) for `isToxic` safety testing, safety warnings, and baseline release |
 
 ## 3. Technical Design
 
