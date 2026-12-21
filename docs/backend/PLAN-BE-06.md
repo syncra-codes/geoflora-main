@@ -59,7 +59,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - `GET /api/portal/verifier/history` — Verifier's own past review decisions.
 
 ## 4. Processes & Operations
-- **Direct replacement mapping for `client/`:** each endpoint mirrors the existing preview routes (`/admin`, `/catalog`, `/admin/sources`, `/admin/review`, `/admin/publish`, `/admin/accounts`, `/super-admin/accounts`, `/verification/*`), enabling incremental swap-out of `localStorage` helpers.
+- **Direct replacement mapping for `client/`:** each endpoint mirrors the existing preview routes (`/admin`, `/catalog`, `/admin/sources`, `/admin/review`, `/admin/publish`, `/admin/accounts`, `/super-admin/accounts`, `/verification/*`), enabling incremental swap-out of `localStorage` helpers — see [PLAN-BE-11](PLAN-BE-11.md) for the full `geoflora:*` storage-to-API matrix and missing FE screens (`/admin/gis`, `/admin/imports`, dynamic routes).
 - **No direct edit for Verifiers:** Verifier routes return read-only projections and expose no `PUT`/`PATCH`/`DELETE` handlers for plants, sources, or records.
 - **UI copy alignment note:** Existing staff preview screens ([`client/src/pages/admin-workflow/GisReview.jsx`](../../client/src/pages/admin-workflow/GisReview.jsx) and [`client/src/pages/verifier/VerifierWorkflow.jsx`](../../client/src/pages/verifier/VerifierWorkflow.jsx)) still display legacy text stating no precise coordinates are stored; update that copy when connecting those views to these endpoints.
 - **Locked-while-in-review rule:** Admin edit endpoints reject mutations (`409 LOCKED_IN_REVIEW`) when an item is in `in_verifier_review`.

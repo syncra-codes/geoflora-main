@@ -56,7 +56,7 @@ One focused suite per API group confirming happy paths, basic validation errors,
 - **CI integration (optional follow-up):** Extend `.github/workflows/web-validation.yml` with a MongoDB service container once backend modules begin landing in `dev`.
 
 ## 5. Multi-Client Local Integration Runbook
-Manual end-to-end verification against the **same local Express API** before capstone demo sign-off:
+Manual end-to-end verification against the **same local Express API** before capstone demo sign-off (see [PLAN-BE-11](PLAN-BE-11.md) for phased `client/` and `public-site/` wiring prerequisites):
 1. Start local MongoDB and run `node server/scripts/seed.js` (confirm repeatability).
 2. Start `npm run dev:server` (port `5000`), `npm run dev:client` (port `5173`, proxying `/api`), and `npm run dev --prefix public-site`.
 3. **Staff Portal flow:** Sign in as `super_admin` (Admin) → create/edit plant → link source → send to Verifier → sign out → sign in as `admin` (Verifier) → add comment → approve entry → sign out → sign in as Admin → publish `v1.1.0`.

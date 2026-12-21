@@ -96,6 +96,7 @@ Work through one module per branch (`feat/backend/<module-slug>` or `chore/backe
 | 8 | [PLAN-BE-08](PLAN-BE-08.md) | Data Import Pipeline (Excel Staging) | `importBatches` staging workflow, GBIF/iNaturalist column mapping, validated GeoJSON `Point` + `provinceId` persistence, observer PII stripping, duplicate checks | BE-02, BE-04, BE-06 | `feat/backend/import-pipeline` | Planned |
 | 9 | [PLAN-BE-09](PLAN-BE-09.md) | Media (GridFS Images) & Email Notification Services | `multer` memory upload + optional EXIF GPS read + metadata strip + `sharp` WebP stored in MongoDB GridFS (`/api/media/:fileId`), `nodemailer` SMTP notifications | BE-01, BE-03, BE-04 | `feat/backend/media-and-email` | Planned |
 | 10 | [PLAN-BE-10](PLAN-BE-10.md) | Automated Testing, QA & Integration Runbook | Jest + Supertest harness, route-group smoke tests, workflow/release/RBAC/anonymity/GridFS rule tests, local multi-client QA runbook | BE-01..09 | `test/backend/api-test-suite` | Planned |
+| 11 | [PLAN-BE-11](PLAN-BE-11.md) | Frontend Integration & Gap Plan (`client/` & `public-site/`) | Phased cutover from `geoflora:*` browser storage and static JSON to live APIs, HTTP client & `ProtectedRoute`, missing FE gap tracker (`/admin/gis`, `/admin/imports`, dynamic routes, `public-site` live pins) | BE-01..09 (phased) | `feat/web/backend-integration-<phase>` | Planned |
 
 *(Note: `PLAN-BE-09` media/email services can be built in parallel with `PLAN-BE-07` or `PLAN-BE-08` once `BE-04` is merged. Baseline Jest/Supertest setup can start in `BE-01` and expand with each module, with `BE-10` closing the full rule coverage and multi-client runbook.)*
 
@@ -116,7 +117,7 @@ The repository currently includes a minimal Express scaffold that predates the D
 | `client/vite.config.js` | React plugin only; no `/api` proxy | Add local dev proxy forwarding `/api` to `http://localhost:5000` | BE-01 |
 | `server/package.json` | Missing `helmet`, `express-rate-limit`, `nodemailer`, `sharp`, spreadsheet parser, `jest`, `supertest`, validation lib; `test` script is a stub | Add required dependencies and Jest/Supertest test scripts | BE-01, BE-10 |
 
-> **Frontend copy note:** Two existing staff UI preview screens ([`client/src/pages/admin-workflow/GisReview.jsx`](../../client/src/pages/admin-workflow/GisReview.jsx) and [`client/src/pages/verifier/VerifierWorkflow.jsx`](../../client/src/pages/verifier/VerifierWorkflow.jsx)) still display legacy copy stating that no precise coordinates are stored or displayed. Update that UI copy when wiring those screens to the live backend API (`BE-06`).
+> **Frontend copy & gap note:** Two existing staff UI preview screens ([`client/src/pages/admin-workflow/GisReview.jsx`](../../client/src/pages/admin-workflow/GisReview.jsx) and [`client/src/pages/verifier/VerifierWorkflow.jsx`](../../client/src/pages/verifier/VerifierWorkflow.jsx)) still display legacy copy stating that no precise coordinates are stored or displayed. See [PLAN-BE-11](PLAN-BE-11.md) for the complete `client/` and `public-site/` wiring matrix and missing/incomplete frontend component tracker (`/admin/gis`, `/admin/imports`, dynamic routes, `output: "export"` constraints).
 
 ---
 
@@ -132,6 +133,9 @@ Track every unresolved `(open)` item here so decisions are recorded before block
 | 4 | **SMTP provider & free-plan limits** | Brevo / Resend / Gmail SMTP / Mailtrap (local dev) and daily/monthly caps | [PLAN-BE-09](PLAN-BE-09.md) | `(open)` |
 | 5 | **Image storage** | MongoDB GridFS (`media` bucket, WebP via `sharp`) for v1; keep `media.service.js` swappable for post-capstone cloud object storage (S3/R2/Cloudinary) if needed | [PLAN-BE-09](PLAN-BE-09.md) | **Decided (MongoDB GridFS for v1)** |
 | 6 | **JWT access & refresh lifetimes** | e.g., 15 min access + 7 d refresh (portal), 30 min + 30 d (mobile) | [PLAN-BE-03](PLAN-BE-03.md) | `(open)` |
+| 7 | **`public-site/` dynamic plant routing vs `output: "export"`** | Static export with client-side fetch/query fallback vs Next.js server/ISR mode when hosted | [PLAN-BE-11](PLAN-BE-11.md) | `(open)` |
+| 8 | **Account route consolidation** | Unify `/admin/accounts/*` and `/super-admin/accounts/*` under `super_admin` (Admin) vs keep alias/redirect | [PLAN-BE-11](PLAN-BE-11.md) | `(open)` |
+| 9 | **Authenticated `<img src="/api/media/:fileId">` for `restricted` media** | Same-origin `HttpOnly` cookie over Vite `/api` proxy (recommended) vs blob fetch / signed URL | [PLAN-BE-11](PLAN-BE-11.md) | `(open)` |
 
 ---
 
@@ -158,7 +162,7 @@ Track every unresolved `(open)` item here so decisions are recorded before block
 - Start the API (`npm run dev:server`) and staff portal (`npm run dev:client`) together so Vite proxies `/api/*` without cross-origin friction.
 
 ### 7.3 Cross-Client Contract Handoff
-- Every route group PR documents exact request/response shapes, status codes, and error codes so the three client teams (Public Website, Staff Portal, Mobile App) can replace their browser-local preview state (`localStorage` / `sessionStorage`) module by module without guesswork.
+- Every route group PR documents exact request/response shapes, status codes, and error codes so the three client teams (Public Website, Staff Portal, Mobile App) can replace their browser-local preview state (`localStorage` / `sessionStorage`) module by module without guesswork — tracked end-to-end for `client/` and `public-site/` in [PLAN-BE-11](PLAN-BE-11.md).
 - Breaking response changes to `/api/public/*`, `/api/portal/*`, or `/api/mobile/*` must be flagged in the PR `Dependencies` and `Notes` sections.
 
 ---

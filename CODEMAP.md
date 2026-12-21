@@ -49,7 +49,7 @@ geoflora-web-backend/
 │   ├── backend/
 │   │   ├── PLAN-B-00.md    # Legacy empty placeholder (retained)
 │   │   ├── PLAN-BE-00.md   # Master backend plan, role matrix, open decisions & module index
-│   │   └── PLAN-BE-01..10.md # Modular backend plans (foundation, models, auth, workflow, releases, portal, mobile, imports, media/email, testing)
+│   │   └── PLAN-BE-01..11.md # Modular backend plans (foundation, models, auth, workflow, releases, portal, mobile, imports, media/email, testing, frontend integration)
 │   └── frontend/PLAN-F-00.md
 │
 ├── CODEMAP.md              # This file — codebase structure index

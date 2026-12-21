@@ -44,6 +44,7 @@ All Public API endpoints are **read-only (`GET`)**, require **no login**, apply 
 - Empty live release fallback: if no release has `isLive: true` yet, Public API returns empty arrays (`{ data: [], meta: { total: 0 } }`) and `release: null` rather than falling back to draft collections.
 - Editing a plant after publication creates/updates a mutable draft in `plants` while `releaseItems` continues serving the previously published snapshot until the next approved release.
 - Cache header hint: include `ETag` or `X-GeoFlora-Release: <version>` header so the public website and mobile app can detect new releases cheaply.
+- Frontend cutover tracking: see [PLAN-BE-11](PLAN-BE-11.md) for switching `public-site/` from static `preview-data.ts` (`output: "export"`) to `/api/public/*` and `/api/media/:fileId`.
 
 ## 5. Security & Edge Cases
 - Never query `plants`, `records`, or `sightings` directly inside `/api/public/*` controllers.
