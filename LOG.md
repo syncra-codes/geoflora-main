@@ -59,6 +59,15 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-21 PHT — Enforce strict CI guardrails, typecheck, and web integrity checks
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Chore / CI
+* **Branch / Commit Ref:** `chore/web/strict-ci-guardrails`
+* **Summary:** Expanded `.github/workflows/web-validation.yml` with `concurrency` cancellation, a `repo-guardrails` job (`scripts/ci-guardrails.mjs`) enforcing Syncra branch/commit/PR-template rules, secret & forbidden-file blocking, conflict/whitespace checks, AI trailer blocking, and non-blocking high-collision shared-file/stale-branch advisories; upgraded `build-and-lint` with `--max-warnings=0`, `public-site/` TypeScript typecheck, and `scripts/verify-web-integrity.mjs --require-dist` checking core routes, `AccountMenu` links, `vercel.json` rewrites, and `dist-web/` bundle outputs. Added `check:pr` and `check:web` scripts in root `package.json` and documented them in `INSTRUCTIONS.md` and `CODEMAP.md`.
+* **Files Changed:** `.github/workflows/web-validation.yml`, `scripts/ci-guardrails.mjs`, `scripts/verify-web-integrity.mjs`, `package.json`, `INSTRUCTIONS.md`, `CODEMAP.md`, `LOG.md`.
+* **Validation:** Verified locally with `npm run lint --prefix client -- --max-warnings=0`, `npm run check:web`, `git diff --check`, and `npm run check:pr`; full `public-site` strict lint, `typecheck`, `build:web`, and `--require-dist` integrity check run in GitHub Actions.
+
 ### 2026-12-20 PHT — AD/VR Account menu and AD-4.2 source no-results
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt) / Dwayne (cwossant)

@@ -82,3 +82,24 @@ Every pull request must use [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_RE
 3. Read all review comments, reply to every comment with a fix or question, and push fixes as new commits on the same branch.
 4. If `dev` has moved ahead and your branch has conflicts, run `git pull origin dev`, resolve conflicts locally, re-test, and push.
 5. **After merging:** Once a module branch is merged into `dev`, switch to `dev`, pull the latest changes, and delete the merged module branch locally and remotely.
+
+### Automated CI Guardrails (`.github/workflows/web-validation.yml`)
+
+Every PR targeting `dev` runs two jobs automatically (outdated runs are canceled on new pushes):
+
+1. **`repo-guardrails` (`npm run check:pr`):**
+   - Validates branch naming (`<type>/<platform>/<short-description>`), Conventional Commit subjects, and full Syncra PR template headings.
+   - Blocks `.env` secrets, private keys, `node_modules/`, `dist-web/`, `server/uploads/`, whitespace/conflict formatting errors (`git diff --check`), unresolved conflict markers, and AI `Co-Authored-By` trailers.
+   - Posts non-blocking advisories when a PR is behind `origin/dev` or edits high-collision shared files (`client/src/App.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/components/AccountMenu.jsx`, `client/src/components/staff.css`, `LOG.md`, `CODEMAP.md`).
+2. **`build-and-lint`:**
+   - Runs warning-free ESLint (`--max-warnings=0`) on `client/` and `public-site/`.
+   - Runs TypeScript typecheck on `public-site/` (`npm run typecheck --prefix public-site`).
+   - Builds the combined website (`npm run build:web`) and verifies core routes, `AccountMenu` links, `vercel.json` rewrites, and `dist-web/` outputs (`npm run check:web -- --require-dist`).
+
+Before pushing, contributors and agents should run:
+- `npm run lint --prefix client -- --max-warnings=0`
+- `npm run lint --prefix public-site -- --max-warnings=0`
+- `npm run typecheck --prefix public-site`
+- `npm run build:web`
+- `npm run check:web`
+- `npm run check:pr`
