@@ -7,7 +7,23 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: web-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  repo-guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run PR & repository guardrails
+        run: node scripts/ci-guardrails.mjs
+
   build-and-lint:
     runs-on: ubuntu-latest
     steps:
@@ -19,9 +35,13 @@ jobs:
         run: npm ci --prefix client --workspaces=false
       - name: Install public site
         run: npm ci --prefix public-site --workspaces=false
-      - name: Lint staff client
-        run: npm run lint
-      - name: Lint public site
-        run: npm run lint --prefix public-site
+      - name: Lint staff client (strict)
+        run: npm run lint --prefix client -- --max-warnings=0
+      - name: Lint public site (strict)
+        run: npm run lint --prefix public-site -- --max-warnings=0
+      - name: Typecheck public site
+        run: npm run typecheck --prefix public-site
       - name: Build combined website
         run: npm run build:web
+      - name: Verify web routes & combined bundle integrity
+        run: node scripts/verify-web-integrity.mjs --require-dist
