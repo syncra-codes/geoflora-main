@@ -1,0 +1,88 @@
+# PLAN-BE-01 — Foundation, Architecture, Local Environment & Seeding
+
+> - **Master Plan:** [PLAN-BE-00](PLAN-BE-00.md)
+> - **Module ID:** `BE-01`
+> - **Dependencies:** None (first module)
+> - **Suggested Branch:** `chore/backend/foundation-and-seed`
+> - **Status:** Planned
+
+---
+
+## 1. Scope & Goals
+Establish the layered Express architecture, local MongoDB connection, Vite `/api` proxy, shared error format, required packages, environment template, and repeatable seed script so every subsequent backend module builds on a clean, testable baseline.
+
+## 2. Current State vs Target Changes
+| Area | Current State | Target State |
+| --- | --- | --- |
+| Entry point | `server/server.js` creates Express app and calls `app.listen()` inline | Split `server/app.js` (exports configured Express `app` for Supertest) from `server/server.js` (connects DB and starts listening) |
+| Database | No Mongoose connection helper | `server/config/db.js` connects to local MongoDB via `MONGODB_URI` with clean startup/shutdown handling |
+| Client dev proxy | `client/vite.config.js` has no proxy | Proxy `/api` → `http://localhost:5000` so portal talks to local API seamlessly |
+| Error handling | Basic `error.middleware.js` | Consistent JSON error envelope `{ error: { code, message, details? } }` and centralized `404` handler |
+| Packages | `express`, `mongoose`, `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv`, `multer` | Add `helmet`, `express-rate-limit`, `nodemailer`, `sharp`, spreadsheet parser (`xlsx` or `exceljs`), validation library (`zod`), `jest`, `supertest` |
+| Seeding | None | Idempotent `server/scripts/seed.js` creating initial `super_admin`, sample Verifier, provinces, sources, sample plants, safety warnings, and baseline release |
+
+## 3. Technical Design
+
+### 3.1 Layered Directory Structure
+```text
+server/
+├── config/          # index.js (env parsing & defaults), db.js (Mongoose connect)
+├── controllers/     # Thin HTTP handlers (parse input → call service → format response)
+├── middleware/      # auth, rbac, validate, rateLimit, exif, error, notFound
+├── models/          # Mongoose schemas (BE-02)
+├── routes/          # public/, portal/, mobile/ route groups
+├── services/        # Business logic (workflow, releases, import, audit, email, media)
+├── scripts/         # seed.js (idempotent), reset-dev.js (local dev/test only)
+├── tests/           # Jest + Supertest suites (BE-10)
+├── uploads/         # Local media output (.gitignored)
+├── app.js           # Express app factory (no listen)
+└── server.js        # DB bootstrap + app.listen(PORT)
+```
+
+### 3.2 Standard Response & Error Format
+- Success responses return explicit resource objects or `{ data, meta }` for paginated lists (`page`, `limit`, `total`).
+- Error responses use one consistent shape across every API group:
+  ```json
+  {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Human-readable explanation.",
+      "details": [{ "field": "email", "message": "Enter a valid email address." }]
+    }
+  }
+  ```
+
+### 3.3 Environment Variables (`.env.example`)
+Keep real secrets out of Git. Document placeholders in `.env.example`:
+- `PORT=5000`
+- `NODE_ENV=development`
+- `MONGODB_URI=mongodb://127.0.0.1:27017/geoflora` (local MongoDB first)
+- `MONGODB_URI_TEST=mongodb://127.0.0.1:27017/geoflora_test`
+- `CORS_ORIGIN=http://localhost:5173`
+- `JWT_ACCESS_SECRET=` / `JWT_REFRESH_SECRET=`
+- `JWT_ACCESS_TTL=` / `JWT_REFRESH_TTL=` *(see `(open)` in BE-03)*
+- `SEED_ADMIN_EMAIL=` / `SEED_ADMIN_PASSWORD=` / `SEED_ADMIN_NAME=`
+- `SMTP_HOST=` / `SMTP_PORT=` / `SMTP_USER=` / `SMTP_PASS=` / `SMTP_FROM=` *(BE-09)*
+- `UPLOAD_DIR=./uploads` *(BE-09)*
+
+## 4. Processes & Operations
+- **Local startup:** start local MongoDB → run `npm run seed --prefix server` (safe to rerun) → run `npm run dev:server` and `npm run dev:client`.
+- **Uploads & env hygiene:** ensure `server/uploads/` and `.env` / `server/.env` are ignored in `.gitignore`.
+- **Request flow rule:** route → middleware (`auth`, `rbac`, `validate`, `rateLimit`) → controller → service → model. Controllers never contain raw Mongoose aggregation or business state rules.
+
+## 5. Security & Edge Cases
+- Fail fast on startup if required secrets (`MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`) are missing in non-test mode.
+- Never log secrets, raw passwords, or full Authorization headers.
+- Do not expose stack traces in error responses when `NODE_ENV === 'production'`.
+- Guard `reset-dev.js` so it refuses to run if `NODE_ENV === 'production'` or the DB URI is not local.
+
+## 6. Open Decisions
+- None blocking BE-01 directly (choice between `zod` vs `joi` and `xlsx` vs `exceljs` can be finalized in the BE-01 PR).
+
+## 7. Acceptance Criteria & Verification
+- `server/app.js` exports `app` without binding a port; `GET /health` responds `200` with `{ status: 'ok', service: 'geoflora-api' }`.
+- Unknown routes return `404` using the standard error envelope.
+- `server/config/db.js` connects to local MongoDB cleanly and exits gracefully on `SIGINT`/`SIGTERM`.
+- `client/vite.config.js` proxies `/api` to `http://localhost:5000`.
+- `node server/scripts/seed.js` succeeds twice in a row with zero duplicate records.
+- Jest + Supertest smoke test confirms `GET /health` and `404` envelope pass.

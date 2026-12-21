@@ -1,0 +1,168 @@
+# PLAN-BE-00 — GeoFlora Backend Master Plan
+
+> - **Document Type:** Master Backend Plan & Module Index
+> - **Repository:** `syncra-codes/geoflora-main` (`server/`)
+> - **Author / Owner:** Kyle Zoleta (`PastelSalt`)
+> - **Status:** Draft — Planning baseline (`2026-12-21 PHT`)
+> - **Detailed Design Reference:** Unified Web Plan (FE + BE), sections 10–15
+> - **Tentative Schedule Source:** Dec 5 meeting minutes (dates remain tentative until sprint confirmation)
+> - **Open Items Convention:** Anything marked **`(open)`** has not been formally decided yet and must be resolved before its blocking module is implemented.
+
+---
+
+## 1. Overview, Goals & Scope
+
+The GeoFlora backend is a **single Node.js and Express REST API** backed by a **local MongoDB database** serving three distinct clients:
+
+1. **Public website** (`public-site/`) — read-only catalog, map, sources, and safety warnings; no login.
+2. **Staff portal** (`client/`) — Admin and Verifier workspaces for authoring, review, GIS records, imports, accounts, releases, and audit logs.
+3. **Mobile app** — registered user accounts, crowd sighting submission, and versioned offline-resilient catalog sync.
+
+### Core Goals
+- **Run locally first:** Express on the developer machine, local MongoDB instance, and a Vite `/api` proxy in `client/vite.config.js`. No cloud hosting yet.
+- **Strict live-release isolation:** The public site and public catalog endpoints read **only** from the active live release snapshot, so drafts, rejected items, and unreviewed changes never leak to visitors.
+- **Enforced review workflow:** Move catalog entries and crowd sightings through controlled server-side transitions (`Draft` → `Published`) with immutable audit logging.
+- **Weak-connection mobile support:** Provide registered mobile accounts, sighting submission, and versioned catalog payloads so the mobile app caches data locally and refreshes only when the live release version changes.
+
+### Out of Scope for v1
+- Cloud deployment, managed database hosting, or CDN media infrastructure (local runtime only for now).
+- Live external API polling against GBIF or iNaturalist (tabular Excel imports into staging are used first).
+- Server-hosted leaf-identification ML inference (training runs separately; inference is targeted on-device).
+- Public self-registration or publicly linked login addresses for the staff portal.
+
+---
+
+## 2. Roles & Access Matrix
+
+Per the Dec 5 meeting minutes, **technical role values** in the database and API are renamed while **screen labels** stay familiar to users:
+
+| Technical Role (`users.role`) | Screen Label | Primary Capabilities |
+| --- | --- | --- |
+| `super_admin` | **Admin** | Prepare catalog entries, manage geoinformation & province records, manage staff accounts, run Excel imports, publish/rollback releases, manage shared warning templates, read activity logs. |
+| `admin` | **Verifier** | Read-only review queues for catalog entries and GIS records, leave comments, approve or request changes/reject, review crowd sightings `(open: who approves sightings)`, manage own password & request credential changes. Cannot edit catalog data directly. |
+| `mobile_user` | *(none — app account)* | Register/log in/out in mobile app, view profile, view live catalog & map, save plants `(open: server vs phone-only)`, submit crowd sightings. |
+| *(unauthenticated)* | Public visitor | Read-only access to live published catalog, plant details (with sources & Toxic Plant flag), province map counts, sources list, and safety warnings text. No registration or login. |
+
+### Account Provisioning Rules
+- Staff accounts (`super_admin` and `admin`) are created **only** via the seed script (for the initial `super_admin`) or by an authenticated `super_admin` through Account Management.
+- The staff portal has **no public sign-up** and **no linked login URL** from the public website.
+- An Admin (`super_admin`) **cannot edit their own display name** so audit log history stays accurate.
+- The **last active `super_admin`** cannot be disabled.
+
+---
+
+## 3. High-Level Architecture
+
+```text
+  Public Website (read-only)   Staff Portal (Admin/Verifier)   Mobile App (offline-ready)
+            │                            │ (Vite /api proxy)              │
+            ▼                            ▼                                ▼
+  ┌────────────────────────────────────────────────────────────────────────────────┐
+  │                       Express API (`server/app.js`)                            │
+  │  Middleware: helmet · CORS (local) · JSON parser · rate-limit · validation     │
+  │              auth (JWT) · RBAC · EXIF strip · error format                     │
+  ├────────────────────┬──────────────────────────┬────────────────────────────────┤
+  │  /api/public/*     │  /api/portal/*           │  /api/mobile/*                 │
+  │  (live release)    │  auth · admin · verifier │  auth · catalog · sightings    │
+  ├────────────────────┴──────────────────────────┴────────────────────────────────┤
+  │  Services: Workflow · Releases · Import (staging) · Audit Log · Email · Media  │
+  ├────────────────────────────────────────────────────────────────────────────────┤
+  │  Mongoose Models (`server/models/`)  →  Local MongoDB (`MONGODB_URI`)          │
+  └────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Target Libraries
+- **Core runtime:** `express`, `mongoose`, `dotenv`, `cors` (already installed).
+- **Security & auth:** `bcryptjs`, `jsonwebtoken` (already installed), plus `helmet`, `express-rate-limit`, and a request validation library (`zod` or `joi`, decided in `PLAN-BE-01`).
+- **Services:** `multer` (already installed), `sharp` (image resizing/compression), `nodemailer` (SMTP email), `xlsx` / spreadsheet parser (Excel import staging).
+- **Testing:** `jest`, `supertest`.
+
+---
+
+## 4. Module Plan Index & Build Order
+
+Work through one module per branch (`feat/backend/<module-slug>` or `chore/backend/...`) against `dev`. Each module plan is self-contained so work can proceed incrementally without implementing everything at once.
+
+| Order | Plan | Module | Key Deliverables | Depends On | Suggested Branch | Status |
+| :---: | --- | --- | --- | --- | --- | --- |
+| 1 | [PLAN-BE-01](PLAN-BE-01.md) | Foundation, Architecture, Local Env & Seeding | Layered layout, `app.js` / `server.js` split, local MongoDB config, Vite `/api` proxy, `.env.example`, standard error format, idempotent seed script | — | `chore/backend/foundation-and-seed` | Planned |
+| 2 | [PLAN-BE-02](PLAN-BE-02.md) | Data Model & Province-Only Geospatial Rules | Mongoose schemas & indexes for all collections, migration away from legacy `2dsphere` coordinates, province-only privacy invariant | BE-01 | `feat/backend/data-models` | Planned |
+| 3 | [PLAN-BE-03](PLAN-BE-03.md) | Security, Authentication & RBAC | `bcryptjs`, JWT access/refresh tokens, auth/RBAC middleware, `helmet`, rate limiting, validation, `/api/portal/auth/*`, staff account guards | BE-01, BE-02 | `feat/backend/auth-and-rbac` | Planned |
+| 4 | [PLAN-BE-04](PLAN-BE-04.md) | Workflow Engine & Audit Log Service | `Draft → Published` state machine, role-gated transitions, server readiness checks, immutable `auditLogs` service & query API | BE-02, BE-03 | `feat/backend/workflow-and-audit` | Planned |
+| 5 | [PLAN-BE-05](PLAN-BE-05.md) | Releases, Version Control & Public API | Immutable snapshots, atomic live pointer, rollback, source-block guard, read-only `/api/public/*` (live release only) | BE-02, BE-04 | `feat/backend/releases-and-public-api` | Planned |
+| 6 | [PLAN-BE-06](PLAN-BE-06.md) | Portal API (Admin & Verifier Operations) | `/api/portal/admin/*` and `/api/portal/verifier/*` routes wired to workflow, accounts, sources, GIS records, settings, and audit log | BE-03, BE-04, BE-05 | `feat/backend/portal-api` | Planned |
+| 7 | [PLAN-BE-07](PLAN-BE-07.md) | Mobile API & Offline Catalog Sync | `/api/mobile/*` auth, versioned catalog sync, saved plants `(open)`, sighting submission, on-device leaf-ID boundary | BE-02, BE-03, BE-05 | `feat/backend/mobile-api` | Planned |
+| 8 | [PLAN-BE-08](PLAN-BE-08.md) | Data Import Pipeline (Excel Staging) | `importBatches` staging workflow, GBIF/iNaturalist tabular column mapping, coordinate-to-province resolution & discard, duplicate checks | BE-02, BE-04, BE-06 | `feat/backend/import-pipeline` | Planned |
+| 9 | [PLAN-BE-09](PLAN-BE-09.md) | Media (Images) & Email Notification Services | `multer` + EXIF strip + `sharp` local storage, `nodemailer` SMTP queue/retry notifications for review & account events | BE-01, BE-03, BE-04 | `feat/backend/media-and-email` | Planned |
+| 10 | [PLAN-BE-10](PLAN-BE-10.md) | Automated Testing, QA & Integration Runbook | Jest + Supertest harness, route-group smoke tests, workflow/release/RBAC rule tests, local multi-client QA runbook | BE-01..09 | `test/backend/api-test-suite` | Planned |
+
+*(Note: `PLAN-BE-09` media/email services can be built in parallel with `PLAN-BE-07` or `PLAN-BE-08` once `BE-04` is merged. Baseline Jest/Supertest setup can start in `BE-01` and expand with each module, with `BE-10` closing the full rule coverage and multi-client runbook.)*
+
+---
+
+## 5. Current `server/` Scaffold vs Target State
+
+The repository currently includes a minimal Express scaffold that predates the Dec 5 architecture decisions. The plans explicitly address these gaps:
+
+| Existing File | Current State | Gap / Required Change | Covered In |
+| --- | --- | --- | --- |
+| `server/server.js` | Calls `app.listen()` directly; mounts `/api/auth`, `/api/flora`, `/api/submissions`, `/api/gis`; no MongoDB connect or `helmet`/rate-limit | Split `app.js` from `server.js` for Supertest; connect local MongoDB; mount `/api/public`, `/api/portal`, `/api/mobile`; add security middleware | BE-01, BE-03 |
+| `server/models/User.js` | Legacy enum `['User', 'Conservationist', 'Admin']`, no status/display-name/refresh fields | Update to `['super_admin', 'admin', 'mobile_user']` plus status, password-reset flag, immutable Admin name rules, and token tracking | BE-02, BE-03 |
+| `server/models/Flora.js` | Stores `location` GeoJSON `Point` with `2dsphere` index; lacks workflow, sources, toxic flag, Tagalog/English fields | Remove coordinate storage; split into `plants`, `records` (province-only), `sources`, and `releases` snapshots | BE-02, BE-05 |
+| `server/models/Submission.js` | Stores `location` GeoJSON `Point` with `2dsphere` index; simple `pending/verified/rejected` enum | Replace with province-only `sightings` using the canonical workflow state machine; discard raw coordinates after lookup | BE-02, BE-04, BE-07 |
+| `server/controllers/*.js` | Stubs returning HTTP 501 | Replace progressively with thin controllers delegating to `services/` | BE-03..09 |
+| `server/middleware/exif.middleware.js` | Placeholder | Implement EXIF/GPS stripping + `sharp` pipeline before disk persistence | BE-09 |
+| `client/vite.config.js` | React plugin only; no `/api` proxy | Add local dev proxy forwarding `/api` to `http://localhost:5000` | BE-01 |
+| `server/package.json` | Missing `helmet`, `express-rate-limit`, `nodemailer`, `sharp`, spreadsheet parser, `jest`, `supertest`, validation lib; `test` script is a stub | Add required dependencies and Jest/Supertest test scripts | BE-01, BE-10 |
+
+---
+
+## 6. Consolidated Open Decisions Register
+
+Track every unresolved `(open)` item here so decisions are recorded before blocking PRs start:
+
+| # | Decision Topic | Options to Evaluate | Blocking Module | Status |
+| :---: | --- | --- | --- | --- |
+| 1 | **Saved plants storage** | Server-side collection (`savedPlants` synced across devices) vs local-only on the phone | [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-07](PLAN-BE-07.md) | `(open)` |
+| 2 | **Leaf-ID model format & hosting** | TensorFlow Lite / ONNX / CoreML bundled on-device vs downloadable versioned model artifact | [PLAN-BE-07](PLAN-BE-07.md) | `(open)` |
+| 3 | **Who approves crowd sightings** | Admin (`super_admin`) triage + Verifier (`admin`) approval, Verifier-only, or Admin-only | [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-06](PLAN-BE-06.md) | `(open)` |
+| 4 | **SMTP provider & free-plan limits** | Brevo / Resend / Gmail SMTP / Mailtrap (local dev) and daily/monthly caps | [PLAN-BE-09](PLAN-BE-09.md) | `(open)` |
+| 5 | **Long-term image storage** | Keep local disk for capstone demo vs migrate to S3/R2/Cloudinary later | [PLAN-BE-09](PLAN-BE-09.md) | `(open)` |
+| 6 | **JWT access & refresh lifetimes** | e.g., 15 min access + 7 d refresh (portal), 30 min + 30 d (mobile) | [PLAN-BE-03](PLAN-BE-03.md) | `(open)` |
+
+---
+
+## 7. Processes & Operational Workflows
+
+### 7.1 Module Execution Loop (One Module, One Branch, One PR)
+1. Pick the next unblocked plan (`PLAN-BE-xx.md`) and verify all `(open)` items affecting it are resolved or explicitly deferred.
+2. Branch from latest `dev`:
+   ```bash
+   git checkout dev
+   git pull origin dev
+   git checkout -b feat/backend/<module-slug>
+   ```
+3. Implement only the module's scope, keeping controllers thin and business rules inside `services/`.
+4. Write/update Jest + Supertest tests covering happy path, validation errors, RBAC denials, and workflow invariants.
+5. Keep `.env.example`, `CODEMAP.md`, `GUIDE.md` (if setup changes), and `LOG.md` in sync in the same PR. Never commit `.env`, credentials, uploads, or personal planning notes.
+6. Update the module status in this file (`Planned` → `In Progress` → `Merged`).
+7. Open a PR against `dev` using the full [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md), wait for CI checks and review, and delete the branch after merge.
+
+### 7.2 Local Development & Database Operations
+- Run a local MongoDB instance (local service or Docker container) reachable via `MONGODB_URI` in `server/.env` (or root `.env`).
+- Never point local dev tests at any shared or production database.
+- Seed repeatable sample data with `node server/scripts/seed.js` (idempotent; safe to rerun). Reset only local dev/test databases explicitly.
+- Start the API (`npm run dev:server`) and staff portal (`npm run dev:client`) together so Vite proxies `/api/*` without cross-origin friction.
+
+### 7.3 Cross-Client Contract Handoff
+- Every route group PR documents exact request/response shapes, status codes, and error codes so the three client teams (Public Website, Staff Portal, Mobile App) can replace their browser-local preview state (`localStorage` / `sessionStorage`) module by module without guesswork.
+- Breaking response changes to `/api/public/*`, `/api/portal/*`, or `/api/mobile/*` must be flagged in the PR `Dependencies` and `Notes` sections.
+
+---
+
+## 8. Related Repository Documentation
+- [INSTRUCTIONS.md](../../INSTRUCTIONS.md) — Syncra Git workflow, branching, commits, secrets protection, PR template rules.
+- [GUIDE.md](../../GUIDE.md) — Local setup and staff frontend preview walkthrough.
+- [CODEMAP.md](../../CODEMAP.md) — Current codebase structure index.
+- [LOG.md](../../LOG.md) — Chronological development log.
+- Legacy empty placeholder retained as-is: [`docs/backend/PLAN-B-00.md`](PLAN-B-00.md).

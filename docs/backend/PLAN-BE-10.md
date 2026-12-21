@@ -1,0 +1,73 @@
+# PLAN-BE-10 — Automated Testing, QA Operations & Integration Runbook
+
+> - **Master Plan:** [PLAN-BE-00](PLAN-BE-00.md)
+> - **Module ID:** `BE-10`
+> - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md)
+> - **Suggested Branch:** `test/backend/api-test-suite`
+> - **Status:** Planned
+
+---
+
+## 1. Scope & Goals
+Deliver repeatable **Jest + Supertest** automated test coverage for the entire Express API against a dedicated local MongoDB test database, starting with one smoke suite per route group and expanding into full workflow, release, security, and privacy invariant tests, plus a manual multi-client QA runbook covering the public website, staff portal, and mobile app against the same local API.
+
+## 2. Test Harness & Structure
+```text
+server/tests/
+├── setup/
+│   ├── testDb.js          # Connect/clean local MONGODB_URI_TEST between suites
+│   └── fixtures.js        # Deterministic seed helpers (super_admin, admin, mobile_user, plants, sources, provinces)
+├── smoke/                 # Stage 1: one test file per route group
+│   ├── health.test.js
+│   ├── public.test.js
+│   ├── portal-auth.test.js
+│   ├── portal-admin.test.js
+│   ├── portal-verifier.test.js
+│   ├── mobile.test.js
+│   └── imports-media.test.js
+└── rules/                 # Stage 2: deep business-rule & security suites
+    ├── workflow-transitions.test.js
+    ├── release-isolation.test.js
+    ├── rbac-and-guards.test.js
+    ├── province-only-privacy.test.js
+    ├── email-failure-resilience.test.js
+    └── rate-limits.test.js
+```
+
+## 3. Staged Testing Strategy
+
+### Stage 1 — Route-Group Smoke Tests (First Pass)
+One focused suite per API group confirming happy paths, basic validation errors, auth enforcement (`401`/`403`), and standard JSON error envelopes (`{ error: { code, message } }`).
+
+### Stage 2 — Workflow, Release & Privacy Rule Tests
+- **Workflow rules:** Valid `Draft → In admin review → In verifier review → Approved → Published` path; reject illegal jumps (`409`); block handoff when a linked source has `problem_found`; enforce 4 checks and 10+ char reasons.
+- **Release isolation:** Draft/in-review/approved plants never appear on `/api/public/*` or `/api/mobile/catalog/sync`; editing a published plant leaves the live snapshot unchanged until the next SemVer release; rollback restores the prior release while preserving history.
+- **RBAC & account guards:** `admin` (Verifier) blocked from Admin mutations; `read_only` Verifier blocked from decisions/comments; `mobile_user` blocked from portal login & all `/api/portal/*`; Admin self-rename rejected; last active `super_admin` disable returns `409`.
+- **Province-only privacy:** Assert zero `latitude`, `longitude`, `coordinates`, or GeoJSON `Point` keys exist in MongoDB documents (`plants`, `records`, `sightings`, `importBatches`, `releaseItems`) or API responses; verify uploaded JPEGs lose EXIF GPS tags.
+- **Resilience:** Mocked SMTP error still persists workflow transitions and records a `failed` notification ready for retry.
+
+## 4. Test Data & Commands
+- Add to `server/package.json`:
+  - `"test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"`
+  - `"test:smoke": "... tests/smoke"`
+  - `"test:rules": "... tests/rules"`
+- Always run against `MONGODB_URI_TEST` (`geoflora_test`), refusing to run if the URI doesn't end with `_test` or looks non-local.
+- **CI integration (optional follow-up):** Extend `.github/workflows/web-validation.yml` with a MongoDB service container once backend modules begin landing in `dev`.
+
+## 5. Multi-Client Local Integration Runbook
+Manual end-to-end verification against the **same local Express API** before capstone demo sign-off:
+1. Start local MongoDB and run `node server/scripts/seed.js` (confirm repeatability).
+2. Start `npm run dev:server` (port `5000`), `npm run dev:client` (port `5173`, proxying `/api`), and `npm run dev --prefix public-site`.
+3. **Staff Portal flow:** Sign in as `super_admin` (Admin) → create/edit plant → link source → send to Verifier → sign out → sign in as `admin` (Verifier) → add comment → approve entry → sign out → sign in as Admin → publish `v1.1.0`.
+4. **Public Website flow:** Refresh catalog & map → confirm `v1.1.0` plant appears with Toxic Plant warning and province count only (no draft plants, no coordinates).
+5. **Mobile App flow:** Register `mobile_user` → call catalog sync (`sinceVersion`) → submit a crowd sighting with photo → confirm sighting enters Admin triage queue and photo has zero EXIF GPS.
+6. **Rollback flow:** Admin rolls back to `v1.0.0` with reason → confirm Public Website and Mobile sync revert cleanly while `v1.1.0` remains in version history.
+
+## 6. Open Decisions
+- Whether to add automated backend tests to GitHub Actions CI immediately after `BE-01` or in `BE-10`.
+
+## 7. Acceptance Criteria & Verification
+- `npm test --prefix server` passes cleanly from a fresh `geoflora_test` database with zero manual setup beyond starting local MongoDB.
+- Every route group has at least one smoke test file.
+- All Stage 2 security, workflow, release-isolation, and province-only privacy assertions pass.
+- Multi-client local runbook executes cleanly end-to-end across public website, staff portal, and mobile API clients.

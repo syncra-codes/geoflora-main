@@ -59,6 +59,15 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-21 PHT — Add master and modular backend implementation plans
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Docs
+* **Branch / Commit Ref:** `docs/web/backend-implementation-plans`
+* **Summary:** Added `docs/backend/PLAN-BE-00.md` (master backend plan, role mapping, architecture overview, scaffold gap analysis, open decisions register, and operational processes) plus 10 modular per-module plans (`docs/backend/PLAN-BE-01.md` through `docs/backend/PLAN-BE-10.md`) covering foundation/seeding, province-only data models, auth/RBAC, workflow & audit log, releases & public API, portal API, mobile API & offline sync, Excel/GBIF/iNaturalist import staging, media/email services, and Jest/Supertest QA runbook. Updated `CODEMAP.md`.
+* **Files Changed:** `docs/backend/PLAN-BE-00.md` through `docs/backend/PLAN-BE-10.md`, `CODEMAP.md`, `LOG.md`.
+* **Validation:** `git diff --check` and cross-plan link verification passed. Docs-only change; no runtime code or dependencies modified.
+
 ### 2026-12-20 PHT — AD/VR Account menu and AD-4.2 source no-results
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt) / Dwayne (cwossant)

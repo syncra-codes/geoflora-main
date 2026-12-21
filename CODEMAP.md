@@ -45,8 +45,11 @@ geoflora-web-backend/
 │   ├── server.js           # Express entry point
 │   └── package.json        # Server dependencies
 │
-├── docs/                   # Planning documents
-│   ├── backend/PLAN-B-00.md
+├── docs/                   # Planning documents & screenshots
+│   ├── backend/
+│   │   ├── PLAN-B-00.md    # Legacy empty placeholder (retained)
+│   │   ├── PLAN-BE-00.md   # Master backend plan, role matrix, open decisions & module index
+│   │   └── PLAN-BE-01..10.md # Modular backend plans (foundation, models, auth, workflow, releases, portal, mobile, imports, media/email, testing)
 │   └── frontend/PLAN-F-00.md
 │
 ├── CODEMAP.md              # This file — codebase structure index

@@ -1,0 +1,69 @@
+# PLAN-BE-07 — Mobile API & Offline Catalog Sync
+
+> - **Master Plan:** [PLAN-BE-00](PLAN-BE-00.md)
+> - **Module ID:** `BE-07`
+> - **Dependencies:** [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-03](PLAN-BE-03.md), [PLAN-BE-05](PLAN-BE-05.md)
+> - **Suggested Branch:** `feat/backend/mobile-api`
+> - **Status:** Planned
+
+---
+
+## 1. Scope & Goals
+Provide the Mobile API (`/api/mobile/*`) supporting registered app user accounts, versioned offline-resilient catalog sync for weak connections, saved plants **`(open)`**, and authenticated crowd sighting submission (province-only). Document the explicit architectural boundary for on-device leaf identification.
+
+## 2. Mobile API Endpoints
+
+### 2.1 Mobile Authentication (`/api/mobile/auth/*`)
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/api/mobile/auth/register` | Public (rate-limited) | Self-register a `mobile_user` account only (hardcode role to `mobile_user`; ignore any client-supplied role) |
+| `POST` | `/api/mobile/auth/login` | Public (rate-limited) | Authenticate `mobile_user` (reject staff-only logins if separated, or allow explicitly) |
+| `POST` | `/api/mobile/auth/refresh` | Valid refresh token | Rotate mobile access/refresh tokens |
+| `POST` | `/api/mobile/auth/logout` | Authenticated | Revoke mobile session |
+| `GET` | `/api/mobile/auth/me` | Authenticated | Return current user profile |
+| `PATCH` | `/api/mobile/auth/me` | Authenticated | Update safe profile fields (display name only — never `role` or `status`) |
+
+### 2.2 Versioned Catalog Sync (`/api/mobile/catalog/*`)
+Designed for intermittent connectivity so the phone stores the published catalog locally and refreshes only when needed:
+- `GET /api/mobile/catalog/version` — returns `{ version, publishedAt, itemCounts }` of the active live release (`isLive: true`).
+- `GET /api/mobile/catalog/sync?sinceVersion=x.y.z` — returns:
+  - `304 Not Modified` (or `{ upToDate: true, version }`) when `sinceVersion` matches the current live release.
+  - Compact delta/full snapshot of live `releaseItems` (`plants`, `provinces` map counts, `sources`, `warnings` text) when a newer release exists (or if `sinceVersion` is unknown/older than supported diff window).
+- Supports `If-None-Match` / `ETag` matching the live release version so mobile HTTP clients avoid re-downloading unchanged JSON.
+
+### 2.3 Saved Plants **`(open)`**
+If decided as **server-stored** (synced across devices):
+- `GET /api/mobile/saved-plants` — list authenticated user's saved live plant slugs/IDs.
+- `PUT /api/mobile/saved-plants/:plantId` — idempotently bookmark a live plant.
+- `DELETE /api/mobile/saved-plants/:plantId` — remove bookmark.
+*(If decided as **phone-only**, omit these endpoints and keep bookmarks solely in mobile local storage.)*
+
+### 2.4 Crowd Sighting Submission (`/api/mobile/sightings/*`)
+- `POST /api/mobile/sightings` (authenticated `mobile_user`, **rate-limited**, multipart image via `BE-09`):
+  - Accepts `reportedPlantName`, optional `matchedPlantId`, `provinceId` (or transient coordinates used **solely** to resolve `provinceId` and immediately discarded), optional `namedPlace`, `submitterNote`, and leaf photo.
+  - Strips EXIF/GPS metadata from photo before storing (`BE-09`).
+  - Creates sighting with initial status (`submitted` / `in_admin_review` per `BE-04`) and returns a confirmation receipt (never exposes internal reviewer notes).
+- `GET /api/mobile/sightings/mine` — list authenticated user's own submitted sightings and simplified public status (`Pending review` / `Approved` / `Not accepted`).
+
+## 3. Leaf Identification Boundary (v1)
+- **Runs on the phone after model training:** The backend API does **not** expose a leaf-classification inference endpoint in v1.
+- Mobile app identifies leaves offline/on-device, then optionally attaches the predicted `matchedPlantId` label when submitting a sighting.
+- **`(open)`** Model format (e.g., TensorFlow Lite / ONNX / CoreML) and model distribution/hosting strategy remain undecided.
+
+## 4. Security & Edge Cases
+- Registration always forces `role: 'mobile_user'` regardless of payload fields.
+- Mobile users receive `403` on every `/api/portal/*` route.
+- Sighting rate limiter prevents spam flooding (configurable per user + per IP).
+- Sighting responses and database records **never** retain GPS coordinates or raw EXIF metadata.
+- Sync endpoints read **only** `releaseItems` from the active live release (`BE-05`).
+
+## 5. Open Decisions
+- **`(open)` Saved plants storage:** Server-side (`savedPlants` collection) vs phone-only local storage.
+- **`(open)` Leaf-ID model format & hosting:** Bundled in app binary vs downloaded separately later.
+
+## 6. Acceptance Criteria & Verification
+- `POST /api/mobile/auth/register` with `{ role: 'super_admin' }` still creates a `mobile_user`.
+- `GET /api/mobile/catalog/sync?sinceVersion=<live>` returns `upToDate: true` / `304` without re-sending the entire catalog payload.
+- Submitting a sighting with raw GPS coordinates resolves `provinceId` and persists **zero** coordinate fields.
+- Rate limiter returns `429` after repeated sighting submissions inside the configured window.
+- Unauthenticated `POST /api/mobile/sightings` returns `401`.
