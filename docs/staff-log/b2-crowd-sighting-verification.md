@@ -1,0 +1,7 @@
+### `[2026-12-21 PHT]` — Implement B2 Crowd Sighting Verification preview
+* **Category:** `Feat`
+* **Summary:** Implemented the B2 Crowd Sighting Verification flow: `/verification/sightings` (Queue, search/province filter), `/verification/sightings/counts` (Verified counts with a counts-detail dialog), and `/verification/sightings/review/:id` (submitted-photo comparison against the Reference library, three review checks gating Confirm Tier 2, and Reject). `401:6321` ("B1 · Verifier review and handoff · Need some revisions") was explicitly excluded — not implemented despite the green marker, since the name itself flags it as not actually ready.
+* **Files changed:** `client/src/pages/verifier/VerifierSightings.jsx`, `verifierModulesData.js`, `VerifierPreviewState.jsx`, `verifierPreviewUtil.js`, `VerifierShell.jsx`, `VerifierWorkflow.jsx`, `CODEMAP.md`, `GUIDE.md`, `LOG.md`.
+* **Figma:** `394:6277` (Sightings Queue), `394:6344` (Sighting Review · Pandan), `396:6281` (Three checks complete), `396:6514` (Verified counts), `396:6600` (Counts detail), `401:6322` (Sighting evidence and tiers · Approved, treated as a prototype marker frame, not a separate screen), `410:6401` (Prototype support · Reviewed sighting record, treated as a reference frame).
+* **Validation:** `npm run lint` passed (0 errors, 0 warnings); `npm run build:web` and `npm run check:web` passed. Visual/responsive browser checks are pending (not performed this session).
+* **Branch:** `feat/web/verifier-reference-and-sighting-modules` from `dev`.
