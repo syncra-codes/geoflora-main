@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } fr
 import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } from '../admin-workflow/workflowUi'
 import VerifierShell from './VerifierShell'
 import { VerifierCredentialChange, VerifierProfileView } from './VerifierProfile'
+import { SightingReview, SightingsQueue } from './VerifierSightings'
 import { catalogRows, entryChecks, entrySections, gisRows, recordChecks } from './verifierData'
 import '../admin-workflow/workflow.css'
 import './verifier.css'
@@ -80,9 +81,11 @@ function FilteredQueue({ view, state }) {
   const [search, setSearch] = useState('')
   const [stage, setStage] = useState('all')
   const [sort, setSort] = useState('newest')
+  const [source, setSource] = useState('all')
   const rows = view === 'gis' ? locations : catalog
   const shown = rows.filter(row => `${row.name} ${row.scientific} ${row.detail}`.toLowerCase().includes(search.trim().toLowerCase())
-    && (!toxic || row.toxic) && (stage === 'all' || row.id === 'oleander'))
+    && (!toxic || row.toxic) && (stage === 'all' || row.id === 'oleander')
+    && (source === 'all' || row.detail.toLowerCase().includes(source)))
     .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'newest' ? rows.indexOf(a) - rows.indexOf(b) : rows.indexOf(b) - rows.indexOf(a))
   const adminRows = [...catalogRows, ...gisRows].filter(row => state.decisions[`${gisRows.includes(row) ? 'record' : 'entry'}:${row.id}`])
   const displayed = view === 'admin' ? adminRows : shown
@@ -98,10 +101,12 @@ function FilteredQueue({ view, state }) {
           {view === 'catalog' && <button type="button" className="staff-button" aria-pressed={toxic} onClick={() => setToxic(!toxic)}>Toxic: {toxic ? 'Yes' : 'All'}</button>}
           {view === 'catalog' && <label className="staff-field">Stage<select value={stage} onChange={event => setStage(event.target.value)}>
             <option value="all">All waiting</option><option value="resubmitted">Resubmitted</option></select></label>}
+          {view === 'gis' && <label className="staff-field">Source<select value={source} onChange={event => setSource(event.target.value)}>
+            <option value="all">All sources</option><option value="gbif">GBIF results</option><option value="inaturalist">iNaturalist results</option></select></label>}
           <label className="staff-field">Sort by<select value={sort} onChange={event => setSort(event.target.value)}>
             <option value="oldest">Oldest submitted</option><option value="newest">Newest submitted</option><option value="name">Plant A–Z</option></select></label>
-          <button type="button" className="staff-button staff-subtle workflow-clear-filters" disabled={!toxic && !search && stage === 'all' && sort === 'newest'}
-            onClick={() => { setToxic(false); setSearch(''); setStage('all'); setSort('newest') }}>Clear filters</button></div></div>}
+          <button type="button" className="staff-button staff-subtle workflow-clear-filters" disabled={!toxic && !search && stage === 'all' && sort === 'newest' && source === 'all'}
+            onClick={() => { setToxic(false); setSearch(''); setStage('all'); setSort('newest'); setSource('all') }}>Clear filters</button></div></div>}
       <h2 className="staff-panel-title">{view === 'admin' ? 'Sent to Admin' : 'Waiting for verification'}</h2>
       {displayed.length ? displayed.map(row => {
         const kind = gisRows.includes(row) ? 'record' : 'entry'
@@ -369,6 +374,8 @@ export default function VerifierWorkflow() {
     <Route path="entry/:id" element={<Entry state={state} setState={setState} openDialog={openDialog} />} />
     <Route path="record/:id" element={<Record state={state} setState={setState} openDialog={openDialog} />} />
     <Route path="outcome/:kind/:id" element={<Outcome state={state} undo={undo} now={now} />} />
+    <Route path="sightings" element={<SightingsQueue />} />
+    <Route path="sightings/:id" element={<SightingReview />} />
     <Route path="profile" element={<VerifierProfileView />} />
     <Route path="profile/devices" element={<VerifierProfileView devicesView />} />
     <Route path="profile/credential-change" element={<VerifierCredentialChange />} />

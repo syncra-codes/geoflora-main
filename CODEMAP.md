@@ -8,6 +8,8 @@ The AD-4 route `/admin/sources` uses `client/src/pages/sources/` for the library
 
 AD-2.2 local revision preview: `/catalog/oleander/revise` renders `PlantEditor` in revision mode, reusing `SourcePicker` and `admin-workflow/workflowUi` for the confirmation and result. Browser submission evidence is stored at `geoflora:oleander-revision:v1`; this does not update the Verifier backend or publish a record.
 
+AD-8/8.1/8.2 GIS workspace: `/admin/gis` lists plant distribution coverage; `/admin/gis/:plantId` shows recorded locations with an add/edit-record dialog (`client/src/pages/admin-workflow/GisWorkspace.jsx`, `gisWorkspaceData.js`, `gisWorkspace.css`). AD-9/9.1 occurrence import (`/admin/gis/import`) and AD-10 Excel bulk import (`/admin/gis/import/excel`) live in `OccurrenceImport.jsx`. All illustrative state is local-storage only (`geoflora:gis-workspace-preview:v1`). B2 Verifier Sightings (`/verification/sightings`) lives in `client/src/pages/verifier/VerifierSightings.jsx` / `sightingsData.js`, reusing the admin-workflow `Panel`/`Badge`/`ActionDialog` primitives.
+
 ## Repository Layout
 
 ```

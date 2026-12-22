@@ -3,6 +3,9 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
 import { ReviewQueue, ReviewRecord } from './Review'
 import GisReview from './GisReview'
+import { GisPlantLocations, GisPlantsList } from './GisWorkspace'
+import { ExcelBulkImport, ImportOccurrenceData } from './OccurrenceImport'
+import { gisPath } from './GisWorkspace'
 import { Publish, ReleaseResult, VersionDetails, VersionHistory } from './Publishing'
 import { changeWorkflow, publishPath, readWorkflow, reviewPath, storageKey } from './workflowState'
 import { PageTitle } from './workflowUi'
@@ -55,11 +58,15 @@ export default function AdminWorkflow() {
   const workflow = { state, apply, error, clearError: () => setError('') }
 
   return (
-    <StaffShell area={pathname.startsWith(publishPath) ? 'Publish' : 'Review Queue'}>
+    <StaffShell area={pathname.startsWith(publishPath) ? 'Publish' : pathname.startsWith(gisPath) ? 'GIS' : 'Review Queue'}>
       <Routes>
         <Route path="review" element={<ReviewQueue state={state} />} />
         <Route path="review/oleander" element={<ReviewRecord {...workflow} />} />
         <Route path="review/gis" element={<GisReview />} />
+        <Route path="gis" element={<GisPlantsList />} />
+        <Route path="gis/import" element={<ImportOccurrenceData />} />
+        <Route path="gis/import/excel" element={<ExcelBulkImport />} />
+        <Route path="gis/:plantId" element={<GisPlantLocations />} />
         <Route path="publish" element={<Publish {...workflow} />} />
         <Route path="publish/result" element={<ReleaseResult state={state} />} />
         <Route path="publish/history" element={<VersionHistory {...workflow} />} />

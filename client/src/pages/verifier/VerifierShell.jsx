@@ -18,7 +18,7 @@ import '../../components/staff.css'
 const navigation = [
   ['Dashboard', dashboard, '/verification'],
   ['Review Queue', review, '/verification/queue'],
-  ['Sightings', sightings],
+  ['Sightings', sightings, '/verification/sightings'],
   ['Names & Labels', tags],
   ['Reference', reference],
   ['Review History', history],
@@ -28,7 +28,8 @@ export default function VerifierShell({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
   const profileRoute = pathname.startsWith('/verification/profile')
-  const area = profileRoute ? null : pathname === '/verification' || pathname === '/verification/' ? 'Dashboard' : 'Review Queue'
+  const area = profileRoute ? null : pathname === '/verification' || pathname === '/verification/' ? 'Dashboard'
+    : pathname.startsWith('/verification/sightings') ? 'Sightings' : 'Review Queue'
 
   return <div className="staff staff-shell verifier-shell">
     <a className="staff-skip" href="#staff-main">Skip to content</a>
