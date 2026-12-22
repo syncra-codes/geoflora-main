@@ -45,6 +45,10 @@ Available scripts (run via `npm run <script> --prefix client` or from root):
 - `/admin/review/gis` — Oregano GIS review
 - `/verification/entry/oleander` and `/verification/record/rizal` — Sample entry and distribution reviews
 - `/admin/texts` — Source picker and shared app texts
+- `/verification/names` — VR-5 Names and Labels dataset-name review and decisions
+- `/verification/reference` — VR-6 Reference (Plants / Locations / Sources, read only), `/verification/reference/plant/:id/:section` for plant detail
+- `/verification/history` — VR-7.1 Review History (recorded decisions and evidence)
+- `/verification/sightings`, `/verification/sightings/counts` — B2 Crowd Sighting Verification queue, review, and verified counts
 
 The Verifier preview saves its sample checks, comments, and decisions in browser storage. It has no Verifier API integration or cross-role Admin state sync yet. See the root [GUIDE.md](../GUIDE.md#staff-frontend-preview) for the walkthrough and status variants.
 - `/admin/publish?preview=empty` — Publish loading, empty, error and no-results states
