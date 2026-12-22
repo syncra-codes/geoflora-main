@@ -1,133 +1,145 @@
-import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ActionDialog, Badge, Breadcrumb, Notice, PageTitle, Panel } from '../admin-workflow/workflowUi'
-import { readSightings, saveSightings, sightingChecks, sightingRows } from './sightingsData'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { ActionDialog, Badge, Breadcrumb, Notice, Panel } from '../admin-workflow/workflowUi'
+import { initialSightingsState, sightingChecks, sightingRows, sightingsStorageKey, verifiedCountRows } from './verifierModulesData'
+import VerifierPreviewState from './VerifierPreviewState'
+import { isPreviewMode } from './verifierPreviewUtil'
+import '../admin-workflow/workflow.css'
+import './verifier.css'
 
-const sightingsPath = '/verification/sightings'
+const sightingsBase = '/verification/sightings'
 
-export function SightingsQueue() {
-  const [view, setView] = useState('queue')
+function readState() {
+  try {
+    const value = JSON.parse(localStorage.getItem(sightingsStorageKey))
+    if (value && value.checks && value.decisions) return value
+  } catch { /* A sample preview may start fresh when storage is unavailable. */ }
+  return initialSightingsState()
+}
+
+function Queue({ state }) {
   const [search, setSearch] = useState('')
   const [province, setProvince] = useState('all')
-  const [tier, setTier] = useState('all')
-  const [state] = useState(readSightings)
-  const pending = sightingRows.filter(row => !state.decisions[row.id])
-  const shown = pending.filter(row => `${row.name} ${row.province}`.toLowerCase().includes(search.trim().toLowerCase())
-    && (province === 'all' || row.province === province) && (tier === 'all' || String(row.tier) === tier))
-
+  const rows = sightingRows.filter(row => !state.decisions[row.id]
+    && `${row.name} ${row.submitter}`.toLowerCase().includes(search.trim().toLowerCase())
+    && (province === 'all' || row.province === province))
+  const provinces = ['all', ...new Set(sightingRows.map(row => row.province))]
   return <>
-    <Breadcrumb area="Verifier" to="/verification" current="Sightings" />
-    <PageTitle title="Sightings" description="Review submitted sightings and evidence before assigning a verification tier. Sample records only." />
-    <nav className="staff-segment workflow-tabs" aria-label="Sightings views">
-      <button type="button" aria-current={view === 'queue' ? 'page' : undefined} onClick={() => setView('queue')}>Queue ({pending.length})</button>
-      <button type="button" aria-current={view === 'counts' ? 'page' : undefined} onClick={() => setView('counts')}>Verified counts</button>
-    </nav>
-    <Notice tone="warning" title="Tier 2 publication timing is pending">
-      Verification establishes Tier 2; public visibility or the next Admin release requires a team decision.
-    </Notice>
-    {view === 'counts' ? <VerifiedCounts /> : <Panel title="Search and filter">
+    <Notice tone="warning" title="Tier 2 publication timing is pending">Verification establishes Tier 2; public visibility or the next Admin release requires a team decision.</Notice>
+    <div className="workflow-filter-area staff-panel workflow-panel">
+      <h2 className="staff-panel-title">Search and filter</h2>
       <div className="staff-button-row" style={{ alignItems: 'end' }} role="search">
-        <label className="staff-field">Search<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Plant name or submitter" /></label>
+        <label className="staff-field">Search<input type="search" value={search} placeholder="Plant name or submitter" onChange={event => setSearch(event.target.value)} /></label>
         <label className="staff-field">Province<select value={province} onChange={event => setProvince(event.target.value)}>
-          <option value="all">All provinces</option>
-          {[...new Set(sightingRows.map(row => row.province))].map(name => <option key={name} value={name}>{name}</option>)}
+          {provinces.map(value => <option key={value} value={value}>{value === 'all' ? 'All provinces' : value}</option>)}
         </select></label>
-        <label className="staff-field">Tier<select value={tier} onChange={event => setTier(event.target.value)}>
-          <option value="all">All tiers</option><option value="1">Tier 1</option>
-        </select></label>
-        <button type="button" className="staff-button staff-subtle" disabled={!search && province === 'all' && tier === 'all'}
-          onClick={() => { setSearch(''); setProvince('all'); setTier('all') }}>Clear filters</button>
+        <button type="button" className="staff-button staff-subtle" disabled={!search && province === 'all'} onClick={() => { setSearch(''); setProvince('all') }}>Clear filters</button>
       </div>
-      <h2 className="staff-panel-title">Sighting / claim</h2>
-      {shown.length ? shown.map(row => <div className="verifier-row" key={row.id}>
+    </div>
+    <Panel title="Sighting / claim">
+      {rows.length ? rows.map(row => <div className="verifier-row" key={row.id}>
         <div><strong>{row.name}</strong><p className="staff-caption">{row.province}</p></div>
-        <div className="staff-inline"><Badge tone="info">Tier {row.tier} · {row.status}</Badge>
-          <Link className="staff-button" to={`${sightingsPath}/${row.id}`}>Review</Link></div>
-      </div>) : <div className="verifier-empty"><strong>No matching sightings</strong><p>Adjust the filters or return to the full queue.</p></div>}
-      <p className="staff-caption">Showing {shown.length} of {pending.length} illustrative sightings</p>
-    </Panel>}
+        <div className="staff-inline"><Badge tone="info">{row.tier}</Badge>
+          <Link className="staff-button" to={`${sightingsBase}/review/${row.id}`}>Review</Link></div>
+      </div>) : <div className="verifier-empty"><strong>No matching sightings</strong><p>Adjust the search or province filter.</p></div>}
+      <p className="staff-caption" role="status">Showing {rows.length} of {sightingRows.length} illustrative sightings</p>
+    </Panel>
   </>
 }
 
 function VerifiedCounts() {
-  const [expanded, setExpanded] = useState(false)
+  const [open, setOpen] = useState(null)
   return <Panel title="Verified counts">
-    <div className="verifier-row">
-      <div><strong>Oleander</strong><p className="staff-caption">Quezon · Tier 2 · 3 verified sightings</p></div>
-      <button type="button" className="staff-button" onClick={() => setExpanded(!expanded)}>{expanded ? 'Hide detail' : 'Open'}</button>
-    </div>
-    {expanded && <div className="workflow-inset"><strong>Counts detail</strong>
-      <p>Sightings contributing to this count were each independently verified before this plant reached Tier 2 for Quezon.</p></div>}
+    <p className="staff-caption">Plant · Tier 2 approvals · Province</p>
+    {verifiedCountRows.map(row => <div className="verifier-row" key={row.id}>
+      <div><strong>{row.plant}</strong><p className="staff-caption">{row.province}</p></div>
+      <div className="staff-inline"><Badge tone={row.tier2 ? 'success' : 'neutral'}>{row.tier2} Tier 2 {row.tier2 === 1 ? 'approval' : 'approvals'}</Badge>
+        <button type="button" className="staff-button" onClick={() => setOpen(row.id)}>Open counts</button></div>
+    </div>)}
+    {open && (() => {
+      const row = verifiedCountRows.find(item => item.id === open)
+      return <ActionDialog title="Counts detail" onClose={() => setOpen(null)} dismissLabel="Close" className="verifier-dialog">
+        <p><strong>{row.plant} · {row.province}</strong></p>
+        <p>{row.tier2} sighting{row.tier2 === 1 ? '' : 's'} reached Tier 2 after passing all three review checks.</p>
+        <p className="staff-caption">Sample counts only · Public visibility and the next Admin release remain pending team policy.</p>
+      </ActionDialog>
+    })()}
   </Panel>
 }
 
-export function SightingReview() {
+function SightingReview({ state, setState }) {
   const { id } = useParams()
   const navigate = useNavigate()
   const row = sightingRows.find(item => item.id === id)
-  const [state, setState] = useState(readSightings)
-  const [checks, setChecks] = useState([false, false, false])
-  const [outcome, setOutcome] = useState(null)
-  const [reason, setReason] = useState('')
-  const [zoom, setZoom] = useState(false)
-  if (!row) return <Navigate to={sightingsPath} replace />
+  if (!row) return <Navigate to={sightingsBase} replace />
+  const checks = state.checks[id] ?? [false, false, false]
   const decision = state.decisions[id]
-  const complete = checks.every(Boolean)
-
-  function toggle(index) { setChecks(current => current.map((value, at) => at === index ? !value : value)) }
-
-  function decide(kind, label) {
-    const next = { decisions: { ...state.decisions, [id]: { kind, label, at: new Date().toISOString() } } }
-    setState(next)
-    saveSightings(next)
-    setOutcome(null)
-  }
-
+  const toggle = index => setState(old => ({ ...old, checks: { ...old.checks, [id]: checks.map((value, at) => at === index ? !value : value) } }))
+  const confirmTier2 = () => setState(old => ({ ...old, decisions: { ...old.decisions, [id]: { type: 'tier2', at: new Date().toISOString() } } }))
+  const reject = () => { setState(old => ({ ...old, decisions: { ...old.decisions, [id]: { type: 'rejected', at: new Date().toISOString() } } })); navigate(sightingsBase) }
   return <>
-    <Breadcrumb area="Sightings" to={sightingsPath} current={row.name} />
-    <PageTitle title={`${row.name} · Sighting review`} description={`${row.province} · Tier ${row.tier} · ${row.status} · Sample record`}
-      status={decision && <Badge tone="success">{decision.label}</Badge>} />
+    <Breadcrumb area="Sightings" to={sightingsBase} current={`Sighting review · ${row.name.split('-')[0]}`} />
+    <section className="staff-panel workflow-panel">
+      <h1 tabIndex={-1}>Sighting review · {row.name.split('-')[0]}</h1>
+      <p style={{ color: 'var(--staff-muted)', marginTop: 4 }}>{row.name} · {row.province} · Illustrative sighting</p>
+    </section>
+    <Notice tone="warning" title="Verification and public visibility are separate">Tier 2 status can be recorded after approval. Whether it appears immediately in public or waits for an Admin release remains pending team policy.</Notice>
     <div className="verifier-record-layout">
-      <Panel title="Sighting evidence">
-        <button type="button" className="gis-map" style={{ cursor: 'zoom-in', border: 0 }} onClick={() => setZoom(true)}
-          aria-label="Open submitted sighting photo" />
-        <p className="staff-caption">Submitted photo · illustrative placeholder</p>
-        <p>Compare the submitted photo against the Catalog reference entry before deciding a tier.</p>
+      <Panel title="Submitted photo">
+        <div className="verifier-empty"><strong>Illustrative plant photo</strong><p>No location metadata shown</p></div>
+        <p className="staff-caption">Date seen · {row.dateSeen}</p>
+        <p className="staff-caption">Province · {row.province}</p>
+        <p className="staff-caption">Submitter · {row.submitter}</p>
+        <p className="staff-caption">Note · Sample evidence only</p>
       </Panel>
       <div className="verifier-record-actions">
-        <Panel title="Independent checks"><p>Complete every check to enable a tier decision.</p>
+        <Panel title="Compare the claim">
+          <p className="staff-caption">Claimed species</p><p>{row.name}</p>
+          <p className="staff-caption">Province</p><p>{row.province}</p>
+          <p className="staff-caption">Date seen</p><p>{row.dateSeen}</p>
+          <p>{row.compareNote}</p>
+          <Link className="staff-button" to="/verification/reference">Open in Reference</Link>
+        </Panel>
+        <Panel title="Review checks" extra={<Badge tone="info">{row.tier}</Badge>}>
+          <p>All three checks must pass before Tier 2 approval is available.</p>
           {sightingChecks.map((label, index) => <label className="verifier-check" key={label}>
-            <input type="checkbox" disabled={!!decision} checked={checks[index]} onChange={() => toggle(index)} />{label}
-          </label>)}
-          <Badge tone="info">{checks.filter(Boolean).length} of {sightingChecks.length} checked</Badge></Panel>
-        <div className="staff-panel verifier-record-decision">
-          <button type="button" className="staff-button staff-primary" disabled={!complete || !!decision}
-            onClick={() => setOutcome('tier2')}>Approve to Tier 2</button>
-          <button type="button" className="staff-button" disabled={!complete || !!decision}
-            onClick={() => setOutcome('kept')}>Keep as Tier 1</button>
-          <button type="button" className="staff-button workflow-destructive" disabled={!!decision}
-            onClick={() => setOutcome('reject')}>Reject sighting</button>
-          <p>{decision ? 'Decision saved. This sighting is read-only.' : 'Admin oversight is not required for sighting-tier decisions.'}</p>
-        </div>
+            <input type="checkbox" disabled={!!decision} checked={checks[index]} onChange={() => toggle(index)} />{label}</label>)}
+          <Badge tone="info">{checks.filter(Boolean).length} of 3 checked</Badge>
+          <p className="staff-caption">Approval is locked until all checks pass. Keeping Tier 1 leaves the sighting unverified. Rejecting needs a reason and removes it from the map.</p>
+          <div className="staff-button-row">
+            <button type="button" className="staff-button staff-primary" disabled={!checks.every(Boolean) || !!decision} onClick={confirmTier2}>Confirm Tier 2</button>
+            <button type="button" className="staff-button workflow-destructive" disabled={!!decision} onClick={reject}>Reject</button>
+          </div>
+        </Panel>
       </div>
     </div>
-    <button type="button" className="staff-button" onClick={() => navigate(sightingsPath)}>Back to Sightings</button>
-    {zoom && <ActionDialog title="Photo zoom" dismissLabel="Close" onClose={() => setZoom(false)}>
-      <div className="gis-map" style={{ height: 320 }} />
-    </ActionDialog>}
-    {outcome === 'tier2' && <ActionDialog title="Approve this sighting to Tier 2?" onClose={() => setOutcome(null)}
-      onConfirm={() => decide('tier2', 'Approved to Tier 2')} confirm="Approve to Tier 2">
-      <p>This establishes Tier 2 for the plant in {row.province}. Public visibility is a separate team decision.</p>
-    </ActionDialog>}
-    {outcome === 'kept' && <ActionDialog title="Keep as Tier 1?" onClose={() => setOutcome(null)}
-      onConfirm={() => decide('kept', 'Kept as Tier 1')} confirm="Keep as Tier 1">
-      <p>The sighting remains Tier 1 · Unverified. You can revisit this decision is not available once saved.</p>
-    </ActionDialog>}
-    {outcome === 'reject' && <ActionDialog title="Reject sighting?" destructive onClose={() => setOutcome(null)}
-      onConfirm={() => decide('reject', 'Sighting rejected')} confirm="Reject sighting" disabled={reason.trim().length < 10}>
-      <label className="staff-field">Reason *<textarea value={reason} maxLength={500} onChange={event => setReason(event.target.value)}
-        placeholder="Explain why this sighting is rejected" /></label>
-      <p className="staff-caption">At least 10 characters · {reason.length} / 500</p>
-    </ActionDialog>}
+  </>
+}
+
+function SightingsTabs({ view, waitingCount }) {
+  return <nav className="staff-segment workflow-tabs" aria-label="Sightings views">
+    <Link aria-current={view === 'queue' ? 'page' : undefined} to={sightingsBase}>Queue ({waitingCount})</Link>
+    <Link aria-current={view === 'counts' ? 'page' : undefined} to={`${sightingsBase}/counts`}>Verified counts</Link>
+  </nav>
+}
+
+export default function VerifierSightings({ view = 'queue' }) {
+  const [state, setState] = useState(readState)
+  const { id } = useParams()
+  const { search } = useLocation()
+  useEffect(() => { try { localStorage.setItem(sightingsStorageKey, JSON.stringify(state)) } catch { /* Keep the preview usable without storage. */ } }, [state])
+
+  if (isPreviewMode(search)) return <VerifierPreviewState area="Sightings" title={id ? 'Sighting review' : view === 'counts' ? 'Verified counts' : 'Queue'} />
+  if (id) return <SightingReview state={state} setState={setState} />
+
+  const waiting = sightingRows.filter(row => !state.decisions[row.id])
+  return <>
+    <Breadcrumb area="Sightings" to={sightingsBase} current={view === 'counts' ? 'Verified counts' : 'Queue'} />
+    <section className="staff-panel workflow-panel">
+      <h1 tabIndex={-1}>Sightings</h1>
+      <p style={{ color: 'var(--staff-muted)', marginTop: 4 }}>Review submitted sightings and evidence before assigning a verification tier. Sample records only.</p>
+    </section>
+    <SightingsTabs view={view} waitingCount={waiting.length} />
+    {view === 'counts' ? <VerifiedCounts /> : <Queue state={state} />}
   </>
 }

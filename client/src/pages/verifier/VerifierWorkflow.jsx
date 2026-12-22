@@ -3,8 +3,11 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } fr
 import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } from '../admin-workflow/workflowUi'
 import VerifierShell from './VerifierShell'
 import { VerifierCredentialChange, VerifierProfileView } from './VerifierProfile'
-import { SightingReview, SightingsQueue } from './VerifierSightings'
 import { catalogRows, entryChecks, entrySections, gisRows, recordChecks } from './verifierData'
+import VerifierNames from './VerifierNames'
+import VerifierReference, { PlantDetail } from './VerifierReference'
+import VerifierReviewHistory from './VerifierReviewHistory'
+import VerifierSightings from './VerifierSightings'
 import '../admin-workflow/workflow.css'
 import './verifier.css'
 
@@ -79,41 +82,36 @@ function FilteredQueue({ view, state }) {
   const catalog = catalogRows.filter(row => !state.decisions['entry:' + row.id])
   const locations = gisRows.filter(row => !state.decisions['record:' + row.id])
   const [search, setSearch] = useState('')
-  const [stage, setStage] = useState('all')
-  const [sort, setSort] = useState('newest')
   const [source, setSource] = useState('all')
   const rows = view === 'gis' ? locations : catalog
   const shown = rows.filter(row => `${row.name} ${row.scientific} ${row.detail}`.toLowerCase().includes(search.trim().toLowerCase())
-    && (!toxic || row.toxic) && (stage === 'all' || row.id === 'oleander')
-    && (source === 'all' || row.detail.toLowerCase().includes(source)))
-    .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'newest' ? rows.indexOf(a) - rows.indexOf(b) : rows.indexOf(b) - rows.indexOf(a))
+    && (!toxic || row.toxic)
+    && (view !== 'gis' || source === 'all' || row.detail.toLowerCase().includes(source)))
   const adminRows = [...catalogRows, ...gisRows].filter(row => state.decisions[`${gisRows.includes(row) ? 'record' : 'entry'}:${row.id}`])
-  const displayed = view === 'admin' ? adminRows : shown
+  const adminShown = adminRows.filter(row => `${row.name} ${row.scientific} ${row.detail}`.toLowerCase().includes(search.trim().toLowerCase()) && (!toxic || row.toxic))
+  const displayed = view === 'admin' ? adminShown : shown
   return <><AppBar title={view === 'gis' ? 'GIS' : view === 'admin' ? 'With Admin' : 'Catalog'} />
     <Intro title={view === 'admin' ? 'With Admin' : 'Review Queue · ' + (view === 'gis' ? 'GIS' : 'Catalog')} description="Illustrative records · Verifier decisions do not publish" />
     <nav className="staff-segment workflow-tabs" aria-label="Review categories"><Link aria-current={view === 'catalog' ? 'page' : undefined} to={queuePath}>Catalog ({catalog.length})</Link>
       <Link aria-current={view === 'gis' ? 'page' : undefined} to={`${queuePath}/gis`}>GIS ({locations.length})</Link>
-      <Link aria-current={view === 'admin' ? 'page' : undefined} to={`${queuePath}/admin`}>With Admin</Link></nav>
+      <Link aria-current={view === 'admin' ? 'page' : undefined} to={`${queuePath}/admin`}>{view === 'admin' ? 'Your queue' : 'With Admin'}</Link></nav>
     <section className="staff-panel workflow-panel" aria-label="Verifier review entries">
-      {view !== 'admin' && <div className="workflow-filter-area"><h2 className="staff-panel-title">Search and filter</h2>
+      <div className="workflow-filter-area"><h2 className="staff-panel-title">Search and filter</h2>
         <div className="staff-button-row" style={{ alignItems: 'end' }} role="search"><label className="staff-field">Search
           <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={view === 'gis' ? 'Plant or named place' : 'English, Tagalog or scientific name'} /></label>
-          {view === 'catalog' && <button type="button" className="staff-button" aria-pressed={toxic} onClick={() => setToxic(!toxic)}>Toxic: {toxic ? 'Yes' : 'All'}</button>}
-          {view === 'catalog' && <label className="staff-field">Stage<select value={stage} onChange={event => setStage(event.target.value)}>
-            <option value="all">All waiting</option><option value="resubmitted">Resubmitted</option></select></label>}
+          {view !== 'gis' && <button type="button" className="staff-button" aria-pressed={toxic} onClick={() => setToxic(!toxic)}>Toxic: {toxic ? 'Yes' : 'All'}</button>}
           {view === 'gis' && <label className="staff-field">Source<select value={source} onChange={event => setSource(event.target.value)}>
             <option value="all">All sources</option><option value="gbif">GBIF results</option><option value="inaturalist">iNaturalist results</option></select></label>}
-          <label className="staff-field">Sort by<select value={sort} onChange={event => setSort(event.target.value)}>
-            <option value="oldest">Oldest submitted</option><option value="newest">Newest submitted</option><option value="name">Plant A–Z</option></select></label>
-          <button type="button" className="staff-button staff-subtle workflow-clear-filters" disabled={!toxic && !search && stage === 'all' && sort === 'newest' && source === 'all'}
-            onClick={() => { setToxic(false); setSearch(''); setStage('all'); setSort('newest'); setSource('all') }}>Clear filters</button></div></div>}
-      <h2 className="staff-panel-title">{view === 'admin' ? 'Sent to Admin' : 'Waiting for verification'}</h2>
+          <button type="button" className="staff-button staff-subtle workflow-clear-filters" disabled={!toxic && !search && (view !== 'gis' || source === 'all')}
+            onClick={() => { setToxic(false); setSearch(''); setSource('all') }}>Clear filters</button></div></div>
+      <h2 className="staff-panel-title">{view === 'admin' ? 'Entries returned to Admin' : 'Waiting for verification'}</h2>
       {displayed.length ? displayed.map(row => {
         const kind = gisRows.includes(row) ? 'record' : 'entry'
         const decision = state.decisions[`${kind}:${row.id}`]
-        return <ReviewRow key={`${kind}:${row.id}`} row={row} to={`/verification/${kind}/${row.id}`}
+        const rowView = view === 'admin' ? { ...row, detail: 'Sent to Admin · Awaiting action' } : row
+        return <ReviewRow key={`${kind}:${row.id}`} row={rowView} to={`/verification/${kind}/${row.id}`}
           status={decision ? decision.label : 'Awaiting verifier'} />
-      }) : <div className="verifier-empty"><strong>{search || toxic || stage !== 'all' ? 'No matching records' : view === 'admin' ? 'No items with Admin yet' : 'No records to review'}</strong>
+      }) : <div className="verifier-empty"><strong>{search || toxic || (view === 'gis' && source !== 'all') ? 'No matching records' : view === 'admin' ? 'No items with Admin yet' : 'No records to review'}</strong>
         <p>Adjust the filters or return to the full review queue.</p></div>}
       <div className="staff-evidence-row workflow-page-count"><p className="staff-caption" role="status">Showing {displayed.length} sample {displayed.length === 1 ? 'record' : 'records'} · 20 per page</p>
         {displayed.length > 0 && <div className="staff-inline"><button className="staff-button" disabled>Previous</button><b aria-label="Page 1">1</b><button className="staff-button" disabled>Next</button></div>}</div>
@@ -215,7 +213,37 @@ function Record({ state, setState, openDialog }) {
         <div className="staff-panel verifier-record-decision"><button type="button" className="staff-button staff-primary" disabled={!checks.every(Boolean) || !!decision}
           onClick={() => openDialog({ type: 'approve', kind: 'record', id })}>Approve record</button>
           <button type="button" className="staff-button" disabled={!!decision} onClick={() => openDialog({ type: 'flag', kind: 'record', id })}>Flag record</button>
-          <button type="button" className="staff-button staff-subtle" onClick={() => openDialog({ type: 'duplicate', kind: 'record', id })}>Possible duplicate</button>
+          <Link className="staff-button staff-subtle" to={`/verification/record/${id}/duplicate`}>Possible duplicate</Link>
+          <p>{decision ? 'Decision saved. This record is read-only.' : 'Admin publishes approved records.'}</p></div></div></div>
+    <Comments key={key} locked={!!decision} comments={comments} onAdd={addComment} adminText="Please compare the GBIF evidence and the possible duplicate observation."
+      label="Comments and review date" />
+    <p className="staff-caption">Reviewed on: {decision ? dateFormat.format(new Date(decision.at)) : '— · No decision saved'}</p></>
+}
+
+function DuplicateRecord({ state, setState, openDialog }) {
+  const { id } = useParams()
+  const row = gisRows.find(item => item.id === id)
+  if (!row) return <Navigate to={queuePath} replace />
+  const key = `record:${id}`
+  const checks = state.checks[key] ?? [true, true, false, false]
+  const comments = state.comments[key] ?? []
+  const decision = state.decisions[key]
+  const toggle = index => setState(old => ({ ...old, checks: { ...old.checks, [key]: checks.map((value, at) => at === index ? !value : value) } }))
+  const addComment = text => setState(old => ({ ...old, comments: { ...old.comments, [key]: [...comments, { id: crypto.randomUUID(), text, at: new Date().toISOString() }] } }))
+  return <><AppBar title="Possible duplicate" /><section className="staff-panel workflow-panel">
+      <Intro title="Possible duplicate" description={`${row.name.split(' · ')[0]} · Distribution record review · Sample evidence`} />
+      <Notice tone="warning" title="Possible duplicate">Compare this named location record with the existing Oregano observation and its linked source before deciding. This example contains no real duplicate lookup.</Notice>
+    </section>
+    <div className="verifier-record-layout"><Panel title="Location evidence">
+      <Field label="Plant">{row.name.split(' · ')[0]} · Illustrative record</Field><Field label="Province / named place">{id === 'rizal' ? 'Rizal · Brgy. Sample A · Luzon' : `${row.name.split(' · ')[1]} · Sample place · Luzon`}</Field>
+      <Field label="Source type / year">{id === 'rizal' ? 'GBIF · 2023' : id === 'laguna' ? 'iNaturalist · 2022' : 'Sample locality record'}</Field><Field label="Confidence">{id === 'rizal' ? 'Medium' : 'Illustrative'} · Publication remains pending Admin</Field>
+      <SourceButton onClick={() => openDialog({ type: 'source', kind: 'record', id })} />
+      <button className="staff-button" type="button" onClick={() => openDialog({ type: 'source', kind: 'record', id })}>Compare linked source</button></Panel>
+      <div className="verifier-record-actions"><Checks locked={!!decision} values={checks} labels={recordChecks} onToggle={toggle} />
+        <div className="staff-panel verifier-record-decision"><button type="button" className="staff-button staff-primary" disabled={!checks.every(Boolean) || !!decision}
+          onClick={() => openDialog({ type: 'approve', kind: 'record', id })}>Approve record</button>
+          <button type="button" className="staff-button" disabled={!!decision} onClick={() => openDialog({ type: 'flag', kind: 'record', id })}>Flag record</button>
+          <button type="button" className="staff-button staff-subtle" onClick={() => openDialog({ type: 'source', kind: 'record', id })}>Compare evidence</button>
           <p>{decision ? 'Decision saved. This record is read-only.' : 'Admin publishes approved records.'}</p></div></div></div>
     <Comments key={key} locked={!!decision} comments={comments} onAdd={addComment} adminText="Please compare the GBIF evidence and the possible duplicate observation."
       label="Comments and review date" />
@@ -246,8 +274,6 @@ function DialogContent({ dialog, reason, setReason, submit, close }) {
     <p>Sample et al. · 2025 · Source preview for the illustrative design record</p>
     <Badge tone="warning">Illustrative citation · Not verified</Badge><p>p. 14 · Basic Information / Overview</p><p>p. 21 · Safety warning</p>
     <p>Citation, page and linked claim must be checked against the original source before approving a real entry. This design contains no real PDF evidence.</p></ActionDialog>
-  if (dialog.type === 'duplicate') return <ActionDialog title="Possible duplicate" onClose={close} className="verifier-dialog" dismissLabel="Close">
-    <p>Compare this named location record with the existing Oregano observation and its linked source before deciding. This example contains no real duplicate lookup.</p></ActionDialog>
   const subject = (isEntry ? catalogRows : gisRows).find(row => row.id === dialog.id)
   const approval = dialog.type === 'approve'
   const title = approval ? `Approve this ${isEntry ? 'entry' : 'distribution record'}?` : dialog.type === 'reject' ? 'Reject entry?' : dialog.type === 'flag' ? 'Flag distribution record' : 'Request changes'
@@ -317,7 +343,8 @@ function PreviewState({ mode, pathname }) {
     : mode === 'save-error' ? 'Decision could not be saved' : context
   const description = mode === 'loading' ? 'Verifier workspace · Loading' : mode === 'error' ? 'Verifier workspace · Connection error'
     : mode === 'empty' ? 'Verifier workspace · No waiting items' : mode === 'no-results' ? 'Verifier workspace · No matching results'
-      : mode === 'readonly' ? 'Your current permission does not allow Verifier decisions.' : 'Entry approved · Your reason and review context are retained.'
+      : mode === 'readonly' ? 'Your current permission does not allow Verifier decisions.'
+        : `${context === 'Distribution record review' ? 'Record' : 'Entry'} decision retained · Your reason and review context are retained.`
   return <><AppBar title={title} /><Intro title={title} description={description} />
     <Panel title={heading}>{mode === 'saving' && <Notice tone="info" title="Do not submit again">The action button is disabled while the save request completes.</Notice>}
       {mode === 'save-error' && <Notice tone="danger" title="Connection issue">Your decision was not saved. Retry with the same review context.</Notice>}
@@ -373,15 +400,24 @@ export default function VerifierWorkflow() {
     <Route path="queue/:view" element={<Queue state={state} />} />
     <Route path="entry/:id" element={<Entry state={state} setState={setState} openDialog={openDialog} />} />
     <Route path="record/:id" element={<Record state={state} setState={setState} openDialog={openDialog} />} />
+    <Route path="record/:id/duplicate" element={<DuplicateRecord state={state} setState={setState} openDialog={openDialog} />} />
     <Route path="outcome/:kind/:id" element={<Outcome state={state} undo={undo} now={now} />} />
-    <Route path="sightings" element={<SightingsQueue />} />
-    <Route path="sightings/:id" element={<SightingReview />} />
     <Route path="profile" element={<VerifierProfileView />} />
     <Route path="profile/devices" element={<VerifierProfileView devicesView />} />
     <Route path="profile/credential-change" element={<VerifierCredentialChange />} />
+    <Route path="names" element={<VerifierNames />} />
+    <Route path="reference" element={<VerifierReference />} />
+    <Route path="reference/:tab" element={<VerifierReference />} />
+    <Route path="reference/plant/:id" element={<PlantDetail />} />
+    <Route path="reference/plant/:id/:section" element={<PlantDetail />} />
+    <Route path="history" element={<VerifierReviewHistory />} />
+    <Route path="sightings" element={<VerifierSightings />} />
+    <Route path="sightings/counts" element={<VerifierSightings view="counts" />} />
+    <Route path="sightings/review/:id" element={<VerifierSightings />} />
     <Route path="*" element={<Navigate to="/verification" replace />} />
   </Routes>}{saveError ? <ActionDialog title="Decision could not be saved" confirm="Try again" onConfirm={submit}
-    dismissLabel="Back to review" onClose={() => setSaveError(false)}>
-    <p>Your decision was not saved. Retry with the same review context.</p>
+    dismissLabel="Return to review" onClose={() => setSaveError(false)}>
+    <Notice tone="danger" title="Connection issue">Your decision was not saved.</Notice>
+    <p>Retry with the same review context.</p>
   </ActionDialog> : <DialogContent dialog={dialog} reason={reason} setReason={setReason} submit={submit} close={close} />}</VerifierShell>
 }
