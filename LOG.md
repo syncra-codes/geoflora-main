@@ -1,28 +1,5 @@
 # GeoFlora (Web & Backend) — Development & Repository Log
 
-### 2026-12-21 PHT — B1 Verifier design/frontend parity fixes
-
-* **Author / Contributor:** Mark (cwossant) with Codex
-* **Category:** Fix
-* **Branch / Commit Ref:** `fix/web/b1-verifier-parity`
-* **Summary:** Fixed discrepancies between the current Bruce B1 Figma split (VR-1/VR-2.1/VR-2.2/VR-2.3) and the frontend, found by a read-only parity audit.
-* **Files:** `client/src/pages/verifier/VerifierWorkflow.jsx`, `client/src/pages/verifier/verifier.css`.
-* **Fixes:**
-  1. "Possible duplicate" is now a full `record/:id/duplicate` route (`DuplicateRecord`) with location evidence, the shared four-check gate, Approve record/Flag record/Compare evidence actions, and a comments panel — previously a one-paragraph dialog.
-  2. The saving/save-error route preview now says "Entry decision retained" or "Record decision retained" based on the actual route context, instead of always "Entry approved".
-  3. Removed the `verifier.css` override that forced the shared notice border to 1px; it now uses the shared 1.5px DESIGN.md token.
-  4. Removed the Catalog queue's Stage and Sort dropdowns — not present in the current Figma design.
-  5. The With Admin segmented tab now relabels to "Your queue" while active.
-  6. The Search and filter panel (including Toxic: filter) now shows on the With Admin view too, and now actually filters the With Admin rows by search/toxic.
-  7. With Admin results heading changed from "Sent to Admin" to "Entries returned to Admin".
-  8. With Admin row subtitles now show "Sent to Admin · Awaiting action" instead of the original catalog/GIS detail text.
-  9. The save-error dialog now includes the amber "Connection issue" `Notice` callout above its paragraph, matching the pattern already used in `PreviewState`.
-  10. Save-error dialog's dismiss button relabeled from "Back to review" to "Return to review".
-* **Mobile check:** No VR-1/VR-2.x mobile-specific (390px) frames found on Bruce's split in the current Figma file (the previously-referenced node `154:1325` no longer exists — likely renumbered or removed during the VR family redesign). No mobile-specific discrepancy identified or fixed this pass.
-* **Validation:** `npm run lint --prefix client -- --max-warnings=0`, `npm run build:web`, `npm run check:web`, `npm run typecheck --prefix public-site` all passed.
-* **Known limitation:** Interactive Playwright/Chrome DevTools browser verification was not performed this session (same disclosed limitation as PRs #35 and #38).
-* **Scope:** Fix-only against already-implemented/already-blue frames. No new Figma frames, no status flips, no new feature scope. Two findings from the original Dec 14, 2026 audit (missing Stay/Leave confirmation, missing inline validation-error message) were re-checked and found to not reflect the current Figma design — left as-is.
-
 ### 2026-12-19 PHT — AD-6.1 Publish loading, empty, error and no-results states
 
 * **Author / Contributor:** Mark (cwossant) with Codex
@@ -81,6 +58,29 @@
 * **Scope:** The Oregano link needs AD-5.3 for the record page. GIS decisions use tab-local sample data.
 
 ## 📋 Changelog Entries
+
+### 2026-12-21 PHT — B1 Verifier design/frontend parity fixes
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Fix
+* **Branch / Commit Ref:** `fix/web/b1-verifier-parity`
+* **Summary:** Fixed discrepancies between the current Bruce B1 Figma split (VR-1/VR-2.1/VR-2.2/VR-2.3) and the frontend, found by a read-only parity audit.
+* **Files:** `client/src/pages/verifier/VerifierWorkflow.jsx`, `client/src/pages/verifier/verifier.css`.
+* **Fixes:**
+  1. "Possible duplicate" is now a full `record/:id/duplicate` route (`DuplicateRecord`) with location evidence, the shared four-check gate, Approve record/Flag record/Compare evidence actions, and a comments panel — previously a one-paragraph dialog.
+  2. The saving/save-error route preview now says "Entry decision retained" or "Record decision retained" based on the actual route context, instead of always "Entry approved".
+  3. Removed the `verifier.css` override that forced the shared notice border to 1px; it now uses the shared 1.5px DESIGN.md token.
+  4. Removed the Catalog queue's Stage and Sort dropdowns — not present in the current Figma design.
+  5. The With Admin segmented tab now relabels to "Your queue" while active.
+  6. The Search and filter panel (including Toxic: filter) now shows on the With Admin view too, and now actually filters the With Admin rows by search/toxic.
+  7. With Admin results heading changed from "Sent to Admin" to "Entries returned to Admin".
+  8. With Admin row subtitles now show "Sent to Admin · Awaiting action" instead of the original catalog/GIS detail text.
+  9. The save-error dialog now includes the amber "Connection issue" `Notice` callout above its paragraph, matching the pattern already used in `PreviewState`.
+  10. Save-error dialog's dismiss button relabeled from "Back to review" to "Return to review".
+* **Mobile check:** No VR-1/VR-2.x mobile-specific (390px) frames found on Bruce's split in the current Figma file (the previously-referenced node `154:1325` no longer exists — likely renumbered or removed during the VR family redesign). No mobile-specific discrepancy identified or fixed this pass.
+* **Validation:** `npm run lint --prefix client -- --max-warnings=0`, `npm run build:web`, `npm run check:web`, `npm run typecheck --prefix public-site` all passed.
+* **Known limitation:** Interactive Playwright/Chrome DevTools browser verification was not performed this session (same disclosed limitation as PRs #35 and #38).
+* **Scope:** Fix-only against already-implemented/already-blue frames. No new Figma frames, no status flips, no new feature scope. Two findings from the original Dec 14, 2026 audit (missing Stay/Leave confirmation, missing inline validation-error message) were re-checked and found to not reflect the current Figma design — left as-is.
 
 ### 2026-12-21 PHT — VR-5, VR-6, VR-7.1 and B2 Verifier modules (bundled PR)
 
