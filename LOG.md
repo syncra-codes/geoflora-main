@@ -59,6 +59,17 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-23 PHT — AD-8/8.1/8.2 GIS workspace, AD-9/9.1/AD-10 import pipeline, VR-2.1 source filter
+
+* **Author / Contributor:** Mark (cwossant) / Kyle Zoleta (PastelSalt)
+* **Category:** Feature (compressed multi-module PR per explicit request)
+* **Branch / Commit Ref:** `feat/web/gis-import-and-sighting-modules`
+* **Summary:** GIS plant-locations workspace (`/admin/gis`) with per-plant recorded locations and an add/edit distribution-record dialog; occurrence-import pipeline (`/admin/gis/import`) covering choose/run/review/accept/reject; Excel bulk import (`/admin/gis/import/excel`) with upload and row validation; and the VR-2.1 Verifier GIS source filter (GBIF/iNaturalist). Reconciled with PR #38 and PR #39 on `dev`: kept PR #38's B2 `VerifierSightings.jsx` / `verifierModulesData.js` and `VerifierShell.jsx`, dropped duplicate `sightingsData.js`, merged the GIS Source filter cleanly onto PR #39's `FilteredQueue`, and restored the `AD-6.1` heading.
+* **Files:** `client/src/pages/admin-workflow/GisWorkspace.jsx`, `OccurrenceImport.jsx`, `gisWorkspace.css`, `gisWorkspaceData.js`, `AdminWorkflow.jsx`; `client/src/components/StaffShell.jsx` (GIS nav link enabled); `client/src/pages/verifier/VerifierWorkflow.jsx` (VR-2.1 GIS source filter); `CODEMAP.md`; `LOG.md`.
+* **Figma:** Bruce split section `🟢 81 analyst-approved Bruce frames` (node 1390:15488), sub-groups 01–09 (AD-8 family, AD-9/9.1, AD-10, VR-2.1/VR-2.3 variants).
+* **Validation:** `npm run lint --prefix client -- --max-warnings=0`, `npm run build:client`, `npm run check:web`, `git diff --check`, `npm run check:pr`, and interactive desktop route smoke check passed.
+* **Scope:** Sample/local-storage data only, no backend wiring. Import record details / per-row drill-down remain inline in the import-review list as a simplification.
+
 ### 2026-12-21 PHT — B1 Verifier design/frontend parity fixes
 
 * **Author / Contributor:** Mark (cwossant) with Codex

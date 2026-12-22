@@ -82,9 +82,11 @@ function FilteredQueue({ view, state }) {
   const catalog = catalogRows.filter(row => !state.decisions['entry:' + row.id])
   const locations = gisRows.filter(row => !state.decisions['record:' + row.id])
   const [search, setSearch] = useState('')
+  const [source, setSource] = useState('all')
   const rows = view === 'gis' ? locations : catalog
   const shown = rows.filter(row => `${row.name} ${row.scientific} ${row.detail}`.toLowerCase().includes(search.trim().toLowerCase())
-    && (!toxic || row.toxic))
+    && (!toxic || row.toxic)
+    && (view !== 'gis' || source === 'all' || row.detail.toLowerCase().includes(source)))
   const adminRows = [...catalogRows, ...gisRows].filter(row => state.decisions[`${gisRows.includes(row) ? 'record' : 'entry'}:${row.id}`])
   const adminShown = adminRows.filter(row => `${row.name} ${row.scientific} ${row.detail}`.toLowerCase().includes(search.trim().toLowerCase()) && (!toxic || row.toxic))
   const displayed = view === 'admin' ? adminShown : shown
@@ -98,8 +100,10 @@ function FilteredQueue({ view, state }) {
         <div className="staff-button-row" style={{ alignItems: 'end' }} role="search"><label className="staff-field">Search
           <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={view === 'gis' ? 'Plant or named place' : 'English, Tagalog or scientific name'} /></label>
           {view !== 'gis' && <button type="button" className="staff-button" aria-pressed={toxic} onClick={() => setToxic(!toxic)}>Toxic: {toxic ? 'Yes' : 'All'}</button>}
-          <button type="button" className="staff-button staff-subtle workflow-clear-filters" disabled={!toxic && !search}
-            onClick={() => { setToxic(false); setSearch('') }}>Clear filters</button></div></div>
+          {view === 'gis' && <label className="staff-field">Source<select value={source} onChange={event => setSource(event.target.value)}>
+            <option value="all">All sources</option><option value="gbif">GBIF results</option><option value="inaturalist">iNaturalist results</option></select></label>}
+          <button type="button" className="staff-button staff-subtle workflow-clear-filters" disabled={!toxic && !search && (view !== 'gis' || source === 'all')}
+            onClick={() => { setToxic(false); setSearch(''); setSource('all') }}>Clear filters</button></div></div>
       <h2 className="staff-panel-title">{view === 'admin' ? 'Entries returned to Admin' : 'Waiting for verification'}</h2>
       {displayed.length ? displayed.map(row => {
         const kind = gisRows.includes(row) ? 'record' : 'entry'
@@ -107,7 +111,7 @@ function FilteredQueue({ view, state }) {
         const rowView = view === 'admin' ? { ...row, detail: 'Sent to Admin · Awaiting action' } : row
         return <ReviewRow key={`${kind}:${row.id}`} row={rowView} to={`/verification/${kind}/${row.id}`}
           status={decision ? decision.label : 'Awaiting verifier'} />
-      }) : <div className="verifier-empty"><strong>{search || toxic ? 'No matching records' : view === 'admin' ? 'No items with Admin yet' : 'No records to review'}</strong>
+      }) : <div className="verifier-empty"><strong>{search || toxic || (view === 'gis' && source !== 'all') ? 'No matching records' : view === 'admin' ? 'No items with Admin yet' : 'No records to review'}</strong>
         <p>Adjust the filters or return to the full review queue.</p></div>}
       <div className="staff-evidence-row workflow-page-count"><p className="staff-caption" role="status">Showing {displayed.length} sample {displayed.length === 1 ? 'record' : 'records'} · 20 per page</p>
         {displayed.length > 0 && <div className="staff-inline"><button className="staff-button" disabled>Previous</button><b aria-label="Page 1">1</b><button className="staff-button" disabled>Next</button></div>}</div>

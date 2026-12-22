@@ -20,7 +20,7 @@ import './staff.css'
 const navigation = [
   ['Dashboard', dashboard, '/admin'],
   ['Plant Data', leaf, '/catalog'],
-  ['GIS', map],
+  ['GIS', map, '/admin/gis'],
   ['Sources Library', library, '/admin/sources'],
   ['Review Queue', review, '/admin/review'],
   ['Publish', publish, '/admin/publish'],
