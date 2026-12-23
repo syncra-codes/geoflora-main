@@ -56,7 +56,7 @@ Verifier decisions on entries, records, sightings and name issues set `undoUntil
 - **Completeness:** `completeness` is the rounded percentage of those checks that pass, stored on every save so the catalog list can filter on it.
 - **Admin review checks:** catalog — names complete, every use has a source, safety wording clear, toxic warning present. GIS — record complete, every claim sourced, safety wording visible where required, no blocking source problem.
 - **Unblocked sources:** Any linked source with `checkStatus === 'problem_found'` blocks handoff to `in_verifier_review` and blocks release publication.
-- **Occurrence record:** valid `plantId`, `provinceId`, `sourceLabel`, `observationYear`, `confidence`. When a `location` is present it must be a valid GeoJSON `Point` (`lng` in `[-180, 180]`, `lat` in `[-90, 90]`).
+- **Occurrence record:** valid `plantId`, `location` (GeoJSON `Point` inside Luzon), matching `provinceId`, `sourceLabel`, `observationYear`, `confidence`.
 - **Crowd sighting promotion:** when an approved sighting is promoted into `records`, copy `location`, `provinceId`, and photo reference (`imageFileId` / `thumbFileId`) — **do not** copy `userId` or submitter display name onto public-facing fields.
 
 ## 5. Immutable Audit Log Service (`server/services/audit.service.js`)

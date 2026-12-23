@@ -21,7 +21,7 @@ Establish the layered Express architecture, local MongoDB connection, Vite `/api
 | Env loading | `dotenv.config()` runs after `config/index.js` has read `process.env` | Load `.env` in its own module imported first, before any config import |
 | Legacy routes | `/api/auth`, `/api/flora`, `/api/submissions`, `/api/gis` with no authentication | Remove these routes, their controllers and the `Flora` / `Submission` models; BE-02 onward adds the replacements |
 | Packages | `express`, `mongoose`, `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv`, `multer` (`^1.4.5-lts.1`) | Add `helmet`, `express-rate-limit`, `cookie-parser`, `nodemailer`, `sharp`, spreadsheet parser (`xlsx` or `exceljs`), validation library (`zod`), `jest`, `supertest`, `cross-env`; review/upgrade `multer` if needed |
-| Seeding | None | Idempotent `server/scripts/seed.js` creating the owner `super_admin`, a sample Admin and Verifier, the 39 Luzon provinces (codes match `public-site/public/luzon-province-records.json`), sources (including PITAHC Directory of Herbs), **all 10 non-negotiable PITAHC herbs** (listed in [PLAN-BE-00](PLAN-BE-00.md)), at least 1 toxic sample plant (e.g., Oleander) for `isToxic` safety testing, safety warnings, and baseline release |
+| Seeding | None | Idempotent `server/scripts/seed.js` creating the owner `super_admin` (from `SEED_ADMIN_*`) and the Luzon provinces (codes match `public-site/public/luzon-province-records.json`). **No plants, sources, records, warning texts, sample accounts or releases** (Data Rules in [PLAN-BE-00](PLAN-BE-00.md)) |
 
 ## 3. Technical Design
 

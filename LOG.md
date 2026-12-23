@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-23 PHT — Exact location and dynamic data in the backend plan
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Docs
+* **Branch / Commit Ref:** `docs/backend/exact-location-dynamic-data`
+* **Summary:** Makes exact coordinates required on records, sightings and import rows, with exact public pins. Makes plant data dynamic: the seed holds only the owner and provinces, and no plant list, count or name mapping lives in code. Closes decisions 11, 12, 13, 16 and 17 and adds a list of frontend gaps.
+* **Files:** `docs/backend/`, README.md, CODEMAP.md, LOG.md.
+* **Validation:** `git diff --check`, relative link check, search for leftover optional-location and seeded-data wording.
+* **Scope:** Documents only. No code changed.
+
 ### 2026-12-23 PHT — BE-01 backend foundation
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

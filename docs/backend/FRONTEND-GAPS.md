@@ -1,0 +1,67 @@
+# Frontend Gaps — What the Web Screens Still Lack for the Backend
+
+> - **Master Plan:** [PLAN-BE-00](PLAN-BE-00.md)
+> - **Date:** `2026-12-23 PHT`
+> - **Status:** Planning list. Nothing here is built yet.
+> - **Scope:** `client/` and `public-site/` only. The mobile app is not in this repository.
+
+The screens exist, but the backend plan now requires things they cannot do. Two rules cause most of the gaps:
+
+1. **Exact location is required** on every record, sighting and import row.
+2. **Plant data is dynamic.** No plant name, list or count is written into code. The database starts empty.
+
+Wiring screens to existing endpoints is covered in [PLAN-BE-11](PLAN-BE-11.md). This file lists what has to be **added or changed on screen**.
+
+---
+
+## 1. Exact Location
+
+| # | Gap | Where | Needed | Backend |
+| :---: | --- | --- | --- | --- |
+| L1 | The Add record and Edit record dialog has no coordinates | `client/src/pages/admin-workflow/GisWorkspace.jsx` (`RecordDialog`) | Required latitude and longitude, set by clicking a map or typing. Block Save draft and Submit without them | `records` (BE-02, BE-06) |
+| L2 | The dialog offers 4 provinces written into the code | Same dialog | All Luzon provinces from the API, filled in from the chosen point | `provinces` (BE-06) |
+| L3 | The GIS map is a static picture | `GisWorkspace.jsx` (`luzon-map.svg`) | A real map with a pin per record. No map library is installed yet | `records` (BE-06) |
+| L4 | The Excel template has no coordinate columns | `admin-workflow/OccurrenceImport.jsx` | Add `Latitude` and `Longitude`, show each row's point, and explain rows refused for missing or hidden coordinates | BE-08 |
+| L5 | Three screens say coordinates are not stored or shown | `GisReview.jsx`, `verifier/VerifierWorkflow.jsx`, `OccurrenceImport.jsx` | New wording that says exact location is stored and published | BE-05 |
+| L6 | Review screens show only a place name, and View on map is disabled | `GisReview.jsx`, `ReviewFollowup.jsx` (triage), `VerifierWorkflow.jsx` (record review), `verifier/VerifierSightings.jsx` | Show the point on a map with its coordinates, so reviewers can judge whether it is plausible | BE-06 |
+| L7 | The public map only shades provinces from a static file | `public-site/app/luzon-map.tsx`, `app/(explore)/map/` | Exact pins from `/api/public/map/pins`, with no uploader identity | BE-05 |
+
+---
+
+## 2. Dynamic Plant Data
+
+| # | Gap | Where | Needed | Backend |
+| :---: | --- | --- | --- | --- |
+| D1 | Only one plant can be edited or revised | `client/src/App.jsx` routes `/catalog/oleander/edit` and `/revise` | `/catalog/:id/edit` and `/catalog/:id/revise` | `plants` (BE-06) |
+| D2 | The editor starts from a built-in Oleander draft, and keeps one new plant at a time | `plant-editor/PlantEditor.jsx`, `oleander.js` | Load any plant by id; start a new one blank; save any number of drafts | BE-06 |
+| D3 | The catalog list is made of sample rows | `pages/Catalog.jsx` | List from the API | BE-06 |
+| D4 | No field for other scientific names | Plant editor | A synonyms field, so imports can match older names | `plants.scientificSynonyms` (BE-02, BE-08) |
+| D5 | Review, publishing and version history describe Oleander and Oregano | `admin-workflow/workflowState.js`, `Review.jsx`, `GisReview.jsx`, `Publishing.jsx` | Take the item, names and history from the API | BE-04, BE-05 |
+| D6 | The GIS workspace knows two plants | `admin-workflow/gisWorkspaceData.js` | All catalog plants with their record counts | BE-06 |
+| D7 | Verifier queues, names, reference, sightings and history are sample rows | `verifier/verifierData.js`, `verifierModulesData.js` | API lists | BE-06 |
+| D8 | Sources, accounts, activity and dashboard numbers are sample data | `sources/library.js`, `accounts/accountsData.js`, `super-admin/oversightData.js`, `pages/Dashboard.jsx` | API data | BE-06 |
+| D9 | Real empty states are needed everywhere, since a new database has no data | All lists and dashboards | Show the empty state when the API returns nothing, not only under `?preview=empty` | All |
+| D10 | The public site has two plants written into the code | `public-site/app/landing-content.ts`, `app/(explore)/preview-data.ts` | Fetch plants from the API | BE-05 |
+| D11 | Plant pages are built only for those two | `app/(explore)/plants/[plant]/page.tsx` (`dynamicParams = false`) | A client-rendered `/plants/view?plant=<slug>` page (decision 17) | BE-05 |
+| D12 | "40 plant species" is fixed text | `landing-content.ts` (`supportedPlantCount`), `app/page.tsx`, `app/more-plants.tsx` | Count from the live release, or remove the number | BE-05 |
+
+The scan demo (`public-site/app/scan-engine.ts`) is an illustration of the app, not catalog data. It stays as it is unless you want it changed.
+
+---
+
+## 3. Backend Capabilities With No Screen
+
+| # | Capability | Needed | Backend |
+| :---: | --- | --- | --- |
+| S1 | Admin triage of incoming sightings | A list; only one sample triage screen exists | BE-06 |
+| S2 | A Verifier's name decision | A way to apply it to the catalog entry | BE-06 |
+| S3 | Marking a source `checked` | An action on the Sources screen | BE-06 |
+
+---
+
+## 4. Suggested Order
+
+1. **L1, L2, L4, L5** before any real record is entered, since a record cannot be saved without a point.
+2. **D1–D3** with the catalog wiring (BE-11 phase F2).
+3. **L3, L6, S1** with review and GIS wiring (phase F3).
+4. **L7, D10–D12** with the public website (phase F5).

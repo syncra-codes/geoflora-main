@@ -3,7 +3,7 @@
 > - **Document Type:** Master Backend Plan & Module Index
 > - **Repository:** `syncra-codes/geoflora-main` (`server/`)
 > - **Author / Owner:** Kyle Zoleta (`PastelSalt`)
-> - **Status:** Re-audited against the completed frontend (`2026-12-23 PHT`) — see [BE-REAUDIT](BE-REAUDIT-2026-12-23.md). Ready to start `BE-01`; decisions 10–18 are still open.
+> - **Status:** Updated `2026-12-23 PHT`: exact location is required and plant data is dynamic (see §1 Data Rules). Decisions 10, 14, 15 and 18 are still open. Screen gaps: [FRONTEND-GAPS](FRONTEND-GAPS.md).
 > - **Detailed Design Reference:** Unified Web Plan (FE + BE), sections 10–15
 > - **Tentative Schedule Source:** Dec 5 meeting minutes (dates remain tentative until sprint confirmation)
 > - **Open Items Convention:** Anything marked **`(open)`** has not been formally decided yet and must be resolved before its blocking module is implemented.
@@ -30,8 +30,13 @@ The GeoFlora backend is a **single Node.js and Express REST API** backed by a **
 - **Enforced review workflow:** Move catalog entries and crowd sightings through controlled server-side transitions (`Draft` → `Published`) with immutable audit logging.
 - **Weak-connection mobile support:** Provide registered mobile accounts, sighting submission, and versioned catalog payloads so the mobile app caches data locally and refreshes only when the live release version changes.
 
-### Target Species Baseline (Non-Negotiable — PITAHC 10 Herbs)
-Source: [PITAHC Directory of Herbs](https://pitahc.gov.ph/herbs-directory/). These **10 scientifically validated Philippine medicinal herbs** are the mandatory core catalog and MobileNetV4 baseline. Additional medicinal or toxic species (e.g., Tawa-tawa, Oleander) may be added alongside this core set.
+### Data Rules (Non-Negotiable)
+- **Exact location:** every record, sighting and accepted import row has an exact GeoJSON `Point` (`[lng, lat]`), stored as given. `provinceId` is derived from the point. Nothing is saved as a province alone, and public and mobile pins are not rounded or masked. Uploader identity stays hidden.
+- **Dynamic data:** plants, records, sources, warning texts, name rows, sightings and releases come only from people using the apps or running imports. No plant name, list or count is written into server code or the seed script.
+- **Clean start:** a seeded database holds the owner account and the Luzon province reference list, and nothing else.
+
+### Leaf-ID Species Baseline (Non-Negotiable — PITAHC 10 Herbs)
+Source: [PITAHC Directory of Herbs](https://pitahc.gov.ph/herbs-directory/). The MobileNetV4 model must recognise these **10 medicinal herbs**, so they must be in the catalog before the app is released. They are **not** seeded or written into server code: an Admin adds them like any other plant. A `slug` is made from the Tagalog name (ignoring text in parentheses), which gives the values below. Other plants are added the same way.
 
 | # | Canonical `slug` | Filipino / Tagalog Name | English Name | Scientific Name |
 | :---: | --- | --- | --- | --- |
@@ -63,7 +68,7 @@ Per the Dec 5 meeting minutes, **technical role values** in the database and API
 | `super_admin` | **Admin** | Prepare catalog entries, manage geoinformation & province records, manage staff accounts, run Excel imports, publish/rollback releases, manage shared warning templates, read activity logs. |
 | `admin` | **Verifier** | Read-only review queues for catalog entries, GIS records, and triaged crowd sightings; leave comments, approve or request changes/reject (final approver for crowd sightings after Admin triage), manage own password & request credential changes. Cannot edit catalog data directly. |
 | `mobile_user` | *(none — app account)* | Register/log in/out in mobile app, view profile, view live catalog & map, save plants (synced via MongoDB `savedPlants`), submit crowd sightings. |
-| *(unauthenticated)* | Public visitor | Read-only access to live published catalog, plant details (with sources & Toxic Plant flag), province counts and, if decision 12 confirms them, exact map pins (with uploader/submitter identities hidden), sources list, and safety warnings text. No registration or login. |
+| *(unauthenticated)* | Public visitor | Read-only access to live published catalog, plant details (with sources & Toxic Plant flag), province counts and exact map pins (with uploader/submitter identities hidden), sources list, and safety warnings text. No registration or login. |
 
 **Super Admin `(open, decision 10)`:** the staff UI has a third tier that manages Admin accounts. Working default: no new role value. The seeded account is a `super_admin` with `isOwner: true`, shown as **Super Admin**. Every `super_admin` route accepts it; only an owner may create, change, disable or reset `super_admin` accounts.
 
@@ -111,7 +116,7 @@ Work through one module per branch (`feat/backend/<module-slug>` or `chore/backe
 
 | Order | Plan | Module | Key Deliverables | Depends On | Suggested Branch | Status |
 | :---: | --- | --- | --- | --- | --- | --- |
-| 1 | [PLAN-BE-01](PLAN-BE-01.md) | Foundation, Architecture, Local Env & Seeding | Layered layout, `app.js` / `server.js` split, local MongoDB config, Vite `/api` proxy, `.env.example`, standard error format, idempotent seed script | — | `chore/backend/foundation-and-seed` | Implemented |
+| 1 | [PLAN-BE-01](PLAN-BE-01.md) | Foundation, Architecture, Local Env & Seeding | Layered layout, `app.js` / `server.js` split, local MongoDB config, Vite `/api` proxy, `.env.example`, standard error format, idempotent seed script (owner and provinces only, from BE-02) | — | `chore/backend/foundation-and-seed` | Implemented |
 | 2 | [PLAN-BE-02](PLAN-BE-02.md) | Data Model, Geospatial Coordinates & Privacy Rules | Mongoose schemas & indexes for all collections, `2dsphere` GeoJSON `Point` coordinates + `provinceId` on occurrences, GridFS image refs, public submitter anonymity | BE-01 | `feat/backend/data-models` | Planned |
 | 3 | [PLAN-BE-03](PLAN-BE-03.md) | Security, Authentication & RBAC | `bcryptjs`, JWT access/refresh tokens, auth/RBAC middleware, `helmet`, rate limiting, validation, `/api/portal/auth/*`, staff account guards | BE-01, BE-02 | `feat/backend/auth-and-rbac` | Planned |
 | 4 | [PLAN-BE-04](PLAN-BE-04.md) | Workflow Engine & Audit Log Service | `Draft → Published` state machine, role-gated transitions, server readiness checks, immutable `auditLogs` service & query API | BE-02, BE-03 | `feat/backend/workflow-and-audit` | Planned |
@@ -145,7 +150,7 @@ The repository currently includes a minimal Express scaffold that predates the D
 | `client/vite.config.js` | React plugin only; no `/api` proxy | Add local dev proxy forwarding `/api` to `http://localhost:5050` | BE-01 |
 | `server/package.json` | Missing `helmet`, `express-rate-limit`, `cookie-parser`, `nodemailer`, `sharp`, spreadsheet parser, `jest`, `supertest`, `cross-env`, validation lib; `test` script is a stub; `multer` pinned at `1.4.5-lts.1` | Add required dependencies, review `multer` version, and wire Jest/Supertest test scripts | BE-01, BE-10 |
 
-> **Frontend note:** the frontend is treated as complete. [PLAN-BE-11](PLAN-BE-11.md) lists the wiring changes its screens still need and the capabilities no screen covers.
+> **Frontend note:** the screens exist, but they cannot yet meet the Data Rules. [FRONTEND-GAPS](FRONTEND-GAPS.md) lists what has to be added or changed; [PLAN-BE-11](PLAN-BE-11.md) covers wiring.
 
 ---
 
@@ -165,18 +170,18 @@ Track resolved and remaining `(open)` decisions here so nothing gets missed befo
 | 8 | **Account route consolidation** | Keep both `/admin/accounts/*` and `/super-admin/accounts/*` UI views as currently built, backed by `/api/portal/admin/accounts*` (`super_admin`) with role filters | [PLAN-BE-11](PLAN-BE-11.md) | **Decided (v1)** |
 | 9 | **Authenticated `<img src="/api/media/:fileId">` for `restricted` media** | Simplest path: same-origin `HttpOnly` cookie (Vite `/api` proxy locally in Stage A; Vercel `/api/:path*` rewrite → Render in Stage B) | [PLAN-BE-09](PLAN-BE-09.md), [PLAN-BE-11](PLAN-BE-11.md) | **Decided** |
 | 10 | **Super Admin tier** | Default: `super_admin` + `users.isOwner` | BE-02, BE-03 | **`(open)`** |
-| 11 | **Coordinates on records** | Default: `provinceId` required, `location` optional | BE-02, BE-06 | **`(open)`** |
-| 12 | **Public exact pins vs coordinate masking** (`PROJECT-SPECS.md` §4) | Default: province counts first, pins held | BE-05 | **`(open)`** |
-| 13 | **Catalog scope: 40 species (public site) or 10 PITAHC** | Default: seed the 10 core herbs | BE-01 seed | **`(open)`** |
+| 11 | **Coordinates on records** | **Required.** Every record, sighting and accepted import row has an exact `Point`; `provinceId` is derived from it | BE-02, BE-06, BE-08 | **Decided** (`2026-12-23`) |
+| 12 | **Public exact pins vs coordinate masking** | **Exact pins** on public and mobile, uploader identity hidden. Replaces the masking statement in `PROJECT-SPECS.md` | BE-05 | **Decided** (`2026-12-23`) |
+| 13 | **Catalog scope: 40 species or 10 PITAHC** | **Whatever is published.** No species list or count in code or seed | — | **Decided** (`2026-12-23`) |
 | 14 | **GBIF/iNaturalist fetch on demand** | Default: fetch when an Admin runs an import; no polling | BE-08 | **`(open)`** |
 | 15 | **Sighting tiers, public visibility and triage hand-off** | Default: nothing unverified is public; Tier 2 at next release; triage → Verifier Sightings | BE-04 | **`(open)`** |
-| 16 | **Source of Names & Labels rows** | Default: reviewed list committed with the seed script | BE-02 | **`(open)`** |
-| 17 | **Public page for newly published plants** (refines decision 7) | Default: client-rendered `/plants/view?plant=<slug>` | BE-11 F5 | **`(open)`** |
+| 16 | **Source of Names & Labels rows** | **Generated from the database:** a row is created when an import or a sighting uses a plant name no catalog entry has | BE-02, BE-07, BE-08 | **Decided** (`2026-12-23`) |
+| 17 | **Public page for published plants** (refines decision 7) | Client-rendered `/plants/view?plant=<slug>`; the two built-in plant pages are retired | BE-11 F5 | **Decided** (`2026-12-23`, follows from dynamic data) |
 | 18 | **10-second undo of Verifier decisions** | Default: enforced on the server | BE-04 | **`(open)`** |
 
 ---
 
-> **Until decisions 11 and 12 are confirmed:** wherever a module plan mentions exact coordinates, it applies to records that have them, and public or mobile pin endpoints and their acceptance checks are held.
+> Decisions 10, 14, 15 and 18 use their listed defaults until confirmed.
 
 ## 7. Processes & Operational Workflows
 
@@ -197,7 +202,7 @@ Track resolved and remaining `(open)` decisions here so nothing gets missed befo
 ### 7.2 Local Development & Database Operations
 - Run a local MongoDB instance (local service or Docker container) reachable via `MONGODB_URI` in `server/.env` (or root `.env`).
 - Never point local dev tests at any shared or production database.
-- Seed repeatable sample data with `node server/scripts/seed.js` (idempotent; safe to rerun). Reset only local dev/test databases explicitly.
+- Run `npm run seed --prefix server` to create the owner account and province list (safe to rerun). It adds no plants or sample data; enter test data through the portal. Reset only local dev/test databases explicitly.
 - Start the API (`npm run dev:server`) and staff portal (`npm run dev:client`) together so Vite proxies `/api/*` without cross-origin friction.
 
 ### 7.3 Cross-Client Contract Handoff
