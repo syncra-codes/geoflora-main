@@ -71,10 +71,12 @@ export function GisPlantLocations() {
   const [saved, setSaved] = useState('')
   if (!plant) return <Navigate to={gisPath} replace />
   const removed = workspace.removed ?? []
+  const baseline = distributionRecords[plantId] ?? []
+  const local = [...workspace.drafts, ...workspace.submitted].filter(record => record.plantId === plantId)
+  // An edit keeps the record's id, so the saved copy takes the original's place.
   const records = [
-    ...(distributionRecords[plantId] ?? []),
-    ...workspace.drafts.filter(record => record.plantId === plantId),
-    ...workspace.submitted.filter(record => record.plantId === plantId),
+    ...baseline.map(record => local.find(item => item.id === record.id) ?? record),
+    ...local.filter(item => !baseline.some(record => record.id === item.id)),
   ].filter(record => !removed.includes(record.id))
   // A plant without baseline data is either empty or only holds unverified records made here.
   const unrecorded = !plant.hasRecords && records.length === 0
@@ -86,9 +88,11 @@ export function GisPlantLocations() {
   }
 
   function submitRecord(record, asDraft) {
+    const drafts = workspace.drafts.filter(item => item.id !== record.id)
+    const submitted = workspace.submitted.filter(item => item.id !== record.id)
     const next = asDraft
-      ? { ...workspace, drafts: [...workspace.drafts, record] }
-      : { ...workspace, submitted: [...workspace.submitted, record] }
+      ? { ...workspace, drafts: [...drafts, record], submitted }
+      : { ...workspace, drafts, submitted: [...submitted, record] }
     persist({ ...next, removed: removed.filter(id => id !== record.id) })
     setEditing(null)
     setSaved(asDraft ? 'draft' : 'submitted')
@@ -174,7 +178,9 @@ function RecordDialog({ plantId, plantName, plantScope, record, onClose, onSave,
   function build(status) {
     return {
       id: record?.id ?? crypto.randomUUID(), plantId, status,
-      locality: barangay.trim() ? `${barangay.trim()} · ${municipality.trim() || 'Sample place'}` : municipality.trim() || 'Province only',
+      // Baseline sample records only carry a locality label, so keep it while both place fields stay blank.
+      locality: barangay.trim() ? `${barangay.trim()} · ${municipality.trim() || 'Sample place'}`
+        : municipality.trim() || (record && record.municipality === undefined ? record.locality : 'Province only'),
       province, municipality, barangay, sourceType, source: source.trim(), year, confidence, note: note.trim(), checked: false,
     }
   }
