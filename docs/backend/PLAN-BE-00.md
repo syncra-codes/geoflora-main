@@ -70,7 +70,7 @@ Per the Dec 5 meeting minutes, **technical role values** in the database and API
 | `mobile_user` | *(none — app account)* | Register/log in/out in mobile app, view profile, view live catalog & map, save plants (synced via MongoDB `savedPlants`), submit crowd sightings. |
 | *(unauthenticated)* | Public visitor | Read-only access to live published catalog, plant details (with sources & Toxic Plant flag), province counts and exact map pins (with uploader/submitter identities hidden), sources list, and safety warnings text. No registration or login. |
 
-**Super Admin `(open, decision 10)`:** the staff UI has a third tier that manages Admin accounts. Working default: no new role value. The seeded account is a `super_admin` with `isOwner: true`, shown as **Super Admin**. Every `super_admin` route accepts it; only an owner may create, change, disable or reset `super_admin` accounts.
+**Super Admin (decision 10):** the staff UI has a third tier that manages Admin accounts. No new role value is added. The seeded account is a `super_admin` with `isOwner: true`, shown as **Super Admin**. Every `super_admin` route accepts it; only an owner may create, change, disable or reset `super_admin` accounts.
 
 ### Account Provisioning Rules
 - The seed script creates the owner. The owner creates Admin (`super_admin`) accounts; an Admin creates Verifier (`admin`) accounts.
@@ -117,7 +117,7 @@ Work through one module per branch (`feat/backend/<module-slug>` or `chore/backe
 | Order | Plan | Module | Key Deliverables | Depends On | Suggested Branch | Status |
 | :---: | --- | --- | --- | --- | --- | --- |
 | 1 | [PLAN-BE-01](PLAN-BE-01.md) | Foundation, Architecture, Local Env & Seeding | Layered layout, `app.js` / `server.js` split, local MongoDB config, Vite `/api` proxy, `.env.example`, standard error format, idempotent seed script (owner and provinces only, from BE-02) | — | `chore/backend/foundation-and-seed` | Implemented |
-| 2 | [PLAN-BE-02](PLAN-BE-02.md) | Data Model, Geospatial Coordinates & Privacy Rules | Mongoose schemas & indexes for all collections, `2dsphere` GeoJSON `Point` coordinates + `provinceId` on occurrences, GridFS image refs, public submitter anonymity | BE-01 | `feat/backend/data-models` | Planned |
+| 2 | [PLAN-BE-02](PLAN-BE-02.md) | Data Model, Geospatial Coordinates & Privacy Rules | Mongoose schemas & indexes for all collections, `2dsphere` GeoJSON `Point` coordinates + `provinceId` on occurrences, GridFS image refs, public submitter anonymity | BE-01 | `feat/backend/data-models` | Implemented |
 | 3 | [PLAN-BE-03](PLAN-BE-03.md) | Security, Authentication & RBAC | `bcryptjs`, JWT access/refresh tokens, auth/RBAC middleware, `helmet`, rate limiting, validation, `/api/portal/auth/*`, staff account guards | BE-01, BE-02 | `feat/backend/auth-and-rbac` | Planned |
 | 4 | [PLAN-BE-04](PLAN-BE-04.md) | Workflow Engine & Audit Log Service | `Draft → Published` state machine, role-gated transitions, server readiness checks, immutable `auditLogs` service & query API | BE-02, BE-03 | `feat/backend/workflow-and-audit` | Planned |
 | 5 | [PLAN-BE-09](PLAN-BE-09.md) §2 | Media (GridFS images and evidence files) | `multer` memory upload + metadata strip + `sharp` WebP in MongoDB GridFS (`/api/media/:fileId`) | BE-01, BE-03 | `feat/backend/media` | Planned |
@@ -169,7 +169,7 @@ Track resolved and remaining `(open)` decisions here so nothing gets missed befo
 | 7 | **`public-site/` dynamic plant routing** | Keep `output: "export"` compatible with `assemble-web.mjs` & Vercel; fetch live plant catalog/detail data client-side from `/api/public/*` (local API in Stage A; Render via Vercel rewrite in Stage B) | [PLAN-BE-11](PLAN-BE-11.md) | **Decided** |
 | 8 | **Account route consolidation** | Keep both `/admin/accounts/*` and `/super-admin/accounts/*` UI views as currently built, backed by `/api/portal/admin/accounts*` (`super_admin`) with role filters | [PLAN-BE-11](PLAN-BE-11.md) | **Decided (v1)** |
 | 9 | **Authenticated `<img src="/api/media/:fileId">` for `restricted` media** | Simplest path: same-origin `HttpOnly` cookie (Vite `/api` proxy locally in Stage A; Vercel `/api/:path*` rewrite → Render in Stage B) | [PLAN-BE-09](PLAN-BE-09.md), [PLAN-BE-11](PLAN-BE-11.md) | **Decided** |
-| 10 | **Super Admin tier** | Default: `super_admin` + `users.isOwner` | BE-02, BE-03 | **`(open)`** |
+| 10 | **Super Admin tier** | `super_admin` + `users.isOwner` | BE-02, BE-03 | **Decided** (`2026-12-23`) |
 | 11 | **Coordinates on records** | **Required.** Every record, sighting and accepted import row has an exact `Point`; `provinceId` is derived from it | BE-02, BE-06, BE-08 | **Decided** (`2026-12-23`) |
 | 12 | **Public exact pins vs coordinate masking** | **Exact pins** on public and mobile, uploader identity hidden. Replaces the masking statement in `PROJECT-SPECS.md` | BE-05 | **Decided** (`2026-12-23`) |
 | 13 | **Catalog scope: 40 species or 10 PITAHC** | **Whatever is published.** No species list or count in code or seed | — | **Decided** (`2026-12-23`) |

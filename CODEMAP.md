@@ -45,8 +45,9 @@ geoflora-web-backend/
 ├── server/                 # Node.js / Express REST API
 │   ├── config/             # env.js (loads server/.env), index.js (settings), db.js, shutdown.js
 │   ├── middleware/         # Error envelope and 404; auth, RBAC and EXIF stubs (BE-03, BE-09)
-│   ├── models/             # Mongoose schemas (scaffold User; replaced in BE-02)
-│   ├── scripts/            # seed.js, reset-dev.js (local database only)
+│   ├── models/             # Mongoose schemas, one per collection, with shared rules
+│   ├── scripts/            # seed.js, reset-dev.js (local database only), build-province-boundaries.js
+│   ├── data/               # Luzon province boundaries (Natural Earth, public domain)
 │   ├── tests/              # Jest + Supertest: smoke/, rules/, setup/
 │   ├── app.js              # Express app (no listen)
 │   ├── server.js           # Connects MongoDB and listens (port 5050)
@@ -130,22 +131,12 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **utils/index.js** — Date formatting helper
 
 ### Server (Backend)
-- **config/index.js** — Environment configuration
-- **controllers/auth.controller.js** — Auth handlers (register, login, logout)
-- **controllers/flora.controller.js** — Flora CRUD handlers
-- **controllers/submission.controller.js** — Submission handlers
-- **middleware/auth.middleware.js** — JWT authentication
-- **middleware/rbac.middleware.js** — Role-based access control
-- **middleware/error.middleware.js** — Global error handler
-- **middleware/exif.middleware.js** — EXIF sanitization placeholder
-- **models/User.js** — User schema (email, password, role)
-- **models/Flora.js** — Flora schema with 2dsphere index
-- **models/Submission.js** — Submission schema with 2dsphere index
-- **routes/auth.routes.js** — Auth endpoints
-- **routes/flora.routes.js** — Flora CRUD endpoints
-- **routes/submission.routes.js** — Submission endpoints
-- **routes/gis.routes.js** — GIS/heatmap endpoints
-- **server.js** — Express app entry point with /health route
+- **config/** — Environment settings, database connection and shutdown
+- **middleware/error.middleware.js** — Shared error format; `auth`, `rbac` and `exif` are stubs until BE-03 and BE-09
+- **models/** — Accounts (`User`, `Session`, `CredentialRequest`, `SavedPlant`), catalog (`Plant`, `Source`, `AppSetting`, `NameIssue`), geography (`Province`, `Record`, `Sighting`, `ImportBatch`), workflow (`Review`, `Comment`, `AuditLog`, `Notification`) and releases (`Release`, `ReleaseItem`)
+- **models/location.js** — Requires an exact point and takes the province from it
+- **scripts/seed.js** — Creates the owner account and the 39 Luzon provinces, nothing else
+- **server.js** — Connects MongoDB and starts the API with `/health`
 
 ## Key Data Flows
 
