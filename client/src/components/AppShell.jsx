@@ -1,5 +1,5 @@
 import { Box, Toolbar, AppBar, Typography } from '@mui/material'
-import theme from './theme'
+import theme from '../theme'
 
 export default function AppShell({ children }) {
   return (

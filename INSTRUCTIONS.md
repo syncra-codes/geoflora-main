@@ -1,6 +1,6 @@
 # Repository Instructions
 
-These instructions apply to all development work in this repository.
+These instructions apply to all development work in this repository (both human contributors and coding agents).
 
 ## Documentation maintenance rules
 
@@ -12,7 +12,94 @@ These instructions apply to all development work in this repository.
 ## Development rules
 
 - Inspect the relevant existing files before editing.
+- For staff frontend routes, render the working page immediately on refresh. Do not add a transient full-screen "Loading plant editor" or similar route placeholder when the page is available synchronously; reserve loading states for real asynchronous work.
+- On long staff forms, keep the rail and breadcrumb visible during document scroll. Give each content section and each support card its own accessible disclosure button; do not collapse the entire support column at once. Bound independent side-column scrolling and draw a branded progress indicator instead of exposing the browser's default scrollbar. Keep the signed-in account separate from navigation at the bottom of the rail.
+- Derive section completion labels and readiness checks from the current form values and linked evidence. Update them as the user edits; never use static checkmarks as a substitute for state. Display the Tagalog name in parentheses immediately after the English name when both are present. Keep the sticky breadcrumb visually distinct from the page surface with a clear edge and link treatment.
+- For staff queues with mutually exclusive views, place the shared segmented view switch above the content panel. Keep labeled search, stage, and sort controls together inside the panel, align their control bottoms, and provide a clear reset that restores the default order. Filter and sort the displayed rows, including empty-state and result-count feedback.
+- Check staff web screens at 1440 × 900, 1920 × 1080, 1600 × 900, and 1366 × 768, plus 768 px tablet and 390 px phone widths. Inspect a 75% zoom-out view on desktop for readable text, visible actions, wrapping, sticky navigation, and horizontal overflow. Keep body and supporting labels legible as the available width and height change; let long content scroll instead of clipping it.
 - Prefer small, focused changes that preserve existing behavior.
 - Follow the conventions already used by the project.
 - Run the narrowest applicable validation command after code changes.
 - Report validation results and any known limitations in `LOG.md`.
+
+---
+
+## Version Control & Workflow Rules (Syncra)
+
+For the entirety of the GeoFlora capstone project (both Mobile and Web repositories), all contributors and agents must follow these rules:
+
+1. **One module, one branch, one pull request:** Every assigned module must be built on a separate branch created from `dev`. Never work or commit directly on `main` or `dev`.
+2. **Follow the existing code:** Before writing something new, inspect the codebase for a component or helper that already exists. If the project already has a UI pattern (e.g., a dropdown, notice, or segmented control), extract or reuse a shared component under `client/src/components/` rather than redeclaring it per page.
+3. **Test before asking for review:** Verify in all three supported languages (once localization is active) and on both desktop and phone viewport sizes. Compare the implementation against the module requirements and confirm the UI matches the Figma design 1:1 and works locally before opening a PR.
+4. **Protect secrets:** Never commit `.env` files, API keys, tokens, or personal planning `.md` files. If you create a personal planning `.md` file for a module, add it to `.gitignore` and exclude it from the PR.
+5. **Ask early:** If you encounter any blockers requiring input from other team members, communicate early so subsequent sprints are not delayed.
+
+## Branching
+
+- `main` — Default release branch.
+- `dev` — Integration and PR testing branch.
+- `<type>/<platform>/<short-description>` — Module branches created from `dev` for each assigned task.
+  - Examples: `feat/web/plant-category-section`, `fix/web/plant-category-section`, `docs/web/syncra-workflow-guide`
+
+## Commit Messages
+
+Start every commit message with a type prefix from the table below, followed by an optional scope and a clear summary of what the change does (and why, if useful). Someone reading the history should understand the change without opening the code.
+
+| Type (branch and commit) | Use it when you |
+| --- | --- |
+| `feat` | Add a new page, section, component, or feature |
+| `fix` | Fix a bug |
+| `update` | Change existing text, metadata, or content |
+| `style` | Change only the look (spacing, colors, layout) |
+| `refactor` | Restructure code without changing what it does |
+| `test` | Add or change tests |
+| `docs` | Change documentation |
+| `chore` | Change tooling, packages, or configuration |
+
+Examples:
+- **Good:** `fix: keep the footer logo sharp on high-resolution screens`
+- **Good:** `feat(home): add the partner logos to the logo bar`
+- **Bad:** `fix: stuff`
+- **Bad:** `update`
+
+## Pull Request Template (Required)
+
+Every pull request must use [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md). **Every section must be completed**; incomplete PRs will not be reviewed.
+
+| Section | What to write |
+| --- | --- |
+| **Description** | What changed and why in 2–3 sentences, plus the Jira link, Related Task / Issue, Module, and Platform (`Web` / `Mobile` / `Both`). |
+| **How is it tested?** | The pages and languages checked, desktop and phone viewport results, and screenshots for any visual change. |
+| **Dependencies** | Anything else required for the change to work (related PRs, packages, APIs, env/config), or `N/A`. |
+| **Notes** | Limitations, open questions, or follow-up tickets. Write `None` if there are none. |
+| **Blockers** | Unresolved bugs, missing requirements, or pending dependencies preventing completion, review, or merging. Write `None` if there are none. |
+| **Checklist** | Tick only what you actually completed. If an item does not apply, write `(not applicable)` next to it. |
+
+## Reviews & After Merging
+
+1. Add the other developers as reviewers on the PR; **Yhvhan** or **Kyle** merges approved PRs into `dev`.
+2. Wait for GitHub checks (lint and tests) to pass. If a check fails, inspect Details, fix the issue, commit, and push to the same branch.
+3. Read all review comments, reply to every comment with a fix or question, and push fixes as new commits on the same branch.
+4. If `dev` has moved ahead and your branch has conflicts, run `git pull origin dev`, resolve conflicts locally, re-test, and push.
+5. **After merging:** Once a module branch is merged into `dev`, switch to `dev`, pull the latest changes, and delete the merged module branch locally and remotely.
+
+### Automated CI Guardrails (`.github/workflows/web-validation.yml`)
+
+Every PR targeting `dev` runs two jobs automatically (outdated runs are canceled on new pushes):
+
+1. **`repo-guardrails` (`npm run check:pr`):**
+   - Validates branch naming (`<type>/<platform>/<short-description>`), Conventional Commit subjects, and full Syncra PR template headings.
+   - Blocks `.env` secrets, private keys, `node_modules/`, `dist-web/`, `server/uploads/`, whitespace/conflict formatting errors (`git diff --check`), unresolved conflict markers, and AI `Co-Authored-By` trailers.
+   - Posts non-blocking advisories when a PR is behind `origin/dev` or edits high-collision shared files (`client/src/App.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/components/AccountMenu.jsx`, `client/src/components/staff.css`, `LOG.md`, `CODEMAP.md`).
+2. **`build-and-lint`:**
+   - Runs warning-free ESLint (`--max-warnings=0`) on `client/` and `public-site/`.
+   - Runs TypeScript typecheck on `public-site/` (`npm run typecheck --prefix public-site`).
+   - Builds the combined website (`npm run build:web`) and verifies core routes, `AccountMenu` links, `vercel.json` rewrites, and `dist-web/` outputs (`npm run check:web -- --require-dist`).
+
+Before pushing, contributors and agents should run:
+- `npm run lint --prefix client -- --max-warnings=0`
+- `npm run lint --prefix public-site -- --max-warnings=0`
+- `npm run typecheck --prefix public-site`
+- `npm run build:web`
+- `npm run check:web`
+- `npm run check:pr`

@@ -1,20 +1,43 @@
 # GeoFlora Codebase Map
 
+`public-site/` is the imported GeoFlora Next.js App Router public website. Its static export includes `/`, `/map`, `/plants`, the two featured plant profiles, `/scan`, and information pages. `scripts/assemble-web.mjs` combines its export with the existing Vite staff bundle in `dist-web/`; `vercel.json` maps `/admin`, `/catalog`, `/verification`, and `/verifier` to `staff.html`. The client root now points to the Admin dashboard when run alone. Separate staff URLs do not provide authentication.
+
+`.github/workflows/web-validation.yml` runs PR & repository guardrails (`scripts/ci-guardrails.mjs`), strict warning-free lint for both web apps, `public-site/` TypeScript typecheck, the combined build, and route/shell/bundle integrity checks (`scripts/verify-web-integrity.mjs`) on pull requests to `dev`.
+
+The AD-4 route `/admin/sources` uses `client/src/pages/sources/` for the library, dialogs, and browser-local source records shared with the editor and publication checks.
+
+AD-2.2 local revision preview: `/catalog/oleander/revise` renders `PlantEditor` in revision mode, reusing `SourcePicker` and `admin-workflow/workflowUi` for the confirmation and result. Browser submission evidence is stored at `geoflora:oleander-revision:v1`; this does not update the Verifier backend or publish a record.
+
+AD-8/8.1/8.2 GIS workspace: `/admin/gis` lists plant distribution coverage; `/admin/gis/:plantId` shows recorded locations with an add/edit-record dialog (`client/src/pages/admin-workflow/GisWorkspace.jsx`, `gisWorkspaceData.js`, `gisWorkspace.css`). AD-9/9.1 occurrence import (`/admin/gis/import`) and AD-10 Excel bulk import (`/admin/gis/import/excel`) live in `OccurrenceImport.jsx`. All illustrative state is local-storage only (`geoflora:gis-workspace-preview:v1`). The plant list and plant pages take `?preview=loading|empty|error|no-results` (no empty view on the list), records can be removed, and the reference map is `client/src/assets/staff/luzon-map.svg`. VR-2.1 GIS Source filter (`GBIF` / `iNaturalist`) lives in `VerifierWorkflow.jsx`; B2 Verifier Sightings (`/verification/sightings`) is served by PR #38's `client/src/pages/verifier/VerifierSightings.jsx` / `verifierModulesData.js`.
+
 ## Repository Layout
 
 ```
 geoflora-web-backend/
+├── .github/
+│   ├── PULL_REQUEST_TEMPLATE.md  # Required Syncra pull request template
+│   └── workflows/web-validation.yml # PR guardrails, strict lint, typecheck, build & integrity checks
+├── public-site/            # Public Next.js landing and browsing pages, static export
+├── scripts/
+│   ├── assemble-web.mjs    # Combine public HTML and staff bundle
+│   ├── ci-guardrails.mjs   # Syncra PR, branch, commit, secret, conflict & shared-file checks
+│   ├── preview-web.mjs     # Local preview server for dist-web/
+│   └── verify-web-integrity.mjs # Core route, AccountMenu, vercel.json & bundle checks
+├── vercel.json             # Combined static deployment and staff URL rewrites
 ├── client/                 # React Web Curation & GIS Portal (Vite + React + MUI)
 │   ├── public/             # Static assets (favicon, icons)
 │   ├── src/
-│   │   ├── components/     # Reusable UI components (AppShell, PageHeader, ProtectedRoute)
-│   │   ├── pages/          # Page views (Dashboard, VerificationQueue, Catalog, MapView, AdminPanel)
+│   │   ├── components/     # Portal components and staff shell
+│   │   ├── pages/          # Portal views, plant editor, Admin and Verifier workflows
+│   │   ├── assets/staff/   # Figma brand and icons used by staff screens
+│   │   ├── assets/verifier/ # Bruce B1 Figma navigation assets
 │   │   ├── services/       # API service wrappers
 │   │   ├── utils/          # Helper utilities
 │   │   ├── App.jsx         # Application shell with routing
 │   │   ├── theme.js        # Material UI theme configuration
 │   │   ├── index.css       # Global styles
 │   │   └── main.jsx        # React entry point
+│   ├── README.md           # Client workspace setup and preview notes
 │   ├── index.html          # Vite HTML template
 │   ├── package.json        # Client dependencies
 │   └── vite.config.js      # Vite configuration
@@ -28,13 +51,14 @@ geoflora-web-backend/
 │   ├── server.js           # Express entry point
 │   └── package.json        # Server dependencies
 │
-├── docs/                   # Planning documents
-│   ├── backend/PLAN-B-00.md
+├── docs/                   # Planning documents & screenshots
+│   ├── backend/
+│   │   └── PLAN-B-00.md    # Legacy empty placeholder (retained)
 │   └── frontend/PLAN-F-00.md
 │
 ├── CODEMAP.md              # This file — codebase structure index
-├── GUIDE.md                # Developer guide
-├── INSTRUCTIONS.md         # Repository development instructions
+├── GUIDE.md                # Developer guide and PR workflow quick reference
+├── INSTRUCTIONS.md         # Repository rules & Syncra Git/PR workflow standard
 ├── LOG.md                  # Development changelog
 ├── PROJECT-SPECS.md        # Project specifications
 ├── README.md               # Project overview & setup
@@ -47,16 +71,55 @@ geoflora-web-backend/
 ## Module Responsibilities
 
 ### Client (Frontend)
-- **components/AppShell.jsx** — Layout wrapper with AppBar and theme
+
+SourcesLibrary.jsx and library.css render recovery controls. The loadLibrary function in pages/sources/library.js distinguishes an unavailable collection from an empty one and prevents overwriting unreadable records.
+
+App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and dashboard.css, using shared workflow links and components.
+- **components/AppShell.jsx** — Original portal scaffold retained as reference
+- **components/StaffAccess.jsx**, **components/access.css** — Admin access preview at `/admin/access/:step` with in-memory validation and sign-out confirmation.
+- **components/useSignOutDialog.jsx** — Shared sign-out confirmation dialog state, reused by `StaffSignOut` and `AccountMenu`.
+- **components/AccountMenu.jsx** — AD/VR Account menu: chevron-triggered popover anchored above the rail identity, with name/role, a divider, optional **My account** / **My profile** navigation link, and a Sign out item that opens the shared sign-out confirmation. Dismisses on outside click or Escape. Used by `StaffShell.jsx` and `pages/verifier/VerifierShell.jsx`.
+- **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
 - **components/PageHeader.jsx** — Page title/subtitle component
+- **client/src/pages/plant-editor/PlantEditor.jsx, oleander.js, editorStates.css and components/staff.css** — Preview loading, retry, published draft editing, read-only access and saving on the existing Oleander editor.
 - **components/ProtectedRoute.jsx** — Route guard placeholder
-- **pages/Dashboard.jsx** — Overview dashboard
-- **pages/VerificationQueue.jsx** — Submission review table
-- **pages/Catalog.jsx** — Flora catalog management
-- **pages/MapView.jsx** — Geospatial dashboard placeholder
-- **pages/AdminPanel.jsx** — Admin controls placeholder
-- **App.jsx** — Routing and navigation shell
+- **pages/Dashboard.jsx**, **pages/dashboard.css** — Admin summary cards, attention items, publication shortcuts and query-driven loading, empty, retry and no-results states at `/admin`.
+- **pages/VerificationQueue.jsx** — Unrouted submission review scaffold
+- **pages/Catalog.jsx**, **pages/catalog.css** — AD-2.1 sample Plant Data list, filters, empty and retry states at `/catalog`. Oleander opens the existing editor.
+- **pages/Catalog.jsx** — The Plant Data loading preview at `/catalog?preview=loading` preserves active filters and returns to the list after 800 ms.
+- **pages/plant-editor/PlantEditor.jsx** — Oleander sample editor at `/catalog/oleander/edit`, with field-driven section status, independent section and support-card toggles, and a bounded preview/checks column with a custom scroll progress rail
+- **pages/plant-editor/SourcePicker.jsx** (empty library view with `?preview=no-sources`) — Search, filter and link illustrative citations by editor section
+- **pages/sources/SourcesLibrary.jsx** — The Sources Library loading preview at `/admin/sources?preview=loading` preserves active filters and returns to the list after 800 ms.
+- **pages/plant-editor/oleander.js** — Sample draft and evidence data, with browser-local draft loading
+- **client/src/pages/sources/SharedTexts.jsx and plant-editor/SourcePicker.jsx** — Create a citation inside the editor picker without losing draft changes. Manage illustrative warning templates separately at `/admin/texts`.
+- **pages/admin-workflow/AdminWorkflow.jsx** — Admin routes and shared local state
+- **AdminWorkflow.jsx**, **GisReview.jsx**, **gisReview.css**, **gisDecision.js** — AD-5.3 Oregano GIS review.
+- **pages/admin-workflow/Review.jsx** — Admin review queue with search, stage filtering, date/name sorting, reset, and Oleander review
+- **Review.jsx**, **ReviewQueue.css**, **gisDecision.js**, **useWorkflowPreview.js** — AD-5.1 Catalog and GIS review queues.
+- **pages/admin-workflow/Publishing.jsx** — Publish, release result, version history, and version details
+- **Publishing.jsx**, **PublishState.jsx**, **publishState.css**, **useWorkflowPreview.js** — AD-6.1 Publish loading, empty, error and no-results states.
+- **pages/admin-workflow/workflowState.js** — Sample fixtures and review, publish, and rollback transitions
+- **AdminWorkflow.jsx**, **ReviewFollowup.jsx**, **followup.css** — AD-5 review notifications and crowd sighting triage.
+- **pages/admin-workflow/workflowUi.jsx**, **pages/admin-workflow/workflow.css** — Shared Admin workflow UI primitives (badges, notices, panels, dialogs) and layout styles
+- **pages/sources/SourceDialog.jsx** — Source details for Sample et al. now previews loading, unused, failed, and filtered no-results reference lookups.
+- **pages/verifier/VerifierWorkflow.jsx** — Bruce B1 dashboard, queues, catalog entry review, distribution record review, a dedicated `record/:id/duplicate` possible-duplicate review page (location evidence, four-check gate, approve/flag/compare-evidence actions, comments), source/reason dialogs, comments, decision outcomes, and preview state variants; sample decisions persist locally. The queue reuses Admin breadcrumb, page heading, segmented navigation, and filter placement. The With Admin queue view shows the same search/filter panel as Catalog/GIS (contextual row subtitle and panel heading), and its segmented tab relabels to "Your queue" while active.
+- **components/StaffAccess.jsx**, **components/access.css** — Verifier access preview at `/verification/access/:step` with in-memory validation and sign-out confirmation.
+- **pages/verifier/VerifierShell.jsx**, **pages/verifier/verifier.css** — Verifier navigation and responsive Harry Light layout, separate from Admin navigation; reuses shared staff tokens and workflow UI primitives, with the account anchored at the rail bottom
+- **pages/verifier/verifierData.js**, **assets/verifier/** — Illustrative B1 records/checks and exact Figma navigation assets
+- **pages/MapView.jsx** — Unrouted geospatial scaffold
+- **pages/accounts/AccountManagement.jsx**, **pages/accounts/accountsData.js**, **pages/accounts/accounts.css** — AD-7 Account Management preview at `/admin/accounts/*` (staff directory with loading/empty/error/no-results states, create verifier dialog, manage verifier access, disable/reset dialogs, credential change request review, my account password and signed-in devices, staff activity log with decision details, and confirmation outcomes; persisted under `geoflora:ad7-accounts-preview:v1`)
+- **pages/AdminPanel.jsx** — Unrouted account-management scaffold
+- **pages/verifier/VerifierProfile.jsx**, **pages/verifier/verifierProfile.css** — VR-7 Verifier profile and security preview at `/verification/profile`, `/verification/profile/devices`, and `/verification/profile/credential-change` (change password, signed-in devices, credential change request, and confirmation dialogs).
+- **pages/verifier/VerifierNames.jsx** — VR-5 Names and Labels preview at `/verification/names` (dataset name queue, search/issue filter, name-decision dialog with 4 decision options, saved and remains-open popups with a ten-second Undo, loading/empty/error/no-results); persisted under `geoflora:vr5-names-preview:v1`.
+- **pages/verifier/VerifierReference.jsx** — VR-6 Reference preview at `/verification/reference` (Plants/Locations/Sources segmented tabs), `/verification/reference/plant/:id/:section` (read-only plant detail sub-tabs, distribution records and source-details dialogs). Read-only; the Admin maintains the underlying records.
+- **pages/verifier/VerifierReviewHistory.jsx** — VR-7.1 Review History preview at `/verification/history` (recorded decisions across entries, sightings and records, search/decision filter, decision-details and export-ready dialogs).
+- **pages/verifier/VerifierSightings.jsx** — B2 Crowd Sighting Verification preview at `/verification/sightings` (queue), `/verification/sightings/counts` and `/verification/sightings/counts/:countId` (verified counts, counts detail page and read-only reviewed record), and `/verification/sightings/review/:id` (three-check sighting review with the tier menu, reject reason, result popups, photo viewer and catalog comparison); persisted under `geoflora:b2-sightings-preview:v1`.
+- **pages/verifier/UndoResultDialog.jsx** — Result popup with a timed Undo, shared by sighting review and Names and Labels.
+- **pages/verifier/LeaveGuard.jsx** — "Leave without saving?" warning for unsent Verifier comment text.
+- **pages/verifier/verifierModulesData.js**, **pages/verifier/VerifierPreviewState.jsx**, **pages/verifier/verifierPreviewUtil.js** — Shared sample data and the `?preview=loading|empty|error|no-results` state component for the four modules above.
+- **App.jsx** — Eagerly rendered Admin and Verifier staff routes without route-level loading flashes. `/verification/*` loads Bruce's B1 module; `/verifier/*` redirects there, and the standalone client root points to the Admin dashboard at `/admin`.
 - **theme.js** — Material UI theme (primary green palette)
+- **pages/super-admin/AdminOversight.jsx**, **pages/super-admin/oversightData.js**, **pages/super-admin/oversight.css** — SA-7 Super Admin account oversight preview at `/super-admin/accounts/*` (staff oversight list, create Admin dialog, manage Admin access, disable/reset/saved dialogs, my account password and signed-in devices, sign out confirmation, staff activity log with decision details; persisted under `geoflora:sa7-oversight-preview:v1`)
 - **services/index.js** — API base URL configuration
 - **utils/index.js** — Date formatting helper
 
@@ -80,10 +143,14 @@ geoflora-web-backend/
 
 ## Key Data Flows
 
+- `/catalog/new` renders the shared `PlantEditor` in Add Plant mode. Browser storage keeps its draft (`geoflora:new-plant:v1`) and submitted snapshot (`geoflora:new-plant-submission:v1`) separate from Oleander. The Admin-review result is local to the browser.
+
 1. **Authentication:** Client → POST /api/auth/register|login → Server validates → JWT returned → Stored client-side
 2. **Flora CRUD:** Client → /api/flora/* → Server validates RBAC → Mongoose queries MongoDB Atlas
 3. **Submissions:** Client → POST /api/submissions → Server stores → Review queue → Verification
 4. **GIS:** Client → GET /api/gis/heatmap|provinces → Server queries 2dsphere index → GeoJSON response
+5. **Sample editor:** Plant Data → edit Oleander → link illustrative evidence → save draft in browser storage
+6. **Sample Admin workflow:** `/admin/review` → `/admin/review/oleander` → `/admin/publish` → `/admin/publish/result` → `/admin/publish/history` and `/admin/publish/history/:version`. The approved sample and release history use browser storage.
 
 ## Technologies
 
