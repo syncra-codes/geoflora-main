@@ -69,6 +69,16 @@
 * **Validation:** 131 server tests on Node 22 and 24, and the seed script run twice on an empty local database.
 * **Scope:** No API routes or sign-in yet (BE-03). Province borders are Natural Earth's, with a 2 km coastline allowance. Nothing on the live site changes.
 
+### 2026-12-23 PHT — Connect Vercel to the main branch
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Deployment
+* **Branch / Commit Ref:** `docs/web/vercel-github-connection` (deployed `main` at `2c209f4`)
+* **Summary:** The Vercel project `geoflora-syncra` is now connected to `syncra-codes/geoflora-main` with `main` as its production branch, so a merge into `main` redeploys https://geoflora-syncra.vercel.app. Pushes to other branches create preview deployments. This replaces the earlier note that the project was not connected.
+* **Files:** `LOG.md`
+* **Validation:** A production deployment built from `main` reached READY, and the public and staff routes returned 200.
+* **Scope:** Vercel builds `client/` and `public-site/` only; `server/` is not deployed. Screens use sample data.
+
 ### 2026-12-23 PHT — Serve staff pages on Vercel
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
