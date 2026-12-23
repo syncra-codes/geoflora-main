@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-02`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md)
 > - **Suggested Branch:** `feat/backend/data-models`
-> - **Status:** Planned
+> - **Status:** Implemented (`2026-12-23`)
 
 ---
 
@@ -79,9 +79,11 @@ Define all Mongoose schemas, references, validation constraints, and indexes for
 - `sessions`: `{ userId: 1, revokedAt: 1 }`, TTL on `expiresAt`
 - `nameIssues`: `{ status: 1, datasetRow: 1 }`
 
-## 6. Open Decisions
-- Decision 10 in [PLAN-BE-00 §6](PLAN-BE-00.md). `savedPlants` is confirmed server-side.
-- Which province boundary dataset to use, and its license.
+## 6. Decisions
+- Super Admin is a `super_admin` with `isOwner` (decision 10 in [PLAN-BE-00 §6](PLAN-BE-00.md)). `savedPlants` is server-side.
+- Province boundaries: Natural Earth 10m admin-1, version 5.1.2 (public domain), the same source as the public map. `server/scripts/build-province-boundaries.js` rebuilds `server/data/luzon-provinces.geojson`.
+- The drawn coastline is rough (town centres on the water sit up to about 1 km outside it), so a point within 2 km of a province belongs to it. The point itself is stored unchanged. Small islands missing from Natural Earth are refused.
+- `records` also keep `returnedByRole`, which the BE-04 transitions need.
 
 ## 7. Acceptance Criteria & Verification
 - `2dsphere` indexes exist and validate on `records`, `sightings`, and partial-filtered `releaseItems` (`itemType: 'record'`).

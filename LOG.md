@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-23 PHT — Add the BE-02 data models
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/data-models`
+* **Summary:** Adds a Mongoose model for every collection in PLAN-BE-02. Records and sightings need an exact point and take their province from it; release items refuse identity fields; the audit log is append-only. The seed script now creates the owner account (`SEED_ADMIN_*`) and the 39 Luzon provinces, and no plant data.
+* **Files:** `server/models/`, `server/scripts/`, `server/data/`, `server/config/index.js`, `server/tests/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 131 server tests on Node 22 and 24, and the seed script run twice on an empty local database.
+* **Scope:** No API routes or sign-in yet (BE-03). Province borders are Natural Earth's, with a 2 km coastline allowance. Nothing on the live site changes.
+
 ### 2026-12-23 PHT — Serve staff pages on Vercel
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
