@@ -16,7 +16,7 @@ Deliver repeatable **Jest + Supertest** automated test coverage for the entire E
 server/tests/
 ├── setup/
 │   ├── testDb.js          # Connect/clean local MONGODB_URI_TEST between suites
-│   └── fixtures.js        # Deterministic seed helpers (super_admin, admin, mobile_user, plants, sources, provinces)
+│   └── fixtures.js        # Deterministic seed helpers (super_admin, admin, mobile_user, plants, sources, provinces; test database only)
 ├── smoke/                 # Stage 1: one test file per route group
 │   ├── health.test.js
 │   ├── public.test.js
@@ -62,7 +62,7 @@ One focused suite per API group confirming happy paths, basic validation errors,
 
 ## 5. Multi-Client Local Integration Runbook (Stage A — Local on Kyle's Laptop, Before Render)
 Run this full end-to-end check locally against **local MongoDB + local Express API on Kyle's laptop** while QA verifies the frontend prototype hosted on Vercel (`main`) and developers integrate PRs on `dev`. Only deploy `server/` to **Render** and promote `dev` → `main` once Kyle gives the go-ahead:
-1. Start local MongoDB and run `node server/scripts/seed.js` (confirm repeatability).
+1. Start local MongoDB and run `node server/scripts/seed.js` (confirm repeatability), then create the test plants, sources and accounts through the portal.
 2. Start `npm run dev:server` (port `5050`), `npm run dev:client` (port `5173`, proxying `/api`), and `npm run dev --prefix public-site` (port `3000`, `NEXT_PUBLIC_API_BASE_URL=http://localhost:5050/api`).
 3. **Staff Portal flow:** Sign in as `super_admin` (Admin) → create/edit plant → link source → send to Verifier → sign out → sign in as `admin` (Verifier) → add comment → approve entry → sign out → sign in as Admin → publish `v1.1.0`.
 4. **Public Website flow:** Refresh catalog & map → confirm `v1.1.0` plant appears with Toxic Plant warning, GridFS image (`/api/media/:fileId`), exact occurrence pins on `/api/public/map/pins`, and province counts (no draft plants, no uploader/submitter names).

@@ -38,7 +38,7 @@ All Public API endpoints are **read-only (`GET`)**, require **no login**, apply 
 | `GET` | `/api/public/release` | — | Current live `{ version, publishedAt, changelog }` |
 | `GET` | `/api/public/plants` | `q`, `toxic`, `part`, `province`, `page`, `limit`, `sort` | Paginated published plants list (summary fields, `isToxic`, `thumbUrl` → `/api/media/:thumbFileId`) |
 | `GET` | `/api/public/plants/:slug` | — | Full published plant detail, `imageUrl` / `thumbUrl` (`/api/media/:fileId`), linked sources snapshot, `isToxic` flag & warning text (no `preparationNotes` if toxic) |
-| `GET` | `/api/public/map/pins` | `plant`, `province`, `verified`, `bbox` | **Held until decision 12.** Exact published occurrence pins (`location` GeoJSON `Point`, `plantSlug`, `provinceCode`, `sourceType`, `observationYear`, `verificationFlag`, optional `thumbUrl`) — **zero uploader/user identity fields** |
+| `GET` | `/api/public/map/pins` | `plant`, `province`, `verified`, `bbox` | Exact published occurrence pins (`location` GeoJSON `Point`, `plantSlug`, `provinceCode`, `sourceType`, `observationYear`, `verificationFlag`, optional `thumbUrl`) — **zero uploader/user identity fields** |
 | `GET` | `/api/public/map/provinces` | `plant` (slug or id) | The shape `public-site` already reads, without geometry: `{ accessed, sources: { datasetKey: { title, url } }, provinces: [{ id, name, records: [{ species, dataset, license, years: { "2026": n } }] }] }` |
 | `GET` | `/api/public/provinces` | — | Province reference list (`code`, `name`, `islandGroup`) for map/catalog filters |
 | `GET` | `/api/public/sources` | `q`, `type`, `page`, `limit` | Published source citations snapshot |
@@ -59,7 +59,7 @@ All Public API endpoints are **read-only (`GET`)**, require **no login**, apply 
 - Reject duplicate SemVer, lower SemVer, or publish requests containing flagged sources (`409 CONFLICT` / `400 VALIDATION_ERROR`).
 
 ## 6. Open Decisions
-- Decision 12 (exact pins vs coordinate masking). Province counts can ship without it.
+- None. Exact public pins are decided (decision 12).
 
 ## 7. Acceptance Criteria & Verification
 - Creating a `draft`, `in_admin_review`, `in_verifier_review`, or `approved` plant does **not** appear in `GET /api/public/plants`.

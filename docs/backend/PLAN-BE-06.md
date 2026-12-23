@@ -35,9 +35,9 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 ### 2.4 Geoinformation (Exact-Location Records) & Triage
 - `GET /api/portal/admin/provinces` — province reference list (`code`, `name`, `islandGroup`) for occurrence forms (may share service with `GET /api/public/provinces`).
 - `GET /api/portal/admin/gis/plants` — per plant: record count, province count.
-- `GET /api/portal/admin/records?plantId=` / `POST` / `GET /:id` / `PATCH /:id` / `DELETE /:id` — `provinceId` required, `location` optional. `DELETE` sets `removedAt`; the record leaves the map at the next release.
+- `GET /api/portal/admin/records?plantId=` / `POST` / `GET /:id` / `PATCH /:id` / `DELETE /:id` — `location` (exact `Point`) required; `provinceId` is derived from it. `DELETE` sets `removedAt`; the record leaves the map at the next release.
 - `POST /api/portal/admin/records/:id/transitions` — invoke `workflow.service`.
-- `GET /api/portal/admin/sightings` / `GET /:id` / `POST /:id/triage` — `approve` (4 checks), `return` or `reject` (10+ char note), plus comments. The detail includes photo count, likely species match and records within 1 km when coordinates exist. Staff inspect exact coordinates, GridFS photo (`/api/media/:fileId`), and internal submitter reference for moderation/abuse review; **submitter identity is never copied into public records or `releaseItems`**.
+- `GET /api/portal/admin/sightings` / `GET /:id` / `POST /:id/triage` — `approve` (4 checks), `return` or `reject` (10+ char note), plus comments. The detail includes photo count, likely species match and records within 1 km. Staff inspect exact coordinates, GridFS photo (`/api/media/:fileId`), and internal submitter reference for moderation/abuse review; **submitter identity is never copied into public records or `releaseItems`**.
 
 ### 2.5 Accounts & Oversight
 - `GET /api/portal/admin/accounts` — list staff accounts with search by name or email and filters (`role`, `status`, `accessLevel`), 20 per page; `?role=admin` serves `/admin/accounts/*` (Verifiers), `?role=super_admin` serves `/super-admin/accounts/*` (Admins, owner only).
@@ -81,7 +81,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - All pagination limits are capped (e.g., `max 100`) to prevent accidental heavy queries.
 
 ## 6. Open Decisions
-- Decisions 10, 11, 15 and 18 in [PLAN-BE-00 §6](PLAN-BE-00.md).
+- Decisions 10, 15 and 18 in [PLAN-BE-00 §6](PLAN-BE-00.md).
 
 ## 7. Acceptance Criteria & Verification
 - Every Admin endpoint rejects unauthenticated (`401`) and `admin`/Verifier (`403`) requests.

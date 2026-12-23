@@ -38,7 +38,7 @@ Source: [PITAHC Directory of Herbs](https://pitahc.gov.ph/herbs-directory/). All
 
 *(Extra species such as Tawa-tawa or toxic lookalikes like Oleander may be added only after registering their immutable `slug` with the backend team before dataset freeze.)*
 
-> **Open scope question (decision 13 in [PLAN-BE-00 §6](PLAN-BE-00.md)):** the public website describes 40 species from PhilMedic. This contract stays at the 10 mandatory herbs, plus registered extras, until that is settled.
+> **Catalog scope (decision 13 in [PLAN-BE-00 §6](PLAN-BE-00.md)):** the catalog is dynamic and can hold any number of plants. The model contract stays at these 10 mandatory herbs, plus extras registered with the backend team.
 
 ### 2.2 Model Architecture, Packaging, Size & Export Format
 - **Architecture:** **MobileNetV4** — accuracy-first selection (larger variants such as `Hybrid-M` or `Hybrid-L` are encouraged over tiny variants if they improve field accuracy and calibration).

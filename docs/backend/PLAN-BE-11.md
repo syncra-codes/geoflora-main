@@ -10,7 +10,7 @@
 
 ## 1. Scope & Cutover Strategy
 
-Both frontends, the **Staff Portal (`client/`)** and the **Public Website (`public-site/`)**, are **treated as complete** as of `dev` `6fb6f5d` (re-audit of `2026-12-23`). This module replaces their browser storage and static data with the API. It does not redesign screens; §4 lists the small frontend changes wiring needs.
+Both frontends, the **Staff Portal (`client/`)** and the **Public Website (`public-site/`)**, have their screens built (re-audit of `dev` `6fb6f5d`, `2026-12-23`). This module replaces their browser storage and static data with the API; §4 lists the small changes wiring needs. Features the screens still lack are in [FRONTEND-GAPS](FRONTEND-GAPS.md).
 
 - **Service layer:** API calls live in `client/src/services/*.service.js` and `public-site` fetch helpers. Components never call `fetch` or read `localStorage` directly.
 - **Per-module cutover:** one domain per PR, switched with `VITE_API_MODE=api` or per-module switches, so unwired screens keep working in preview mode.
@@ -83,8 +83,8 @@ Paths under `/api/portal` unless they start with `/api`. Every `geoflora:*` key 
 | Route(s) | Current source | Endpoints | Module |
 | --- | --- | --- | --- |
 | `/map` | `public/luzon-province-records.json` | `/api/public/map/provinces` (same shape; province outlines stay static) | BE-05 |
-| `/`, `/plants`, `/plants/[plant]` | `landing-content.ts`, `preview-data.ts` | `/api/public/plants`, `plants/:slug`, `release` | BE-05 |
-| `/plants/view?plant=` (new, decision 17) | None | `/api/public/plants/:slug` | BE-05 |
+| `/`, `/plants` | `landing-content.ts`, `preview-data.ts` | `/api/public/plants`, `release` | BE-05 |
+| `/plants/view?plant=` (new; replaces `/plants/[plant]`) | Two built-in pages | `/api/public/plants/:slug` | BE-05 |
 | `/scan`, `/[info]` | Static | None | None |
 
 `public-site/` keeps `output: "export"` and fetches live data in the browser (decision 7). `/scan` is a static page that sends visitors to the app.
@@ -96,18 +96,18 @@ Paths under `/api/portal` unless they start with `/api`. Every `geoflora:*` key 
 These are integration edits to finished screens, not new design.
 
 1. **Dynamic routes:** replace the fixed `oleander` and `oregano` routes and data with `:id` parameters in `App.jsx` and `AdminWorkflow.jsx`.
-2. **Server lists:** load provinces (39, not the 4 in the GIS dialog), plants, sources and templates from the API; page lists on the server (20 for accounts and Verifier lists, 10 for sources and templates).
+2. **Server lists:** load provinces (all Luzon, not the 4 in the GIS dialog), plants, sources and templates from the API; page lists on the server (20 for accounts and Verifier lists, 10 for sources and templates).
 3. **Images:** send editor images and credential evidence as `multipart/form-data`; show restricted images through `/api/media/:fileId`.
 4. **Super Admin:** take the role label and protection rules from `isOwner` (decision 10).
-5. **Coordinate copy:** `GisReview.jsx`, `VerifierWorkflow.jsx` and `OccurrenceImport.jsx` say coordinates are not stored or shown. Keep or change that text according to decisions 11 and 12.
-6. **Public plant pages:** add `/plants/view` and link plants that have no static page to it (decision 17).
+5. **Exact location:** coordinate inputs, maps and new wording ([FRONTEND-GAPS](FRONTEND-GAPS.md) §1).
+6. **Public plant pages:** add `/plants/view` and retire the two built-in plant pages (decision 17).
 7. **Scaffold cleanup:** retire the unrouted `AdminPanel.jsx`, `MapView.jsx`, `VerificationQueue.jsx` and `AppShell.jsx` if nothing imports them.
 
 ### 4.1 Capabilities With No Screen
 These stay API-only until someone asks for a screen:
 - A list of incoming sightings for Admin triage (only one sample triage screen exists).
 - Applying a Verifier's name decision to the catalog.
-- Entering latitude and longitude.
+- *(Entering latitude and longitude is now required; see [FRONTEND-GAPS](FRONTEND-GAPS.md) L1.)*
 - Marking a source `checked`.
 
 ---
@@ -127,7 +127,7 @@ These stay API-only until someone asks for a screen:
 
 ## 6. Integration Decisions
 
-- **Decided:** `public-site/` keeps `output: "export"` with client-side fetch. Decision 17 (a page for newly published plants) is `(open)`.
+- **Decided:** `public-site/` keeps `output: "export"` with client-side fetch. Decision 17: published plants are shown by `/plants/view`.
 - **Decided (v1):** keep both `/admin/accounts/*` and `/super-admin/accounts/*`, backed by the same endpoints with role filters.
 - **Decided:** restricted images use the same-origin `HttpOnly` cookie.
 
