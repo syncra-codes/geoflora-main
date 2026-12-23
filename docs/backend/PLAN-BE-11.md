@@ -17,7 +17,7 @@ Both frontends, the **Staff Portal (`client/`)** and the **Public Website (`publ
 - **Branching and two-stage hosting:**
   - **`main`** hosts the frontend prototype on Vercel for QA. Keep `VITE_API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` unset (or `VITE_API_MODE=preview`) there, so it never calls `localhost`.
   - **`dev`** takes the integration PRs.
-  - **Stage A (now):** backend on Kyle's laptop. `client/` (`:5173`) calls `/api/*` through the Vite proxy to `:5000`; `public-site/` (`:3000`) uses `NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api` with `CORS_ORIGINS`.
+  - **Stage A (now):** backend on Kyle's laptop. `client/` (`:5173`) calls `/api/*` through the Vite proxy to `:5050`; `public-site/` (`:3000`) uses `NEXT_PUBLIC_API_BASE_URL=http://localhost:5050/api` with `CORS_ORIGINS`.
   - **Stage B (on Kyle's go-ahead):** deploy `server/` to Render with MongoDB Atlas and add a `/api/:path*` rewrite to `vercel.json` **before** the portal rewrites, so both sites stay same-origin and restricted `<img>` requests carry the cookie. A direct cross-origin setup is possible but needs `SameSite=None` cookies.
 
 ---

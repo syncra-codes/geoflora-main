@@ -22,7 +22,7 @@ The GeoFlora backend is a **single Node.js and Express REST API** backed by a **
 > **Important reminder — keep this exact split between `main`, `dev`, and the backend:**
 > - **`main` (Live Vercel Milestone — QA First):** Once the frontend prototype is complete on `dev`, merge `dev` → `main` so **Vercel** serves the live frontend prototype (*without* deploying `server/` yet, to avoid confusion). **QAs verify `main` first.** `dev` is promoted to `main` **only** when Kyle decides a milestone has been reached.
 > - **`dev` (Active Integration Branch):** Developers branch off `dev`, open PRs into `dev`, and verify against the latest accepted PR commits on `dev`. Unfinished backend/server work stays off `main` until milestone promotion.
-> - **Backend Stage A (Now — Local on Kyle's laptop):** Keep `server/` + local MongoDB running strictly locally on Kyle's laptop for development and testing (`localhost:5000`, Vite `/api` proxy `:5173`, `public-site` `:3000`, Jest/Supertest against `geoflora_test`). Do **not** deploy `server/` yet.
+> - **Backend Stage A (Now — Local on Kyle's laptop):** Keep `server/` + local MongoDB running strictly locally on Kyle's laptop for development and testing (`localhost:5050`, Vite `/api` proxy `:5173`, `public-site` `:3000`, Jest/Supertest against `geoflora_test`). Do **not** deploy `server/` yet.
 > - **Backend Stage B (Later — Render on Kyle's go-ahead):** Only once Kyle explicitly approves live backend rollout, deploy `server/` to **Render** (+ MongoDB Atlas by swapping `MONGODB_URI` to `mongodb+srv://...`), connect the Vercel frontend via a same-origin `/api/:path*` proxy rewrite in `vercel.json` (recommended — avoids CORS issues, keeps `HttpOnly; SameSite=Lax; Secure` cookies working, and lets `<img src="/api/media/:fileId">` load `restricted` images natively), and promote `dev` → `main` as a milestone.
 
 ### Core Goals
@@ -111,7 +111,7 @@ Work through one module per branch (`feat/backend/<module-slug>` or `chore/backe
 
 | Order | Plan | Module | Key Deliverables | Depends On | Suggested Branch | Status |
 | :---: | --- | --- | --- | --- | --- | --- |
-| 1 | [PLAN-BE-01](PLAN-BE-01.md) | Foundation, Architecture, Local Env & Seeding | Layered layout, `app.js` / `server.js` split, local MongoDB config, Vite `/api` proxy, `.env.example`, standard error format, idempotent seed script | — | `chore/backend/foundation-and-seed` | Planned |
+| 1 | [PLAN-BE-01](PLAN-BE-01.md) | Foundation, Architecture, Local Env & Seeding | Layered layout, `app.js` / `server.js` split, local MongoDB config, Vite `/api` proxy, `.env.example`, standard error format, idempotent seed script | — | `chore/backend/foundation-and-seed` | Implemented |
 | 2 | [PLAN-BE-02](PLAN-BE-02.md) | Data Model, Geospatial Coordinates & Privacy Rules | Mongoose schemas & indexes for all collections, `2dsphere` GeoJSON `Point` coordinates + `provinceId` on occurrences, GridFS image refs, public submitter anonymity | BE-01 | `feat/backend/data-models` | Planned |
 | 3 | [PLAN-BE-03](PLAN-BE-03.md) | Security, Authentication & RBAC | `bcryptjs`, JWT access/refresh tokens, auth/RBAC middleware, `helmet`, rate limiting, validation, `/api/portal/auth/*`, staff account guards | BE-01, BE-02 | `feat/backend/auth-and-rbac` | Planned |
 | 4 | [PLAN-BE-04](PLAN-BE-04.md) | Workflow Engine & Audit Log Service | `Draft → Published` state machine, role-gated transitions, server readiness checks, immutable `auditLogs` service & query API | BE-02, BE-03 | `feat/backend/workflow-and-audit` | Planned |
@@ -142,7 +142,7 @@ The repository currently includes a minimal Express scaffold that predates the D
 | `server/middleware/exif.middleware.js` | Placeholder | Read optional EXIF GPS fallback before stripping all EXIF/XMP/IPTC metadata and streaming WebP to MongoDB GridFS | BE-09 |
 | `server/config/index.js` & `.env.example` | Uses single `JWT_SECRET`, single `CORS_ORIGIN`, Atlas-only URI example; no `TRUST_PROXY` | Migrate to `JWT_ACCESS_SECRET` + `JWT_REFRESH_SECRET`, multi-origin `CORS_ORIGINS`, `TRUST_PROXY`, `MEDIA_BUCKET_NAME`, and local-first + Atlas URI comments | BE-01, BE-03 |
 | `client/src/services/index.js` | Hardcodes fallback `'http://localhost:5000/api'` (would fail on live Vercel site) | Replace fallback with relative `'/api'` (when API mode enabled) or safe preview mode when backend isn't deployed yet | BE-11 |
-| `client/vite.config.js` | React plugin only; no `/api` proxy | Add local dev proxy forwarding `/api` to `http://localhost:5000` | BE-01 |
+| `client/vite.config.js` | React plugin only; no `/api` proxy | Add local dev proxy forwarding `/api` to `http://localhost:5050` | BE-01 |
 | `server/package.json` | Missing `helmet`, `express-rate-limit`, `cookie-parser`, `nodemailer`, `sharp`, spreadsheet parser, `jest`, `supertest`, `cross-env`, validation lib; `test` script is a stub; `multer` pinned at `1.4.5-lts.1` | Add required dependencies, review `multer` version, and wire Jest/Supertest test scripts | BE-01, BE-10 |
 
 > **Frontend note:** the frontend is treated as complete. [PLAN-BE-11](PLAN-BE-11.md) lists the wiring changes its screens still need and the capabilities no screen covers.

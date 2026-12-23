@@ -9,9 +9,9 @@ Open `/catalog/oleander/edit?preview=error` and use Try again. Check `?preview=l
 ## Getting Started
 
 ### Prerequisites
-- Node.js 20.19+ or 22.12+ for Vite 8
+- Node.js 22.12+ (the API needs Node 22 or newer)
 - npm or yarn
-- MongoDB Atlas account (for database)
+- Local MongoDB (for the API)
 
 ### Installation
 
@@ -21,10 +21,7 @@ Open `/catalog/oleander/edit?preview=error` and use Try again. Check `?preview=l
    npm run install:all
    ```
    *(If working only in the client workspace with the root monorepo config present, use `npm ci --prefix client --workspaces=false`.)*
-3. Copy `.env.example` to `.env` and fill in your values:
-   ```bash
-   cp .env.example .env
-   ```
+3. Copy the server section of `.env.example` to `server/.env`. Set `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` to two long random strings. Start your local MongoDB.
 4. Start the development servers:
    ```bash
    # Terminal 1 — Backend
@@ -43,10 +40,15 @@ Open `/catalog/oleander/edit?preview=error` and use Try again. Check `?preview=l
 | `npm run dev:server` | Start Express dev server (server) |
 | `npm run build:client` | Build client for production |
 | `npm run lint` | Run ESLint on client |
+| `npm run seed --prefix server` | Connect to the local database and seed it (no data until BE-02) |
+| `npm run reset:dev --prefix server` | Drop the local database (refuses production and remote URIs) |
+| `npm test --prefix server` | API tests; needs local MongoDB and uses `MONGODB_URI_TEST` (`geoflora_test`) |
+
+The API listens on port `5050`, and the Vite dev server forwards `/api` to it.
 
 ### Staff frontend preview
 
-Open /admin/access/sign-in using the Figma sample harry@example.test and ExampleOnly27. Use sample values only. Try a blank form, an incorrect password, Show password, Forgot your password, or Set up your password. Test the server-driven examples by replacing sign-in with paused, disabled, unavailable, warning or expired. Sign out from the Admin rail. Password changes, session expiry and access decisions are illustrative. The server authentication controllers return HTTP 501.
+Open /admin/access/sign-in using the Figma sample harry@example.test and ExampleOnly27. Use sample values only. Try a blank form, an incorrect password, Show password, Forgot your password, or Set up your password. Test the server-driven examples by replacing sign-in with paused, disabled, unavailable, warning or expired. Sign out from the Admin rail. Password changes, session expiry and access decisions are illustrative. The API has no authentication endpoints yet (BE-03).
 
 Open /admin and follow the summary and attention links to Plant Data, Review Queue, version history, the Oleander editor and Publish. The standalone staff root also opens the dashboard.
 
@@ -97,7 +99,7 @@ Open `/admin/review/triage` for the review notifications and crowd sighting tria
 
 The Admin walkthrough uses the browser storage key `geoflora:oleander-admin-preview:v1`. A fresh browser context starts at Awaiting admin. Publishing and rollback update the local sample history.
 
-Open /verification/access/sign-in using the Figma sample bruce@example.test and ExampleOnly27. Use sample values only. Try a blank form, an incorrect password, Show password, Forgot your password, or Set up your password. Test the server-driven examples by replacing sign-in with paused, disabled, unavailable, warning or expired. Sign out from the Verifier rail. Password changes, session expiry and access decisions are illustrative. The server authentication controllers return HTTP 501.
+Open /verification/access/sign-in using the Figma sample bruce@example.test and ExampleOnly27. Use sample values only. Try a blank form, an incorrect password, Show password, Forgot your password, or Set up your password. Test the server-driven examples by replacing sign-in with paused, disabled, unavailable, warning or expired. Sign out from the Verifier rail. Password changes, session expiry and access decisions are illustrative. The API has no authentication endpoints yet (BE-03).
 
 Bruce's B1 Verifier preview starts at `/verification`. The dashboard leads to Catalog and GIS queues, Oleander/Pandan entry review, and named distribution review. Check all four requirements to enable approval; Request changes, Reject, and Flag require at least 10 characters. Source preview, comments, decision outcomes, and a ten-second undo are interactive. The Verifier preview uses `geoflora:b1-verifier-preview:v1` in browser storage. Use `?preview=loading`, `empty`, `error`, `no-results`, `readonly`, `saving`, or `save-error` on a Verifier URL to inspect the Figma status variants.
 
