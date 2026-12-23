@@ -69,6 +69,16 @@
 * **Validation:** `npm audit --omit=dev` in `client/` reports 0 vulnerabilities. Lint, `npm run build:web` and the integrity check passed. 99 staff routes showed the same address, heading and links before and after.
 * **Scope:** Imports stay on `react-router-dom`, which version 7 keeps as a re-export. The public site does not use React Router.
 
+### 2026-12-24 PHT — Connect the staff sign-in to the API (BE-11 F1)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Web
+* **Branch / Commit Ref:** `feat/web/backend-integration-f1`
+* **Summary:** With `VITE_API_MODE=api`, the staff screens sign in against the API: first-time password, sign-out, restored sessions, role checks on every screen and the signed-in person's name. Adds an API client that refreshes an expired access token, and the first web tests, now run in CI. Without the switch the screens behave as before.
+* **Files:** `client/`, `.env.example`, `.github/workflows/web-validation.yml`, `docs/backend/PLAN-BE-11.md`, `CODEMAP.md`, `GUIDE.md`, `LOG.md`
+* **Validation:** 29 web tests on Node 22 and 24, lint, web build and route checks; sign-in, first-time password, disabled account, role checks, sign-out and an unreachable API tried in the browser against a local API.
+* **Scope:** Password change, signed-in devices and all records are still browser samples. The live site is unchanged.
+
 ### 2026-12-23 PHT — Add BE-03 sign-in and roles
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

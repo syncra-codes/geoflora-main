@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import MenuIcon from '@mui/icons-material/Menu'
 import AccountMenu from './AccountMenu'
+import { useStaffName } from '../auth/useAuth.js'
 import brand from '../assets/staff/editor-official-white-mark.png'
 import dashboard from '../assets/staff/editor-icon-layout-dashboard.svg'
 import leaf from '../assets/staff/editor-icon-leaf.svg'
@@ -30,6 +31,7 @@ const navigation = [
 export default function StaffShell({ area, children, onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
+  const me = useStaffName({ name: 'Harry', initial: 'H', subtitle: 'Admin · Sample' })
 
   return (
     <div className="staff staff-shell">
@@ -63,7 +65,7 @@ export default function StaffShell({ area, children, onNavigate }) {
             })}
           </nav>
           <div className="staff-account-area">
-            <AccountMenu role="Admin" base="/admin/access" initial="H" name="Harry" subtitle="Admin · Sample"
+            <AccountMenu role="Admin" base="/admin/access" initial={me.initial} name={me.name} subtitle={me.subtitle}
               profileTo="/admin/accounts/me" profileLabel="My account"
               onNavigate={event => {
                 onNavigate?.(event)

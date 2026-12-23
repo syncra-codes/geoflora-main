@@ -37,6 +37,8 @@ jobs:
         run: npm ci --prefix public-site --workspaces=false
       - name: Lint staff client (strict)
         run: npm run lint --prefix client -- --max-warnings=0
+      - name: Test staff client
+        run: npm test --prefix client
       - name: Lint public site (strict)
         run: npm run lint --prefix public-site -- --max-warnings=0
       - name: Typecheck public site

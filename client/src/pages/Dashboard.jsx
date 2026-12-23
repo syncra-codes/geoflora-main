@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import StaffShell from '../components/StaffShell'
+import { useStaffName } from '../auth/useAuth.js'
 import { Badge, Breadcrumb } from './admin-workflow/workflowUi'
 import { editorPath, historyPath, publishPath, reviewPath } from './admin-workflow/workflowState'
 import './dashboard.css'
@@ -52,11 +53,12 @@ function DashboardContent() {
 }
 
 export default function Dashboard() {
+  const me = useStaffName({ name: 'Harry' })
   return <StaffShell area="Dashboard">
     <Breadcrumb area="Admin" to="/admin" current="Dashboard" />
     <header className="dashboard-welcome">
       <strong>ADMIN WORKSPACE</strong>
-      <h1>Good morning, Harry</h1>
+      <h1>Good morning, {me.name}</h1>
       <p>A clear view of the catalog, reviews and the next publication.</p>
     </header>
     <DashboardContent />

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Badge, Breadcrumb } from '../admin-workflow/workflowUi'
 import '../admin-workflow/workflow.css'
 import './verifierProfile.css'
+import { useStaffLine } from '../../auth/useAuth.js'
 
 const profileBase = '/verification/profile'
 const sampleFooter = 'Sample records and evidence for analyst review.'
@@ -29,6 +30,7 @@ function validatePassword({ currentPassword, newPassword, confirmPassword }) {
 }
 
 export function VerifierProfileView({ devicesView = false }) {
+  const identity = useStaffLine('Bruce · Verifier · bruce@example.test')
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -79,7 +81,7 @@ export function VerifierProfileView({ devicesView = false }) {
         <section className="staff-panel vr-profile-card vr-profile-stack">
           <div>
             <h2>Change password</h2>
-            <p className="staff-caption">Bruce · Verifier · bruce@example.test</p>
+            <p className="staff-caption">{identity}</p>
           </div>
           <form className="vr-profile-stack" onSubmit={handleSubmit} noValidate>
             <label className="staff-field">
