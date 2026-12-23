@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Upgrade React Router to 7
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Chore
+* **Branch / Commit Ref:** `chore/web/react-router-7`
+* **Summary:** Moves the staff portal from `react-router-dom` 6 to 7 to clear the advisories that `npm audit` reported. They had no fix in 6. No source file changes.
+* **Files:** `client/package.json`, `client/package-lock.json`, `LOG.md`
+* **Validation:** `npm audit --omit=dev` in `client/` reports 0 vulnerabilities. Lint, `npm run build:web` and the integrity check passed. 99 staff routes showed the same address, heading and links before and after.
+* **Scope:** Imports stay on `react-router-dom`, which version 7 keeps as a re-export. The public site does not use React Router.
+
 ### 2026-12-24 PHT — Connect the staff sign-in to the API (BE-11 F1)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
