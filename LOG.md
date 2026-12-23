@@ -59,6 +59,17 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-23 PHT — Missing Figma screens: sighting popups, GIS states, import review and small states
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/figma-missing-screens`
+* **Summary:** Builds the staff-portal screens found in Figma but not yet in code. Sighting review gets the Keep Tier 1 / Approve to Tier 2 menu, reject reason, result popups with Undo, the full-size photo viewer, the catalog comparison, the verified-counts detail page and the read-only reviewed record. GIS gets the Physic nut flow, record removal, loading, empty, error and no-results views, and a Luzon reference map. Import review gets All / Ready / Needs a closer look tabs, record details and accept/reject confirmations. Names and Labels gets the saved and remains-open popups with Undo. Also adds the unsent-comment leave warning, the ten-character comment error, the dashboard no-results view and the empty source library.
+* **Files:** `client/src/pages/verifier/` (VerifierSightings.jsx, VerifierNames.jsx, VerifierWorkflow.jsx, verifier.css, verifierModulesData.js, new UndoResultDialog.jsx and LeaveGuard.jsx); `client/src/pages/admin-workflow/` (GisWorkspace.jsx, OccurrenceImport.jsx, gisWorkspace.css, gisWorkspaceData.js); `client/src/pages/Dashboard.jsx`; `client/src/pages/plant-editor/SourcePicker.jsx`; `client/src/components/staff.css`; new `client/src/assets/staff/luzon-map.svg`; CODEMAP.md and LOG.md.
+* **Figma:** Bruce split (sighting review, GIS, import, names, comment dialogs) and Harry split (dashboard no-results, source picker).
+* **Validation:** `npm run lint --prefix client -- --max-warnings=0`, `npm run build:client`, `npm run check:web` (21/21), `npm run check:pr`, `git diff --check`, and a browser walkthrough of the new screens at desktop and phone widths.
+* **Scope:** Sample data in browser storage only. The unsent-comment warning covers in-app links and closing or reloading the tab, not the browser Back button. The Luzon map is drawn from the Natural Earth boundaries in `public-site/public/luzon-province-records.json` and shows no record positions.
+
 ### 2026-12-23 PHT — AD-8/8.1/8.2 GIS workspace, AD-9/9.1/AD-10 import pipeline, VR-2.1 source filter
 
 * **Author / Contributor:** Mark (cwossant) / Kyle Zoleta (PastelSalt)
