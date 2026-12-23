@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import MenuIcon from '@mui/icons-material/Menu'
 import AccountMenu from '../../components/AccountMenu'
+import { useStaffName } from '../../auth/useAuth.js'
 import brand from '../../assets/verifier/verifier-mark.png'
 import dashboard from '../../assets/verifier/verifier-dashboard.svg'
 import review from '../../assets/verifier/verifier-review.svg'
@@ -27,6 +28,7 @@ const navigation = [
 export default function VerifierShell({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
+  const me = useStaffName({ name: 'Bruce', initial: 'B', subtitle: 'Verifier · Sample' })
   const profileRoute = pathname.startsWith('/verification/profile')
   const area = profileRoute ? null
     : pathname === '/verification' || pathname === '/verification/' ? 'Dashboard'
@@ -54,7 +56,7 @@ export default function VerifierShell({ children }) {
               <span className="staff-visually-hidden"> (future phase)</span></span>)}
         </nav>
         <div className="staff-account-area">
-          <AccountMenu role="Verifier" base="/verification/access" initial="B" name="Bruce" subtitle="Verifier · Sample"
+          <AccountMenu role="Verifier" base="/verification/access" initial={me.initial} name={me.name} subtitle={me.subtitle}
             profileTo="/verification/profile" profileLabel="My profile" onNavigate={() => setMenuOpen(false)} />
         </div>
       </div>
