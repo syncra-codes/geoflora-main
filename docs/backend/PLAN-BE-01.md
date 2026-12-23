@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-01`
 > - **Dependencies:** None (first module)
 > - **Suggested Branch:** `chore/backend/foundation-and-seed`
-> - **Status:** Planned
+> - **Status:** Implemented in `chore/backend/foundation-and-seed` (`2026-12-23`); see §8
 
 ---
 
@@ -16,7 +16,7 @@ Establish the layered Express architecture, local MongoDB connection, Vite `/api
 | --- | --- | --- |
 | Entry point | `server/server.js` creates Express app and calls `app.listen()` inline | Split `server/app.js` (exports configured Express `app` for Supertest) from `server/server.js` (connects DB and starts listening) |
 | Database | No Mongoose connection helper | `server/config/db.js` connects to local MongoDB via `MONGODB_URI` with clean startup/shutdown handling |
-| Client dev proxy | `client/vite.config.js` has no proxy | Proxy `/api` → `http://localhost:5000` so portal talks to local API seamlessly |
+| Client dev proxy | `client/vite.config.js` has no proxy | Proxy `/api` → `http://localhost:5050` so portal talks to local API seamlessly |
 | Error handling | `error.middleware.js` returns a stack trace unless `NODE_ENV=production` | Consistent JSON error envelope `{ error: { code, message, details? } }`, no stack in responses, centralized `404` handler |
 | Env loading | `dotenv.config()` runs after `config/index.js` has read `process.env` | Load `.env` in its own module imported first, before any config import |
 | Legacy routes | `/api/auth`, `/api/flora`, `/api/submissions`, `/api/gis` with no authentication | Remove these routes, their controllers and the `Flora` / `Submission` models; BE-02 onward adds the replacements |
@@ -56,7 +56,7 @@ server/
 ### 3.3 Environment Variables (`.env.example`)
 Migrate existing `server/config/index.js` and root `.env.example` away from single `JWT_SECRET` / `CORS_ORIGIN`. Keep real secrets out of Git and resolve `.env` relative to `server/` (via `import.meta.url`) so `node server/server.js` from repo root and `npm run dev --prefix server` load the exact same file.
 
-- `PORT=5000`
+- `PORT=5050`
 - `NODE_ENV=development`
 - `MONGODB_URI=mongodb://127.0.0.1:27017/geoflora` *(Stage A local MongoDB on Kyle's laptop; swap to Atlas `mongodb+srv://...` when deploying `server/` to **Render** in Stage B)*
 - `MONGODB_URI_TEST=mongodb://127.0.0.1:27017/geoflora_test`
@@ -87,8 +87,16 @@ Migrate existing `server/config/index.js` and root `.env.example` away from sing
 - `server/app.js` exports `app` without binding a port; `GET /health` responds `200` with `{ status: 'ok', service: 'geoflora-api' }`.
 - Unknown routes return `404` using the standard error envelope.
 - `server/config/db.js` connects to local MongoDB cleanly and exits gracefully on `SIGINT`/`SIGTERM`.
-- `client/vite.config.js` proxies `/api` to `http://localhost:5000`.
+- `client/vite.config.js` proxies `/api` to `http://localhost:5050`.
 - `node server/scripts/seed.js` succeeds twice in a row with zero duplicate records.
 - Jest + Supertest smoke test confirms `GET /health` and `404` envelope pass.
 - A value set only in `.env` (for example `PORT`) takes effect when the server starts.
 - The seed script is delivered in two steps: BE-01 adds the script and database connection; BE-02 fills it once the models exist.
+
+## 8. Implementation Notes (`2026-12-23`)
+- **Port `5050`, not `5000`:** on Kyle's laptop Windows reserves `5000` for Laravel Herd's helper service, and macOS uses it for AirPlay. Node cannot open it.
+- **Mongoose 9:** every Mongoose 8 release depends on a MongoDB driver with published advisories. No code depended on version 8 yet.
+- **Validation library:** `zod`.
+- **Spreadsheet parser:** `exceljs` is the choice, installed with BE-08. It pulls in an `unzipper` release with a published advisory, so it stays out until it is used.
+- **Not wired yet:** `cookie-parser` and `express-rate-limit` (BE-03), `multer` and `sharp` (BE-09), `nodemailer` (BE-09).
+- **CI:** the server tests do not run in GitHub Actions yet (open in [PLAN-BE-10](PLAN-BE-10.md)).

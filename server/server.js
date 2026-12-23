@@ -1,34 +1,22 @@
-import express from 'express'
-import cors from 'cors'
-import dotenv from 'dotenv'
-import config from './config/index.js'
-import authRoutes from './routes/auth.routes.js'
-import floraRoutes from './routes/flora.routes.js'
-import submissionRoutes from './routes/submission.routes.js'
-import gisRoutes from './routes/gis.routes.js'
-import { errorHandler } from './middleware/error.middleware.js'
+// Connects to MongoDB, then starts the API.
+import { app } from './app.js'
+import { connectDb } from './config/db.js'
+import { config, requireConfig } from './config/index.js'
+import { registerShutdown } from './config/shutdown.js'
 
-dotenv.config()
+function fail(message) {
+  console.error(message)
+  process.exit(1)
+}
 
-const app = express()
-const PORT = config.port
+try {
+  requireConfig(config, ['mongodbUri', 'jwtAccessSecret', 'jwtRefreshSecret'])
+  await connectDb(config.mongodbUri)
+} catch (error) {
+  fail(`GeoFlora API did not start. ${error.message}`)
+}
 
-app.use(cors({ origin: config.corsOrigin }))
-app.use(express.json())
+const server = app.listen(config.port, () => console.log(`GeoFlora API running on port ${config.port}`))
+server.on('error', error => fail(`Cannot listen on port ${config.port} (${error.code}). Set PORT in server/.env.`))
 
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'geoflora-api' })
-})
-
-app.use('/api/auth', authRoutes)
-app.use('/api/flora', floraRoutes)
-app.use('/api/submissions', submissionRoutes)
-app.use('/api/gis', gisRoutes)
-
-app.use(errorHandler)
-
-app.listen(PORT, () => {
-  console.log(`GeoFlora API running on port ${PORT}`)
-})
-
-export default app
+registerShutdown({ server })

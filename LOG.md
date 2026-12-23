@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-23 PHT — BE-01 backend foundation
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Chore
+* **Branch / Commit Ref:** `chore/backend/foundation-and-seed`
+* **Summary:** Implements PLAN-BE-01. Splits `app.js` from `server.js`, loads `server/.env` before settings are read, connects MongoDB with clean shutdown, returns one error shape without stack traces, adds the Vite `/api` proxy, the seed script skeleton and a guarded local reset. Removes the unauthenticated scaffold routes, controllers and the Flora and Submission models. Adds the planned packages, moves Mongoose to 9 and uses port 5050 because 5000 cannot be opened on this laptop.
+* **Files:** `server/`, `client/vite.config.js`, `.env.example`, GUIDE.md, CODEMAP.md, LOG.md and `docs/backend/` (PLAN-BE-00, 01, 10, 11).
+* **Validation:** `npm test --prefix server` (35 tests against a local MongoDB test database), seed run twice, proxy request through Vite, client lint, `npm run build:client`, `npm run check:web`, `npm run check:pr` and `git diff --check`.
+* **Scope:** No API endpoints beyond `/health` yet. The seed script has no data until BE-02. Server tests do not run in CI.
+
 ### 2026-12-23 PHT — Backend plan re-audit against the completed frontend
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

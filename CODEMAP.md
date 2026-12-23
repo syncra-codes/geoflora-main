@@ -43,12 +43,13 @@ geoflora-web-backend/
 │   └── vite.config.js      # Vite configuration
 │
 ├── server/                 # Node.js / Express REST API
-│   ├── config/             # Configuration (index.js)
-│   ├── controllers/        # Route handlers (auth, flora, submission)
-│   ├── middleware/         # Auth, RBAC, error handling, EXIF sanitization
-│   ├── models/             # Mongoose schemas (User, Flora, Submission)
-│   ├── routes/             # Express API route definitions (auth, flora, submission, gis)
-│   ├── server.js           # Express entry point
+│   ├── config/             # env.js (loads server/.env), index.js (settings), db.js, shutdown.js
+│   ├── middleware/         # Error envelope and 404; auth, RBAC and EXIF stubs (BE-03, BE-09)
+│   ├── models/             # Mongoose schemas (scaffold User; replaced in BE-02)
+│   ├── scripts/            # seed.js, reset-dev.js (local database only)
+│   ├── tests/              # Jest + Supertest: smoke/, rules/, setup/
+│   ├── app.js              # Express app (no listen)
+│   ├── server.js           # Connects MongoDB and listens (port 5050)
 │   └── package.json        # Server dependencies
 │
 ├── docs/                   # Planning documents & screenshots
