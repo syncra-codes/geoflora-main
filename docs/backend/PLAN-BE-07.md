@@ -29,7 +29,7 @@ Designed for intermittent connectivity so the phone stores the published catalog
 - `GET /api/mobile/catalog/version` — returns `{ version, publishedAt, itemCounts }` of the active live release (`isLive: true`).
 - `GET /api/mobile/catalog/sync?sinceVersion=x.y.z` — returns:
   - `304 Not Modified` (or `{ upToDate: true, version }`) when `sinceVersion` matches the current live release.
-  - Compact delta/full snapshot of live `releaseItems` (`plants` with `/api/media/:fileId` URLs, `mapPins` with exact coordinates and **zero uploader PII**, `provinces` summary counts + reference list `code`/`name`/`islandGroup` for offline sighting forms, `sources`, `warnings` text) when a newer release exists (or if `sinceVersion` is unknown/older than supported diff window).
+  - Compact delta/full snapshot of live `releaseItems` (`plants` with `/api/media/:fileId` URLs, `mapPins` with exact coordinates (only if decision 12 confirms them) and **zero uploader PII**, `provinces` summary counts + reference list `code`/`name`/`islandGroup` for offline sighting forms, `sources`, `warnings` text) when a newer release exists (or if `sinceVersion` is unknown/older than supported diff window).
 - Supports `If-None-Match` / `ETag` matching the live release version so mobile HTTP clients avoid re-downloading unchanged JSON.
 
 ### 2.3 Saved Plants *(decided — MongoDB `savedPlants`)*
@@ -40,10 +40,10 @@ Synced per `mobile_user` account across devices:
 
 ### 2.4 Crowd Sighting Submission (`/api/mobile/sightings/*`)
 - `POST /api/mobile/sightings` (authenticated `mobile_user`, **rate-limited**, multipart image via `BE-09`):
-  - Accepts `reportedPlantName`, optional `matchedPlantId`, exact `location` (`lat`/`lng` validated into GeoJSON `Point`, or extracted from photo EXIF GPS if omitted), derived `provinceId`, optional `namedPlace`, `submitterNote`, and plant photo.
+  - Accepts `reportedPlantName`, optional `matchedPlantId`, `dateSeen`, exact `location` (`lat`/`lng` validated into GeoJSON `Point`, or extracted from photo EXIF GPS if omitted), derived `provinceId`, optional `namedPlace`, `submitterNote`, and plant photo.
   - Strips all EXIF/XMP/IPTC camera and device metadata via `sharp` and stores normalized WebP + thumbnail inside MongoDB GridFS (`visibility: 'restricted'` until published; `BE-09`).
   - Stores `userId` internally for moderation and `GET /api/mobile/sightings/mine`, creates the sighting with initial status (`submitted` / `in_admin_review` per `BE-04`), and returns a confirmation receipt (never exposes internal reviewer notes).
-- `GET /api/mobile/sightings/mine` — list authenticated user's own submitted sightings and simplified public status (`Pending review` / `Approved` / `Not accepted`).
+- `GET /api/mobile/sightings/mine` — list authenticated user's own submitted sightings and simplified public status (`Pending review` / `Approved` / `Not accepted`). A sighting the Verifier rejected also returns `rejectionReason`, which the Verifier screen says the submitter can read. Admin triage notes are never returned.
 
 ## 3. Leaf Identification Boundary (v1)
 - **Runs on the phone after model training:** **MobileNetV4** bundled on-device for single-photo capture (accuracy-first, no hard size cap, `.tflite` default / `.onnx` alt). The backend API does **not** expose a leaf-classification inference endpoint in v1.

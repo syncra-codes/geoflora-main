@@ -21,43 +21,46 @@ Define all Mongoose schemas, references, validation constraints, and indexes for
 ## 3. Target Collections & Key Fields
 
 1. **`users`**
-   - `email` (unique, lowercased, trimmed), `passwordHash`, `displayName` (immutable for `super_admin` self-edits), `role` (`super_admin` | `admin` | `mobile_user`), `accessLevel` (`read_write` | `read_only` for Verifier preview parity), `status` (`invited` | `active` | `paused` | `disabled`), `mustChangePassword` (boolean), `tokenVersion` (for invalidating refresh sessions), `lastLoginAt`, `timestamps`.
-   - Credential change requests (Verifier → Admin) stored either as embedded history or dedicated `credentialRequests` sub-collection (keep minimal).
+   - `email` (unique, lowercased, trimmed), `passwordHash`, `displayName` (immutable for `super_admin` self-edits), `role` (`super_admin` | `admin` | `mobile_user`), `isOwner` (Super Admin, decision 10), `accessLevel` (`read_write` | `read_only`), `profession`, `affiliation`, `status` (`invited` | `active` | `disabled`), `mustChangePassword` (boolean), `tokenVersion` (for invalidating refresh sessions), `lastLoginAt`, `timestamps`.
+   - `credentialRequests`: `userId`, requested `profession` / `affiliation`, `reason`, `evidenceFileId`, `status` (`pending` | `approved` | `returned`), `returnNote`, `decidedBy`, `decidedAt`.
+   - `sessions`: `userId`, `refreshTokenHash`, `label` (from the user agent), `lastActiveAt`, `expiresAt`, `revokedAt`.
 2. **`plants`**
-   - `slug` (unique), `englishName`, `tagalogName`, `scientificName`, `family`, `description`, `habitat`, `partsUsed[]`, `growingAndCare`, `reportedUses`, `preparationNotes`, `isToxic` (boolean), `toxicParts[]`, `toxicWarningText`, `imageFileId` & `thumbFileId` (`ObjectId` ref GridFS `media.files`), `sourceLinks[]` (section key + `sourceId` + locator/page), `status` (canonical workflow enum), `assignedVerifierId`, `versionNote`, `timestamps`.
+   - `slug` (unique), `englishName`, `tagalogName`, `scientificName`, `family`, `localNames`, `summary` (max 160), `description`, `habitat`, `season`, `partsUsed[]` (`Leaf` | `Fruit` | `Flower` | `Seed` | `Bark` | `Root` | `Stem` | `Whole plant`), `cultivation` (`planting`, `light`, `water`, `soil`, `maintenance`, `pests`, `harvest`, `leaves`, `fruit`), `reportedUses`, `preparationNotes`, `isToxic` (`null` until chosen), `toxicParts[]` (the editor sends only "whole plant"), `toxicWarningText`, `cautions`, `imageCredit`, `imageLicense`, `imageFileId` & `thumbFileId` (`ObjectId` ref GridFS `media.files`), `sourceLinks[]` (section key `basic` | `overview` | `care` | `uses` | `safety` + `sourceId` + locator, max 100), `completeness` (0–100, see BE-04), `submittedAt`, `stageEnteredAt`, `returnedByRole`, `status` (canonical workflow enum), `assignedVerifierId`, `versionNote`, `timestamps`.
    - **Rule:** When `isToxic === true`, `preparationNotes` must be blank/blocked from display and a toxic warning + safety citation are required before review submission.
 3. **`sources`**
-   - `title`, `author`, `year` (number), `type` (`Journal article` | `Dataset` | `Bulletin` | `Book` | `Other`), `urlOrRef`, `checkStatus` (`unchecked` | `checked` | `problem_found`), `problemNote`, `createdBy`, `timestamps`.
+   - `title`, `author`, `year` (number), `type` (`Journal article` | `Dataset` | `Bulletin` | `Book` | `Other`), `urlOrRef` (optional; the form has no field for it), `geographicOnly` (cannot be linked to a plant section), `checkStatus` (`unchecked` | `checked` | `problem_found`), `problemNote`, `createdBy`, `timestamps`.
 4. **`provinces`**
-   - `code` (unique standard code), `name` (unique), `islandGroup` (`Luzon` | `Visayas` | `Mindanao`), optional `aliases[]` for robust import matching, optional boundary reference for server-side `provinceId` derivation.
+   - `code` (unique standard code), `name` (unique), `islandGroup` (`Luzon` | `Visayas` | `Mindanao`), optional `aliases[]` for robust import matching; `code` uses the ISO 3166-2 ids already in the public map data, e.g. `PH-ABR`, optional boundary reference for server-side `provinceId` derivation.
 5. **`records`** *(exact-location occurrences with `provinceId`)*
-   - `plantId` (ref `Plant`), `location` (`{ type: 'Point', coordinates: [lng, lat] }`, required GeoJSON `Point` with `2dsphere` index), `provinceId` (ref `Province`, required), `namedPlace` (optional text label like barangay/city name), `sourceId` (ref `Source` — **required** for `GBIF`/`iNaturalist`/`Excel`/`Manual`; **optional** or mapped to a seeded system `"Community sighting"` source when `sourceType === 'Sighting'`), `sourceType` (`GBIF` | `iNaturalist` | `Excel` | `Manual` | `Sighting`), `imageFileId` & `thumbFileId` (optional `ObjectId` ref GridFS `media.files`, copied when promoted from a crowd sighting), `observationYear` (number), `confidence` (`low` | `medium` | `high`), `verificationFlag` (`verified` | `unverified`), `status` (workflow enum), `importBatchId` (optional ref), `dedupeKey` (hash of plant + rounded coordinate cell or province + source + year), `timestamps`.
+   - `plantId` (ref `Plant`), `location` (`{ type: 'Point', coordinates: [lng, lat] }`, **optional** (decision 11), `2dsphere` index), `provinceId` (ref `Province`, required), `municipality`, `barangay`, `namedPlace`, `sourceLabel` (required free text, as typed in the form), `sourceId` (optional ref `Source`), `datasetKey`, `datasetTitle`, `datasetUrl`, `license` (public map attribution), `confidenceNote`, `removedAt` (dropped from the next release), `sourceType` (`GBIF` | `iNaturalist` | `Excel` | `Manual` | `Sighting`), `imageFileId` & `thumbFileId` (optional `ObjectId` ref GridFS `media.files`, copied when promoted from a crowd sighting), `observationYear` (number), `confidence` (`low` | `medium` | `high`), `verificationFlag` (`verified` | `unverified`), `status` (workflow enum), `importBatchId` (optional ref), `dedupeKey` (hash of plant + rounded coordinate cell or province + source + year), `timestamps`.
    - **Rule:** Never store uploader/submitter display names, emails, or `userId` on public-bound `records`. Promoted crowd sightings carry `sourceType: 'Sighting'` anonymously (internal link back to `sightings` stays staff-only).
 6. **`sightings`** *(mobile crowd submissions)*
-   - `userId` (ref `User`, required — **internal only, never exposed on public APIs or to other mobile users**), `reportedPlantName`, `matchedPlantId` (optional ref `Plant`), `location` (`{ type: 'Point', coordinates: [lng, lat] }`, required GeoJSON `Point` with `2dsphere` index), `provinceId` (ref `Province`, required), `namedPlace` (optional text), `imageFileId` & `thumbFileId` (`ObjectId` ref GridFS `media.files`, EXIF-stripped), `submitterNote`, `status` (`submitted` | canonical workflow enum | `rejected`), `rejectionReason` (required when `status === 'rejected'`), `promotedRecordId` (optional ref `Record`), `timestamps`.
+   - `userId` (ref `User`, required — **internal only, never exposed on public APIs or to other mobile users**), `submitterCode` (pseudonym shown to the Verifier, e.g. `User 0142`), `dateSeen`, `reportedPlantName`, `matchedPlantId` (optional ref `Plant`), `location` (`{ type: 'Point', coordinates: [lng, lat] }`, required GeoJSON `Point` with `2dsphere` index), `provinceId` (ref `Province`, required), `namedPlace` (optional text), `imageFileId` & `thumbFileId` (`ObjectId` ref GridFS `media.files`, EXIF-stripped), `submitterNote`, `status` (`submitted` | `returned` | `in_verifier_review` | `approved` | `kept_unverified` | `rejected`, see BE-04), `triageNote` (internal), `rejectionReason` (required when `status === 'rejected'`), `rejectedByRole`, `promotedRecordId` (optional ref `Record`), `timestamps`.
 7. **`reviews` & `comments`**
-   - `reviews`: `targetType` (`plant` | `record` | `sighting`), `targetId`, `reviewerId`, `reviewerRole`, `decision` (`approved` | `changes_requested` | `rejected` | `flagged`), `checklist` (4 boolean checks), `reason`, `createdAt`.
+   - `reviews`: `targetType` (`plant` | `record` | `sighting`), `targetId`, `reviewerId`, `reviewerRole`, `decision` (`approved` | `changes_requested` | `rejected` | `flagged`), `checklist` (4 boolean checks; 3 for sightings), `reason`, `previousStatus`, `undoUntil`, `undoneAt`, `createdAt`.
    - `comments`: `targetType`, `targetId`, `authorId`, `authorRole`, `body` (max 500 chars), `createdAt`.
 8. **`releases` & `releaseItems`**
    - `releases`: `version` (unique SemVer `x.y.z`), `changelog`, `publishedBy`, `publishedAt`, `isLive` (boolean — **unique partial index where `isLive: true`** so at most one release is live), `rolledBackFrom` (optional version ref).
    - `releaseItems`: `releaseId`, `itemType` (`plant` | `record` | `source` | `setting`), `sourceEntityId`, `snapshot` (immutable frozen JSON copy used by Public & Mobile APIs; preserves exact `location` coordinates for published occurrences while **stripping all uploader/submitter and staff reviewer PII**).
 9. **`importBatches`** *(staging)*
-   - `sourceLabel`, `fileName`, `uploadedBy`, `status` (`staged` | `reviewed` | `approved` | `rejected`), `totalRows`, `validRows`, `warningRows`, `errorRows`, `stagedRows[]` (retaining validated `location` `[lng, lat]` and derived `provinceId`; or separate `importBatchRows` if batches grow large), `timestamps`.
+   - `origin` (`excel` | `occurrence_fetch`), `sourceLabel`, `fileName`, `uploadedBy`, `status` (`staged` | `closed`), `rows[]` (mapped fields, `provinceId`, optional `location`, `flag` `ready` | `duplicate` | `closer` | `error`, `decision` `pending` | `accepted` | `rejected`, `recordId`; or separate `importBatchRows` if batches grow large), `timestamps`.
 10. **`auditLogs`** *(append-only)*
     - `actorId`, `actorName` (snapshot at event time), `actorRole`, `action`, `targetType`, `targetId`, `summary`, `metadata` (sanitized JSON diff — never passwords/tokens), `createdAt`.
 11. **`appSettings`**
-    - `key` (unique, e.g. `toxic_warning_default`, `non_consumption_notice`), `title`, `body`, `type` (`toxicity` | `preparation` | `general`), `appliesTo[]`, `severity`, `updatedBy`, `timestamps`.
+    - `key` (unique, generated from the title; seeded keys such as `toxic_warning_default`, `non_consumption_notice`), `title`, `body`, `type` (`toxicity` | `preparation` | `general`), `appliesTo[]` (plant parts, required for templates), `severity` (optional `low` | `moderate` | `high`), `updatedBy`, `timestamps`.
 12. **`savedPlants`** *(server-side per-account bookmarks — decided)*
     - `{ userId, plantId, createdAt }` with unique compound index `{ userId: 1, plantId: 1 }`, synced across mobile devices via `BE-07`.
 13. **`media.files` & `media.chunks`** *(MongoDB GridFS, managed by `BE-09`)*
     - Binary WebP images stored directly inside MongoDB via `mongoose.mongo.GridFSBucket` (bucket name `media`).
-    - `metadata`: `{ ownerType: 'plant' | 'sighting', ownerId, variant: 'full' | 'thumb', visibility: 'public' | 'restricted', uploadedBy }`.
+    - `metadata`: `{ ownerType: 'plant' | 'sighting' | 'credential', ownerId, variant: 'full' | 'thumb', visibility: 'public' | 'restricted', uploadedBy }`.
     - `uploadedBy` is strictly internal for access control and moderation; never returned in HTTP response headers or public API payloads.
 14. **`notifications`** *(transactional email delivery log, managed by `BE-09`)*
     - `type`, `recipientEmail`, `subject`, `status` (`queued` | `sent` | `failed`), `attempts` (number), `lastError`, `targetType`, `targetId`, `sentAt`, `timestamps`.
+15. **`nameIssues`** *(Names & Labels, decision 16)*
+    - `datasetRow`, `label`, `scientificName`, `question`, `status` (`open` | `decided`), `decision` (`option` `different_species` | `corrected_spelling` | `keep` | `cannot_decide`, `correctedName`, `reason` max 500, `link`, `reviewerId`, `at`). `cannot_decide` leaves the row `open`.
 
 ## 4. Exact Location & Public Submitter Anonymity Rules
-- **Exact coordinates stored & indexed:** `Record`, `Sighting`, and staged `importBatches` rows store validated GeoJSON `Point` coordinates (`[lng, lat]`) indexed with `2dsphere`, **plus** derived `provinceId` so both exact map pins and province-level rollups stay fast and consistent.
+- **Coordinates stored & indexed:** `Sighting` always, and `Record` and staged `importBatches` rows when the source provides them, store a validated GeoJSON `Point` (`[lng, lat]`) indexed with `2dsphere`. `provinceId` is always set, so province rollups never depend on a point.
 - **Public map exposure:** Published `releaseItems` retain `location` (`[lng, lat]`) so `/api/public/map/pins` and mobile catalog sync can render exact pins alongside province summary counts (`/api/public/map/provinces`).
 - **Uploader/submitter identity strictly hidden publicly:** `userId`, `submittedBy`, `createdBy`, `reviewedBy`, user display names, and emails are **never** copied into `releaseItems`, `/api/public/*`, `/api/mobile/catalog/*`, or `/api/media/:fileId` headers. Public crowd-sourced pins display only an anonymous label (e.g., `sourceType: 'Sighting'` / `"Community sighting"`).
 - **Camera/device metadata stripped:** Any EXIF GPS in an uploaded photo may be read before stripping, but all EXIF/XMP/IPTC tags are removed via `sharp` before persisting WebP bytes to GridFS (`BE-09`).
@@ -72,9 +75,11 @@ Define all Mongoose schemas, references, validation constraints, and indexes for
 - `notifications`: `{ status: 1, createdAt: -1 }`, `{ targetType: 1, targetId: 1 }`
 - `auditLogs`: `{ createdAt: -1 }`, `{ targetType: 1, targetId: 1, createdAt: -1 }`
 - `savedPlants`: `{ userId: 1, plantId: 1 }` (unique)
+- `sessions`: `{ userId: 1, revokedAt: 1 }`, TTL on `expiresAt`
+- `nameIssues`: `{ status: 1, datasetRow: 1 }`
 
 ## 6. Open Decisions
-- None — all `BE-02` data model decisions are resolved (`savedPlants` confirmed server-side in MongoDB).
+- Decisions 10, 11 and 16 in [PLAN-BE-00 §6](PLAN-BE-00.md). `savedPlants` is confirmed server-side.
 
 ## 7. Acceptance Criteria & Verification
 - `2dsphere` indexes exist and validate on `records`, `sightings`, and partial-filtered `releaseItems` (`itemType: 'record'`).

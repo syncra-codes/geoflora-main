@@ -15,10 +15,10 @@ Centralize the canonical review state machine (`Draft` → `Published`) for cata
 | Status Key | Screen Label | Meaning |
 | --- | --- | --- |
 | `draft` | Draft | Editable work-in-progress prepared by Admin (`super_admin`) |
-| `in_admin_review` | In admin review | Submitted or triaged, awaiting Admin check before handoff |
-| `in_verifier_review` | In verifier review | Handed off to Verifier (`admin`); locked from Admin editing until returned |
+| `in_admin_review` | Awaiting admin | Submitted or triaged, awaiting Admin check before handoff |
+| `in_verifier_review` | Awaiting verifier | Handed off to Verifier (`admin`); locked from Admin editing until returned |
 | `changes_requested` | Changes requested | Returned with mandatory reason (min 10 chars) for correction |
-| `approved` | Approved | Passed verification; ready for Admin release publication (**does not publish itself**) |
+| `approved` | Verifier approved | Passed verification; ready for Admin release publication (**does not publish itself**) |
 | `published` | Published | Included in a live release snapshot (`BE-05`) |
 
 ## 3. Role-Gated Transition Matrix
@@ -30,21 +30,37 @@ All transitions run inside `server/services/workflow.service.js` — controllers
 | `in_admin_review` | `in_verifier_review` | `super_admin` | 4 Admin review checks all `true`; no linked source flagged `problem_found` |
 | `in_admin_review` | `changes_requested` | `super_admin` | `reason` (10–500 chars) |
 | `in_verifier_review` | `approved` | `admin` | 4 Verifier review checks all `true` |
-| `in_verifier_review` | `changes_requested` | `admin` | `reason` (10–500 chars) |
-| `in_verifier_review` | `draft` *(optional reject)* | `admin` | `reason` (10–500 chars) — non-destructive return |
-| `changes_requested` | `in_admin_review` | `super_admin` | Re-run readiness checks |
+| `in_verifier_review` | `changes_requested` | `admin` | `reason` (10–500 chars); request changes, reject or flag, recorded as the review's `decision` |
+| `changes_requested` | `in_verifier_review` | `super_admin` | Only when the Verifier returned it (`returnedByRole: 'admin'`); re-run readiness checks |
+| `changes_requested` | `in_admin_review` | `super_admin` | When the Admin review returned it; re-run readiness checks |
 | `approved` | `published` | `super_admin` (via Releases `BE-05` only) | Included in atomic release publish |
 
-*(Crowd sightings use two additional status values outside catalog authoring: initial `submitted` from mobile and terminal `rejected` with a 10+ char `rejectionReason`. Confirmed **two-step approval**: Admin (`super_admin`) triages first (`submitted` → `in_admin_review` → `in_verifier_review` or `rejected`), then Verifier (`admin`) approves (`in_verifier_review` → `approved`, promoted into `records`) or requests changes. Editing an already-`published` plant transitions the mutable `plants` draft back to `draft` for re-review without altering the active `releaseItems` snapshot.)*
+*(Editing an already-`published` plant or record moves the mutable copy back to `draft` without altering the live `releaseItems` snapshot.)*
+
+### 3.1 Crowd Sightings (two-step; decision 15)
+| From | To | Allowed Role | Payload |
+| --- | --- | --- | --- |
+| `submitted` | `in_verifier_review` | `super_admin` | 4 triage checks all `true` (photo usable, location plausible, not a duplicate, species match reasonable) |
+| `submitted` / `returned` | `returned` / `rejected` | `super_admin` | `triageNote` (10–500); the submitter is not notified |
+| `in_verifier_review` | `approved` (Tier 2) | `admin` | 3 checks all `true` (species matches photo, province plausible, photo is clear evidence) |
+| `in_verifier_review` | `kept_unverified` (Tier 1) | `admin` | none |
+| `in_verifier_review` | `rejected` | `admin` | `rejectionReason` (required, max 500); the submitter can read it |
+
+Tier is derived: `approved` is Tier 2, everything else is Tier 1. An approved sighting is promoted to a `record` with status `approved`, so it goes live at the next release.
+
+### 3.2 Undo (decision 18)
+Verifier decisions on entries, records, sightings and name issues set `undoUntil = now + 10 s`. The same reviewer may call `POST /api/portal/verifier/decisions/:reviewId/undo`, which restores `previousStatus` and writes a second audit entry. Notifications, sighting promotion and publish eligibility wait until the window closes. The server allows 2 s of network slack.
 
 ## 4. Readiness Gates (Server-Enforced)
-- **Catalog plant entry:** `englishName`, `scientificName`, `description`, `habitat`, at least one linked source for `basic` and `overview`; if `isToxic === true`, `toxicWarningText` and a linked `safety` source are required and `preparationNotes` must be empty.
+- **Catalog plant entry** (same list as the editor): `englishName`, `tagalogName`, `scientificName` and at least one part used; `summary`; `isToxic` chosen; `description` and `habitat`; a usable source (not geographic-only, not `problem_found`) on both `basic` and `overview`. If toxic: toxic parts, a `safety` source, `toxicWarningText`, and empty `preparationNotes`.
+- **Completeness:** `completeness` is the rounded percentage of those checks that pass, stored on every save so the catalog list can filter on it.
+- **Admin review checks:** catalog — names complete, every use has a source, safety wording clear, toxic warning present. GIS — record complete, every claim sourced, safety wording visible where required, no blocking source problem.
 - **Unblocked sources:** Any linked source with `checkStatus === 'problem_found'` blocks handoff to `in_verifier_review` and blocks release publication.
-- **Occurrence record:** valid `plantId`, valid GeoJSON `Point` `location` (`lng` in `[-180, 180]`, `lat` in `[-90, 90]`), valid `provinceId`, `observationYear`, `confidence`; `sourceId` required for `GBIF`/`iNaturalist`/`Excel`/`Manual` and optional (or system `"Community sighting"` source) for `sourceType: 'Sighting'`.
+- **Occurrence record:** valid `plantId`, `provinceId`, `sourceLabel`, `observationYear`, `confidence`. When a `location` is present it must be a valid GeoJSON `Point` (`lng` in `[-180, 180]`, `lat` in `[-90, 90]`).
 - **Crowd sighting promotion:** when an approved sighting is promoted into `records`, copy `location`, `provinceId`, and photo reference (`imageFileId` / `thumbFileId`) — **do not** copy `userId` or submitter display name onto public-facing fields.
 
 ## 5. Immutable Audit Log Service (`server/services/audit.service.js`)
-- `recordAudit({ actor, action, targetType, targetId, summary, metadata })`:
+- `recordAudit({ actor, action, targetType, targetId, summary, metadata })` (`metadata` carries the reviewer's `note` and the `checks` shown in the activity detail dialog):
   - Snapshots `actorName` and `actorRole` at write time so later changes never alter historical logs.
   - Strips sensitive fields (`password`, `passwordHash`, `token`, `refreshToken`) before persisting `metadata`.
   - Exposes **no** `update` or `delete` API or service methods (append-only).
@@ -59,7 +75,7 @@ All transitions run inside `server/services/workflow.service.js` — controllers
   5. Enqueues optional email notification hook (`BE-09`) **outside** the critical state write so email outages never roll back a saved decision.
 
 ## 7. Open Decisions
-- None — two-step crowd sighting approval (Admin `super_admin` triage → Verifier `admin` final approval) is **decided**.
+- Two-step crowd sighting approval is **decided**. Its tiers, visibility and hand-off (decision 15) and the undo window (decision 18) are `(open)`.
 
 ## 8. Acceptance Criteria & Verification
 - Invalid jumps (e.g., `draft` → `published`, `in_verifier_review` → `published`) return `409 INVALID_TRANSITION`.

@@ -2,7 +2,7 @@
 
 > - **Master Plan:** [PLAN-BE-00](PLAN-BE-00.md)
 > - **Module ID:** `BE-05`
-> - **Dependencies:** [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-04](PLAN-BE-04.md)
+> - **Dependencies:** [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-09](PLAN-BE-09.md) §2 (media)
 > - **Suggested Branch:** `feat/backend/releases-and-public-api`
 > - **Status:** Planned
 
@@ -15,7 +15,7 @@ Implement immutable release snapshots, versioned publication, rollback, and the 
 - **Publish flow (`super_admin` only):**
   1. Validate `version` is strict SemVer (`x.y.z`) and strictly greater than the latest release version.
   2. Require non-empty `changelog` (max 500 chars).
-  3. Gather all selected `approved` items (`plants`, `records`, `sources`, `appSettings`) and verify **zero** linked sources have `checkStatus === 'problem_found'`.
+  3. Build the new release from the **previous live release's items**, then apply the Admin's selection: add or replace each selected `approved` item, and drop each selected removal (`removedAt`). Unselected and unchanged items carry forward. Verify **zero** sources linked from the result have `checkStatus === 'problem_found'`, every entry is complete, and every toxic plant has a warning.
   4. Write immutable `releaseItems` snapshot documents containing frozen JSON copies of each entity (never live mutable references). Explicitly **strip/omit all user, uploader, submitter, and staff reviewer PII** (`userId`, `submittedBy`, `createdBy`, `reviewedBy`, user names, emails). Represent promoted crowd sightings anonymously (`sourceType: 'Sighting'`, display label `"Community sighting"`).
   5. Call `mediaService.reconcilePublicVisibility(liveFileIds)` so GridFS `media.files` referenced by the new live release become `metadata.visibility = 'public'` and files no longer in the live release revert to `'restricted'` (never delete files referenced by historical `releaseItems`).
   6. Atomically flip `isLive: false` on previous release and `isLive: true` on the new release (using MongoDB transaction when replica set is available, or guarded two-step update with rollback on failure for standalone local MongoDB).
@@ -25,6 +25,10 @@ Implement immutable release snapshots, versioned publication, rollback, and the 
   - Flips `isLive: true` back to the target release snapshot **without deleting** the rolled-back release history.
   - Calls `mediaService.reconcilePublicVisibility(targetReleaseFileIds)` so media unique to the rolled-back release reverts to `'restricted'` while the restored release's images are `'public'` again.
   - Records `rolledBackFrom` and writes an `auditLogs` entry.
+  - Working copies keep their content; anything that differs from the restored snapshot returns to `draft`.
+
+### 2.1 Pending Changes
+`GET /api/portal/admin/releases/pending` returns what the Publish screen shows: items changed since the live release (`new` | `updated` | `removed`, catalog and GIS), the release checks with pass or fail, a suggested version, and the counts the app will receive. `POST /publish` takes `{ version, changelog, items: [{ type, id }] }`.
 
 ## 3. Public API Endpoints (`/api/public/*`)
 All Public API endpoints are **read-only (`GET`)**, require **no login**, apply gentle public rate limits, and query **only `releaseItems` belonging to the `isLive: true` release**.
@@ -34,8 +38,8 @@ All Public API endpoints are **read-only (`GET`)**, require **no login**, apply 
 | `GET` | `/api/public/release` | — | Current live `{ version, publishedAt, changelog }` |
 | `GET` | `/api/public/plants` | `q`, `toxic`, `part`, `province`, `page`, `limit`, `sort` | Paginated published plants list (summary fields, `isToxic`, `thumbUrl` → `/api/media/:thumbFileId`) |
 | `GET` | `/api/public/plants/:slug` | — | Full published plant detail, `imageUrl` / `thumbUrl` (`/api/media/:fileId`), linked sources snapshot, `isToxic` flag & warning text (no `preparationNotes` if toxic) |
-| `GET` | `/api/public/map/pins` | `plant`, `province`, `verified`, `bbox` | Exact published occurrence pins (`location` GeoJSON `Point`, `plantSlug`, `provinceCode`, `sourceType`, `observationYear`, `verificationFlag`, optional `thumbUrl`) — **zero uploader/user identity fields** |
-| `GET` | `/api/public/map/provinces` | `plant` (slug or id) | Aggregated record counts per province (`provinceCode`, `provinceName`, `islandGroup`, `count`, `verifiedCount`) |
+| `GET` | `/api/public/map/pins` | `plant`, `province`, `verified`, `bbox` | **Held until decision 12.** Exact published occurrence pins (`location` GeoJSON `Point`, `plantSlug`, `provinceCode`, `sourceType`, `observationYear`, `verificationFlag`, optional `thumbUrl`) — **zero uploader/user identity fields** |
+| `GET` | `/api/public/map/provinces` | `plant` (slug or id) | The shape `public-site` already reads, without geometry: `{ accessed, sources: { datasetKey: { title, url } }, provinces: [{ id, name, records: [{ species, dataset, license, years: { "2026": n } }] }] }` |
 | `GET` | `/api/public/provinces` | — | Province reference list (`code`, `name`, `islandGroup`) for map/catalog filters |
 | `GET` | `/api/public/sources` | `q`, `type`, `page`, `limit` | Published source citations snapshot |
 | `GET` | `/api/public/settings/warnings` | — | Live safety warning & non-consumption notices from `appSettings` snapshot |
@@ -55,10 +59,12 @@ All Public API endpoints are **read-only (`GET`)**, require **no login**, apply 
 - Reject duplicate SemVer, lower SemVer, or publish requests containing flagged sources (`409 CONFLICT` / `400 VALIDATION_ERROR`).
 
 ## 6. Open Decisions
-- None blocking BE-05.
+- Decision 12 (exact pins vs coordinate masking). Province counts can ship without it.
 
 ## 7. Acceptance Criteria & Verification
 - Creating a `draft`, `in_admin_review`, `in_verifier_review`, or `approved` plant does **not** appear in `GET /api/public/plants`.
+- An item published in `v1.0.0` and not touched since is still served after `v1.1.0` is published.
+- A removed record is absent from the next release and still present in earlier ones.
 - Publishing `v1.1.0` immediately serves the new snapshot on `/api/public/*` with `X-GeoFlora-Release: 1.1.0`.
 - Editing a published plant does **not** alter `GET /api/public/plants/:slug` until `v1.2.0` is published.
 - Rolling back from `v1.1.0` to `v1.0.0` restores `v1.0.0` responses immediately while preserving `v1.1.0` in history.

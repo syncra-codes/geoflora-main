@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-23 PHT — Backend plan re-audit against the completed frontend
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Documentation
+* **Branch / Commit Ref:** `docs/backend/plan-reaudit`
+* **Summary:** Re-audits the backend plans with the frontend treated as complete. Adds contracts for screens that had none (Names and Labels, Verifier Reference and history export, sessions, credential evidence, decision undo, admin review queue, per-row imports). Fixes plan rules that could not work as written: publishing now carries unchanged items forward, media is built before releases, Stage A prints temporary passwords to the local console, and a returned entry goes back to the Verifier. Rewrites BE-08 and BE-11. Records nine open decisions (10–18) with working defaults.
+* **Files:** `docs/backend/` (BE-REAUDIT-2026-12-23.md, PLAN-BE-00.md to PLAN-BE-11.md, CV-INTEGRATION-SPEC.md), CODEMAP.md and LOG.md.
+* **Validation:** `npm run check:pr`, `npm run check:web` and `git diff --check`. Documentation only; no server or database was run.
+* **Scope:** No code changes. Decisions 10–18 still need confirmation before the modules they block.
+
 ### 2026-12-23 PHT — Missing Figma screens: sighting popups, GIS states, import review and small states
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

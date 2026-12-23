@@ -17,9 +17,11 @@ Establish the layered Express architecture, local MongoDB connection, Vite `/api
 | Entry point | `server/server.js` creates Express app and calls `app.listen()` inline | Split `server/app.js` (exports configured Express `app` for Supertest) from `server/server.js` (connects DB and starts listening) |
 | Database | No Mongoose connection helper | `server/config/db.js` connects to local MongoDB via `MONGODB_URI` with clean startup/shutdown handling |
 | Client dev proxy | `client/vite.config.js` has no proxy | Proxy `/api` → `http://localhost:5000` so portal talks to local API seamlessly |
-| Error handling | Basic `error.middleware.js` | Consistent JSON error envelope `{ error: { code, message, details? } }` and centralized `404` handler |
+| Error handling | `error.middleware.js` returns a stack trace unless `NODE_ENV=production` | Consistent JSON error envelope `{ error: { code, message, details? } }`, no stack in responses, centralized `404` handler |
+| Env loading | `dotenv.config()` runs after `config/index.js` has read `process.env` | Load `.env` in its own module imported first, before any config import |
+| Legacy routes | `/api/auth`, `/api/flora`, `/api/submissions`, `/api/gis` with no authentication | Remove these routes, their controllers and the `Flora` / `Submission` models; BE-02 onward adds the replacements |
 | Packages | `express`, `mongoose`, `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv`, `multer` (`^1.4.5-lts.1`) | Add `helmet`, `express-rate-limit`, `cookie-parser`, `nodemailer`, `sharp`, spreadsheet parser (`xlsx` or `exceljs`), validation library (`zod`), `jest`, `supertest`, `cross-env`; review/upgrade `multer` if needed |
-| Seeding | None | Idempotent `server/scripts/seed.js` creating initial `super_admin`, sample Verifier, provinces, sources (including PITAHC Directory of Herbs), **all 10 non-negotiable PITAHC herbs** (listed in [PLAN-BE-00](PLAN-BE-00.md)), at least 1 toxic sample plant (e.g., Oleander) for `isToxic` safety testing, safety warnings, and baseline release |
+| Seeding | None | Idempotent `server/scripts/seed.js` creating the owner `super_admin`, a sample Admin and Verifier, the 39 Luzon provinces (codes match `public-site/public/luzon-province-records.json`), sources (including PITAHC Directory of Herbs), **all 10 non-negotiable PITAHC herbs** (listed in [PLAN-BE-00](PLAN-BE-00.md)), at least 1 toxic sample plant (e.g., Oleander) for `isToxic` safety testing, safety warnings, and baseline release |
 
 ## 3. Technical Design
 
@@ -88,3 +90,5 @@ Migrate existing `server/config/index.js` and root `.env.example` away from sing
 - `client/vite.config.js` proxies `/api` to `http://localhost:5000`.
 - `node server/scripts/seed.js` succeeds twice in a row with zero duplicate records.
 - Jest + Supertest smoke test confirms `GET /health` and `404` envelope pass.
+- A value set only in `.env` (for example `PORT`) takes effect when the server starts.
+- The seed script is delivered in two steps: BE-01 adds the script and database connection; BE-02 fills it once the models exist.

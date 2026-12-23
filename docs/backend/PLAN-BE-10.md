@@ -46,6 +46,10 @@ One focused suite per API group confirming happy paths, basic validation errors,
 - **Exact location & uploader anonymity:** Assert `2dsphere` indexes exist and exact GeoJSON `Point` coordinates persist on `records` and `sightings` and appear on `/api/public/map/pins` once published; assert **zero** `userId`, `submittedBy`, `createdBy`, `reviewedBy`, display names, or emails appear anywhere in `releaseItems`, `/api/public/*`, `/api/mobile/catalog/*`, or `/api/media/:fileId` headers.
 - **GridFS media & EXIF strip:** Assert uploaded JPEGs store stripped WebP full + thumbnail files inside MongoDB `media.files` / `media.chunks` with zero EXIF/camera metadata; verify unauthenticated `GET /api/media/:fileId` rejects `restricted` draft/pending photos (`403`/`404`), serves `200 image/webp` for live-release `public` photos, and reverts images unique to a rolled-back release back to `restricted`.
 - **CORS & proxy rate-limiting:** Assert `CORS_ORIGINS` allows configured local/Vercel origins and blocks unlisted origins; verify `trust proxy` configuration works with `express-rate-limit`.
+- **Release carry-forward and removal:** unchanged published items survive the next release; removed records do not.
+- **Accounts and sessions:** owner-only management of Admins; revoke-others keeps the current session; too many sign-in attempts returns `429`.
+- **Sightings and undo:** every transition in BE-04 §3.1; undo works inside the window and returns `409` after it; no promotion or email before the window closes.
+- **Imports:** only accepted rows create records (`draft` from Excel, `in_admin_review` from an occurrence fetch).
 - **Resilience:** Mocked SMTP error still persists workflow transitions and records a `failed` notification ready for retry.
 
 ## 4. Test Data & Commands

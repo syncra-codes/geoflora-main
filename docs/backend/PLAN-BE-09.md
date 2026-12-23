@@ -2,8 +2,8 @@
 
 > - **Master Plan:** [PLAN-BE-00](PLAN-BE-00.md)
 > - **Module ID:** `BE-09`
-> - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md), [PLAN-BE-03](PLAN-BE-03.md), [PLAN-BE-04](PLAN-BE-04.md)
-> - **Suggested Branch:** `feat/backend/media-and-email`
+> - **Dependencies:** §2 media: [PLAN-BE-01](PLAN-BE-01.md), [PLAN-BE-03](PLAN-BE-03.md). §3 email: [PLAN-BE-04](PLAN-BE-04.md)
+> - **Suggested Branches:** `feat/backend/media` (built before BE-05), then `feat/backend/email`
 > - **Status:** Planned
 
 ---
@@ -19,6 +19,7 @@ Implement two supporting infrastructure services:
   - Allowed MIME types & extensions: `image/jpeg`, `image/png`, `image/webp`.
   - Size cap: `MEDIA_MAX_BYTES` (default `5 MB`, matches Plant Editor UI limit).
   - Verify magic bytes / decode via `sharp` so spoofed non-image files are rejected (`400 INVALID_IMAGE`).
+- **Credential evidence:** also accept `application/pdf` for credential requests only. Store it unchanged with `ownerType: 'credential'`, always `restricted`, readable by Admins and the requester, and served as an attachment.
 - **Optional EXIF GPS extraction & full metadata stripping:**
   - When a sighting upload omits explicit coordinates, an EXIF helper may read GPS `{ lat, lng }` in memory **before** image processing to populate `location` (`BE-07`).
   - `sharp` then re-encodes every uploaded image **without** calling `.withMetadata()`, stripping all EXIF/GPS/XMP/IPTC/camera/owner tags from the stored image bytes automatically.
@@ -26,7 +27,7 @@ Implement two supporting infrastructure services:
 - **MongoDB GridFS persistence (`MEDIA_BUCKET_NAME`, default `media`):**
   - Stream WebP buffers directly into `mongoose.mongo.GridFSBucket` (`media.files` and `media.chunks`) — no local disk files, no 16 MB BSON document bloat, and included automatically in MongoDB backups.
   - Generate UUID filenames (`plants/<uuid>.webp`, `sightings/<uuid>.webp`) — never trust user-supplied filenames.
-  - Store metadata: `{ ownerType: 'plant' | 'sighting', ownerId, variant: 'full' | 'thumb', visibility: 'public' | 'restricted', uploadedBy }`.
+  - Store metadata: `{ ownerType: 'plant' | 'sighting' | 'credential', ownerId, variant: 'full' | 'thumb', visibility: 'public' | 'restricted', uploadedBy }`.
   - New uploads default to `visibility: 'restricted'`; publishing or rolling back a release (`BE-05`) calls `reconcilePublicVisibility(liveFileIds)` so referenced files in the active live release are `'public'` and files outside the active release revert to `'restricted'`.
   - **Retention rule:** Never hard-delete GridFS files still referenced by any historical `releaseItems` snapshot so release rollbacks never produce broken images.
 - **Controlled media serving (`GET /api/media/:fileId`):**
@@ -39,10 +40,11 @@ Implement two supporting infrastructure services:
 ## 3. Email Notification Service (`server/services/email.service.js`)
 - **Transport:** `nodemailer` configured purely from `.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`).
 - **Stage A local dev mode (decided):** Capture outgoing messages safely via console/in-memory log when SMTP credentials are absent in `NODE_ENV=development` or `test` — all records still persist in `notifications` so delivery tracking and retry endpoints work end-to-end without blocking local development.
+- **Temporary passwords in Stage A:** when capturing to the console and `NODE_ENV !== 'production'`, print the full invite, including the temporary password, to the local console only. Never store it in `notifications`, `auditLogs` or a response.
 - **Notification triggers:**
   1. **Sent for Verifier review** (catalog entry or GIS record handed off to `admin`).
   2. **Changes requested / rejected** (returned to `super_admin` with summary).
-  3. **Staff account invited / temporary password reset** (sends setup instructions + temporary password — never logs plaintext password).
+  3. **Staff account invited / temporary password reset** (sends setup instructions + temporary password; the password is never persisted or logged outside the Stage A console capture above).
   4. **Credential change request submitted / decided** (Verifier ↔ Admin).
 - **Delivery status tracking & retry:**
   - Minimal `notifications` / delivery log record: `{ id, type, recipientEmail, subject, status: 'queued' | 'sent' | 'failed', attempts, lastError, targetType, targetId, sentAt }`.
