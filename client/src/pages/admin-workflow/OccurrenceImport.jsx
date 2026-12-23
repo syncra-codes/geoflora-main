@@ -62,47 +62,97 @@ export function ImportOccurrenceData() {
   </>
 }
 
-function ImportReview({ plantIds, onDone }) {
-  const [decisions, setDecisions] = useState({})
-  const [outcome, setOutcome] = useState(null)
-  const rows = plantIds.flatMap(id => importBatches[id] ?? [])
-  const ready = rows.filter(row => !row.flagged)
-  const flagged = rows.filter(row => row.flagged)
-  const pending = rows.filter(row => !decisions[row.id])
+const flagCopy = {
+  ready: ['Ready', 'success'],
+  duplicate: ['Possible duplicate', 'warning'],
+  closer: ['Needs a closer look', 'warning'],
+}
+const reviewTabs = [['all', 'All'], ['ready', 'Ready'], ['closer', 'Needs a closer look']]
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
 
-  function decide(rowId, action) {
-    setDecisions(current => ({ ...current, [rowId]: action }))
-    setOutcome(action)
+function ImportReview({ plantIds, onDone }) {
+  const rows = plantIds.flatMap(id => importBatches[id] ?? [])
+  const [picked, setPicked] = useState(() => rows.filter(row => row.flag === 'ready').map(row => row.id))
+  const [decisions, setDecisions] = useState({})
+  const [tab, setTab] = useState('all')
+  const [details, setDetails] = useState(null)
+  const [confirming, setConfirming] = useState(null)
+  const [result, setResult] = useState(null)
+
+  const selected = rows.filter(row => picked.includes(row.id) && !decisions[row.id])
+  const count = flag => rows.filter(row => row.flag === flag).length
+  const shown = rows.filter(row => tab === 'all' || (tab === 'ready' ? row.flag === 'ready' : row.flag !== 'ready'))
+  const inTab = shown.length
+  const summary = [
+    `${plural(rows.length, 'record', 'records')} found`,
+    count('ready') && `${count('ready')} ready`,
+    count('duplicate') && plural(count('duplicate'), 'possible duplicate', 'possible duplicates'),
+    count('closer') && `${count('closer')} ${count('closer') === 1 ? 'needs' : 'need'} a closer look`,
+  ].filter(Boolean).join(' · ')
+  const selection = row => picked.includes(row.id) ? 'Selected' : 'Not selected'
+
+  function apply() {
+    setDecisions(current => ({ ...current, ...Object.fromEntries(selected.map(row => [row.id, confirming])) }))
+    setResult(confirming)
+    setConfirming(null)
   }
 
   return <>
-    <Breadcrumb area="GIS" to={gisPath} current="Import · Review" />
-    <PageTitle title="Import · Review" description="Confirm which candidate records become distribution-record drafts." />
-    {!rows.length && <Notice tone="info" title="Nothing to review">The selected plants and sources returned no illustrative candidates.</Notice>}
-    {ready.length > 0 && <Panel title="Ready records">
-      {ready.map(row => <div className="verifier-row" key={row.id}>
-        <div><strong>{row.plant}</strong><p className="staff-caption">{row.locality} · {row.source}</p></div>
-        <Badge tone={decisions[row.id] ? 'success' : 'info'}>{decisions[row.id] === 'accept' ? 'Added as draft' : decisions[row.id] === 'reject' ? 'Rejected' : 'Selected'}</Badge>
-      </div>)}
-    </Panel>}
-    {flagged.length > 0 && <Panel title="Flags need review">
-      {flagged.map(row => <div className="verifier-row" key={row.id}>
-        <div><strong>{row.plant}</strong><p className="staff-caption">{row.locality} · {row.source} · possible duplicate</p></div>
-        <Badge tone={decisions[row.id] ? 'success' : 'warning'}>{decisions[row.id] === 'accept' ? 'Added as draft' : decisions[row.id] === 'reject' ? 'Rejected' : 'Needs a decision'}</Badge>
-      </div>)}
-    </Panel>}
-    {rows.length > 0 && <div className="staff-inline">
-      <button type="button" className="staff-button workflow-destructive" disabled={!pending.length}
-        onClick={() => setOutcome('reject-all')}>Reject selected imports</button>
-      <button type="button" className="staff-button staff-primary" disabled={!pending.length}
-        onClick={() => setOutcome('accept-all')}>Accept selected imports</button>
-    </div>}
-    <button type="button" className="staff-button" onClick={onDone}>Done · back to GIS</button>
-    {outcome === 'accept-all' && <ActionDialog title="Imported records added as drafts" dismissLabel="Done" onClose={() => { pending.forEach(row => decide(row.id, 'accept')); setOutcome(null) }}>
-      <p>{pending.length} record{pending.length === 1 ? '' : 's'} were added to their plant's recorded locations as drafts.</p>
+    <Breadcrumb area="GIS" to={gisPath} current="Import review" />
+    <PageTitle title="Import occurrence data · Review" description={`Step 3 of 4 · ${summary}.`} />
+    {!rows.length ? <Notice tone="info" title="Nothing to review">The selected plants and sources returned no illustrative candidates.</Notice> : <>
+      <div className="staff-inline">
+        <button type="button" className="staff-button staff-primary" disabled={!selected.length}
+          onClick={() => setConfirming('accept')}>Accept {selected.length} selected</button>
+        <button type="button" className="staff-button" disabled={!selected.length}
+          onClick={() => setConfirming('reject')}>Reject selected</button>
+      </div>
+      <section className="staff-panel workflow-panel">
+        <div className="staff-segment gis-review-tabs" role="group" aria-label="Filter records">
+          {reviewTabs.map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>{label}</button>)}
+        </div>
+        <div className="gis-table" role="table">
+          <div className="gis-table-head gis-table-head-wide" role="row">
+            <span>Plant · Place</span><span>Year</span><span>Flag</span><span>Dataset</span><span>Select</span>
+          </div>
+          {shown.map(row => <div className="gis-table-row gis-table-row-wide" role="row" key={row.id}>
+            <div><strong>{row.plant}</strong><p className="staff-caption">{row.province} · {selection(row)}</p></div>
+            <p>{row.year}</p>
+            {decisions[row.id]
+              ? <Badge tone={decisions[row.id] === 'accept' ? 'success' : 'neutral'}>{decisions[row.id] === 'accept' ? 'Added as draft' : 'Rejected'}</Badge>
+              : <Badge tone={flagCopy[row.flag][1]}>{flagCopy[row.flag][0]}</Badge>}
+            <p>{row.dataset}</p>
+            <div className="staff-inline">
+              <input type="checkbox" aria-label={`Select ${row.plant}, ${row.province}`} disabled={!!decisions[row.id]} checked={picked.includes(row.id)}
+                onChange={() => setPicked(current => current.includes(row.id) ? current.filter(id => id !== row.id) : [...current, row.id])} />
+              <button type="button" className="staff-button" aria-label={`Open ${row.plant}, ${row.province}`} onClick={() => setDetails(row)}>Open</button>
+            </div>
+          </div>)}
+        </div>
+        {!inTab && <p role="status">No records in this view.</p>}
+        <div className="gis-pager">
+          <p className="staff-caption">Showing {inTab} of {inTab} illustrative {tab === 'ready' ? 'ready ' : tab === 'closer' ? 'flagged ' : ''}record{inTab === 1 ? '' : 's'}</p>
+          <div className="staff-inline">
+            <button type="button" className="staff-button" disabled>Previous</button><span>1</span>
+            <button type="button" className="staff-button" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+    </>}
+    <button type="button" className="staff-button" onClick={onDone}>Back to GIS</button>
+    {details && <ActionDialog title="Record details" dismissLabel="Back to results" onClose={() => setDetails(null)}>
+      <p>{[details.plant, details.province, selection(details), details.year, flagCopy[details.flag][0], details.dataset].join(' · ')}</p>
     </ActionDialog>}
-    {outcome === 'reject-all' && <ActionDialog title="Selected imports rejected" dismissLabel="Done" onClose={() => { pending.forEach(row => decide(row.id, 'reject')); setOutcome(null) }}>
-      <p>{pending.length} record{pending.length === 1 ? '' : 's'} were rejected and will not be added.</p>
+    {confirming === 'accept' && <ActionDialog title="Accept selected imports" confirm="Accept selected" onClose={() => setConfirming(null)} onConfirm={apply}>
+      <p>Step 4 of 4</p>
+      <p>{plural(selected.length, 'record', 'records')} will be added as drafts and appear in the GIS Review Queue.</p>
+    </ActionDialog>}
+    {confirming === 'reject' && <ActionDialog title="Reject selected imports" confirm="Reject selected" destructive onClose={() => setConfirming(null)} onConfirm={apply}>
+      <p>Step 4 of 4</p>
+      <p>Rejected records will not be added. This cannot be undone from this screen.</p>
+    </ActionDialog>}
+    {result && <ActionDialog title={result === 'accept' ? 'Imported records added as drafts' : 'Selected imports rejected'} dismissLabel="Continue" onClose={() => setResult(null)}>
+      <p>{result === 'accept' ? 'The selected records were added as drafts and are ready for GIS review.' : 'The rejected records were not added.'}</p>
     </ActionDialog>}
   </>
 }

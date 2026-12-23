@@ -33,10 +33,14 @@ export function saveGisWorkspace(state) {
   }
 }
 
+// `flag` is 'ready', 'duplicate' or 'closer'. Only ready records start out selected.
 export const importBatches = {
   oregano: [
-    { id: 'rizal-ready', plant: 'Oregano', locality: 'Rizal · named place', source: 'GBIF · 2026', flagged: false },
-    { id: 'laguna-ready', plant: 'Oregano', locality: 'Laguna · named place', source: 'iNaturalist · 2025', flagged: false },
-    { id: 'batangas-flag', plant: 'Oregano', locality: 'Batangas · province only', source: 'GBIF · 2026', flagged: true },
+    { id: 'rizal-ready', plant: 'Oregano', province: 'Rizal', year: 2026, dataset: 'GBIF', flag: 'ready' },
+    { id: 'laguna-ready', plant: 'Oregano', province: 'Laguna', year: 2025, dataset: 'iNaturalist', flag: 'ready' },
+    { id: 'batangas-flag', plant: 'Oregano', province: 'Batangas', year: 2026, dataset: 'GBIF', flag: 'duplicate' },
+  ],
+  'physic-nut': [
+    { id: 'physic-nut-closer', plant: 'Physic nut', province: 'Unavailable', year: 2024, dataset: 'GBIF', flag: 'closer' },
   ],
 }

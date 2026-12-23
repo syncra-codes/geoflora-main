@@ -6,5 +6,8 @@
 .gis-table-row:last-child { border-bottom: 0; }
 .gis-map { background: #f2f2eb; border-radius: 8px; height: 190px; width: 100%; padding: 8px 24px; }
 .gis-map img { display: block; height: 100%; }
+.gis-review-tabs { width: min(500px, 100%); }
+.staff-segment.gis-review-tabs > button { flex: 1 1 auto; }
+.gis-pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .gis-record-dialog .staff-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .gis-record-dialog .staff-field:first-of-type { margin-top: 16px; }
