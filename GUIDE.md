@@ -40,7 +40,8 @@ Open `/catalog/oleander/edit?preview=error` and use Try again. Check `?preview=l
 | `npm run dev:server` | Start Express dev server (server) |
 | `npm run build:client` | Build client for production |
 | `npm run lint` | Run ESLint on client |
-| `npm run seed --prefix server` | Connect to the local database and seed it (no data until BE-02) |
+| `npm run seed --prefix server` | Connect to the local database and seed it (the owner account and Luzon provinces; needs `SEED_ADMIN_*`) |
+| `npm run seed:test-accounts --prefix server` | Local database only: one test account per sign-in state; passwords go to the ignored `server/test-accounts.local.txt` |
 | `npm run reset:dev --prefix server` | Drop the local database (refuses production and remote URIs) |
 | `npm test --prefix server` | API tests; needs local MongoDB and uses `MONGODB_URI_TEST` (`geoflora_test`) |
 

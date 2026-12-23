@@ -75,7 +75,8 @@ test('seed.js succeeds twice in a row', async () => {
     const { code, output } = await runNode(['scripts/seed.js'], env)
     expect({ run, code, output }).toMatchObject({ code: 0 })
   }
-})
+// Two real processes; a small CPU can take longer than the 5-second default.
+}, 30_000)
 
 test('seed.js stops with the variable name when there is no database URI', async () => {
   const { code, output } = await runNode(['scripts/seed.js'], { MONGODB_URI: '' })

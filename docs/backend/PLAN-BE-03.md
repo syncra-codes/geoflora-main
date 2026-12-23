@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-03`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md), [PLAN-BE-02](PLAN-BE-02.md)
 > - **Suggested Branch:** `feat/backend/auth-and-rbac`
-> - **Status:** Planned
+> - **Status:** Implemented (`2026-12-23`), except `credential-request` (moved to BE-09)
 
 ---
 
@@ -68,6 +68,15 @@ Implement secure password hashing, short-lived JWT access tokens with refresh to
 
 ## 5. Open Decisions
 - None — JWT lifetimes (`15m`/`7d` portal, `30m`/`30d` mobile) and `HttpOnly; SameSite=Lax` cookie transport (same-origin Vite `/api` proxy locally and Vercel `/api/:path*` rewrite → Render in Stage B) are **decided**.
+
+## 5.1 Implementation Decisions
+- The refresh token is random and stored only as an HMAC (keyed with `JWT_REFRESH_SECRET`), in the `gf_refresh` cookie.
+- A session ends 7 days after sign-in; refreshing does not extend it. A replaced token used again more than 10 seconds later ends the session.
+- Every request reads the session and account, so signing out or disabling takes effect at once.
+- Failed attempts per 15 minutes: 10 per email, 30 per address. Successful requests are not counted.
+- Sign-in with a temporary password returns `403 PASSWORD_CHANGE_REQUIRED` with a 15-minute `details.setupToken`; `setup-password` takes `{ setupToken, newPassword }`.
+- The account guards are in `server/services/accountGuards.js`; the BE-06 account routes call them. A read-only Admin does not count as an active Admin for `LAST_SUPER_ADMIN`.
+- `credential-request` needs a file upload, so it is built with the media service (BE-09).
 
 ## 6. Acceptance Criteria & Verification
 - Unauthenticated calls to any `/api/portal/admin/*` or `/api/portal/verifier/*` route return `401`.

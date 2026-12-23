@@ -9,6 +9,7 @@
     "dev": "node --watch server.js",
     "test": "cross-env NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
     "seed": "node scripts/seed.js",
+    "seed:test-accounts": "node scripts/seed-test-accounts.js",
     "reset:dev": "node scripts/reset-dev.js"
   },
   "jest": {

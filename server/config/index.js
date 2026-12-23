@@ -10,6 +10,13 @@ const variableNames = {
   seedAdminName: 'SEED_ADMIN_NAME',
 }
 
+// "15m", "7d" and the like, in milliseconds.
+function duration(value, name) {
+  const match = /^(\d+)([smhd])$/.exec(value)
+  if (!match) throw new Error(`${name} must be a number followed by s, m, h or d.`)
+  return Number(match[1]) * { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 }[match[2]]
+}
+
 export function buildConfig(env) {
   const nodeEnv = env.NODE_ENV || 'development'
   const origins = env.CORS_ORIGINS || 'http://localhost:5173,http://localhost:3000'
@@ -24,6 +31,10 @@ export function buildConfig(env) {
     trustProxy: Number(env.TRUST_PROXY || 0),
     jwtAccessSecret: env.JWT_ACCESS_SECRET,
     jwtRefreshSecret: env.JWT_REFRESH_SECRET,
+    portalAccessTtlMs: duration(env.JWT_PORTAL_ACCESS_TTL || '15m', 'JWT_PORTAL_ACCESS_TTL'),
+    portalRefreshTtlMs: duration(env.JWT_PORTAL_REFRESH_TTL || '7d', 'JWT_PORTAL_REFRESH_TTL'),
+    // Failed attempts allowed in each window.
+    rateLimits: { windowMs: 15 * 60_000, perEmail: 10, perIp: 30 },
     seedAdminEmail: env.SEED_ADMIN_EMAIL,
     seedAdminPassword: env.SEED_ADMIN_PASSWORD,
     seedAdminName: env.SEED_ADMIN_NAME,
