@@ -58,6 +58,7 @@ geoflora-web-backend/
 │   │   ├── PLAN-BE-00.md   # Master backend plan, role matrix, open decisions & module index
 │   │   ├── CV-INTEGRATION-SPEC.md # Authoritative v1 MobileNetV4 Leaf-ID handover spec for the CV engineer
 │   │   ├── BE-REAUDIT-2026-12-23.md # Plan re-audit against the completed frontend: fixed defects and open decisions
+│   │   ├── FRONTEND-GAPS.md # What the web screens still lack for the backend
 │   │   └── PLAN-BE-01..11.md # Modular backend plans (foundation, models, auth, workflow, releases, portal, mobile, imports, media/email, testing, frontend integration)
 │   └── frontend/PLAN-F-00.md
 │

@@ -63,7 +63,7 @@ Open `/admin/review/gis` for the Oregano GIS review preview.
 * **Source picker and shared app texts:** Create a citation inside the editor picker without losing draft changes. Manage illustrative warning templates separately at `/admin/texts`.
 * **Privacy & Security by Design:**
   * **Three-Tier Role-Based Access Control (RBAC):** Distinct permission scopes for standard users (`User`), botanical verifiers (`Conservationist`/`Curator`), and system administrators (`Admin` with planned TOTP 2FA).
-  * **Automated EXIF Stripping & Coordinate Masking:** Removes sensitive device metadata upon upload and enforces server-side coordinate masking on public-facing spatial endpoints.
+  * **Automated EXIF Stripping & Exact Locations:** Removes sensitive device metadata upon upload, keeps exact coordinates for records and map pins, and never publishes who uploaded them. *(Planned; see `docs/backend/`.)*
 * **Offline-First Sync Support:** REST endpoints engineered to handle batched background uploads and conflict resolution from the companion mobile client's local SQLite/Drift queue.
 
 ---
