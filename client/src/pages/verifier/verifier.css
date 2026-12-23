@@ -1,0 +1,81 @@
+.verifier-shell .workflow-tabs { width: min(500px, 100%); }
+.verifier-stage { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.verifier-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 12px; border: 1px solid var(--staff-line); border-radius: 8px; }
+.verifier-row > div:first-child { display: grid; gap: 4px; min-width: 0; }
+.verifier-row .staff-inline { flex: none; }
+.verifier-empty { padding: 28px 14px; border: 1px dashed var(--staff-line); border-radius: 8px; }
+.verifier-empty p { color: var(--staff-muted); }
+.verifier-entry-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(250px, 316px); align-items: start; gap: 16px; }
+.verifier-sections { position: sticky; top: 16px; display: grid; gap: 3px; padding: 12px; }
+.verifier-sections strong { padding: 3px 8px; }
+.verifier-sections a { min-height: 34px; padding: 6px 8px; border-radius: 8px; text-decoration: none; }
+.verifier-sections a:hover, .verifier-sections a:focus-visible { background: var(--staff-accent-soft); }
+.verifier-entry-content, .verifier-entry-actions { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.verifier-entry-content .workflow-panel, .verifier-entry-actions .workflow-panel { scroll-margin-top: 16px; }
+.verifier-read-field { display: grid; gap: 3px; }
+.verifier-read-field p { color: var(--staff-muted); }
+.verifier-evidence { width: fit-content; max-width: 100%; border: 0; padding: 0; background: none; text-align: start; cursor: pointer; }
+.verifier-evidence .staff-evidence-chip { border-color: var(--staff-edge); }
+.verifier-check { display: flex; align-items: start; gap: 8px; min-height: 42px; padding: 9px 10px; border: 1px solid var(--staff-edge); border-radius: 8px; cursor: pointer; }
+.verifier-check input { flex: none; margin: 3px 0 0; accent-color: #3c6d50; }
+.verifier-button-stack { display: grid; justify-items: start; gap: 8px; }
+.verifier-admin-comment { display: grid; gap: 3px; padding: 10px; border-radius: 8px; background: #f2f0eb; }
+.verifier-admin-comment p:last-child { white-space: pre-wrap; }
+.verifier-comment-action { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+.verifier-record-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+.verifier-record-actions { display: grid; gap: 8px; }
+.verifier-record-decision { display: grid; justify-items: start; gap: 9px; }
+.verifier-record-decision p { color: var(--staff-muted); }
+.verifier-record-layout .verifier-read-field p { padding: 10px; border: 1px solid var(--staff-line); border-radius: 8px; background: #f2f0eb; }
+.verifier-shell .staff-field { display: grid; gap: 5px; font-weight: 700; }
+.verifier-shell .staff-field :is(input, textarea) { border: 1px solid var(--staff-edge); border-radius: 8px; padding: 10px 12px; background: #fff; font-weight: 500; }
+.verifier-shell .staff-field textarea { min-height: 88px; resize: vertical; }
+.verifier-shell .workflow-destructive:not(:disabled) { background: #8d3130; border-color: #8d3130; color: #fff; }
+.verifier-shell .staff-badge.staff-info { box-shadow: none; }
+.staff.staff-dialog.verifier-dialog { width: min(560px, calc(100% - 32px)); border-width: 1px; border-radius: 16px; }
+.verifier-dialog .staff-dialog-actions { justify-content: flex-start; padding-top: 0; }
+.sighting-layout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.sighting-layout .workflow-panel { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.sighting-layout .workflow-panel .staff-badge { align-self: flex-start; }
+.sighting-image { display: grid; place-content: center; padding: 16px; border: 1px solid var(--staff-line); border-radius: 8px; background: #e9e5dd; color: var(--staff-muted); font-weight: 700; }
+.sighting-image-photo { flex: 1; min-height: 240px; }
+.sighting-image-catalog { width: 100%; min-height: 180px; font: inherit; font-weight: 700; cursor: zoom-in; }
+.sighting-image-large { min-height: 180px; }
+.sighting-claim { display: grid; gap: 12px; margin: 0; }
+.sighting-claim dt, .sighting-claim dd { margin: 0; }
+.sighting-reason { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sighting-decision { display: flex; flex-wrap: wrap; gap: 8px; }
+.staff .staff-button.sighting-tier-button { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 8px; }
+.sighting-tier-button span { flex: 1; text-align: start; }
+.sighting-tier-menu [role="menuitem"] { gap: 8px; font-weight: 700; }
+.staff.staff-dialog.sighting-photo { display: flex; flex-direction: column; gap: 16px; width: min(1160px, calc(100% - 32px)); height: min(752px, calc(100% - 32px)); padding: 24px; border-width: 1px; border-radius: 12px; }
+.sighting-photo-controls { display: flex; justify-content: flex-end; gap: 8px; }
+.sighting-photo-viewport { flex: 1; min-height: 0; overflow: auto; border-radius: 8px; }
+.sighting-photo-asset { display: grid; place-content: center; width: 100%; height: 100%; background: #e9e5dd; color: var(--staff-muted); font-weight: 700; }
+.sighting-photo-asset[data-zoomed="true"] { width: 200%; height: 200%; font-size: 2em; }
+.staff.staff-dialog.sighting-compare { width: min(800px, calc(100% - 32px)); padding: 16px 24px 32px; border-width: 1px; border-radius: 12px; }
+.sighting-compare > .staff-button { align-self: flex-start; }
+.sighting-compare-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 12px; }
+.sighting-compare-body > div { display: grid; align-content: start; gap: 12px; }
+.staff.staff-dialog.verifier-result { width: min(600px, calc(100% - 32px)); border-width: 1px; border-radius: 12px; }
+.verifier-result-body { display: grid; gap: 16px; padding: 24px; }
+.verifier-result-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.verifier-result-actions .staff-button { min-width: 96px; justify-content: center; }
+@media (max-width: 1180px) {
+  .sighting-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sighting-layout > :last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 1180px) {
+  .verifier-entry-layout { grid-template-columns: minmax(0, 1fr) minmax(240px, 316px); }
+  .verifier-sections { grid-column: 1 / -1; position: static; display: flex; flex-wrap: wrap; align-items: center; }
+  .verifier-sections a { min-height: 32px; }
+}
+@media (max-width: 820px) {
+  .verifier-entry-layout, .verifier-record-layout, .sighting-layout { grid-template-columns: 1fr; }
+  .verifier-entry-actions { grid-column: 1; }
+}
+@media (max-width: 680px) {
+  .verifier-row { align-items: stretch; flex-direction: column; }
+  .verifier-row .staff-inline { justify-content: space-between; }
+  .verifier-sections { display: none; }
+}

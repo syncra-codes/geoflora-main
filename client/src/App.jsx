@@ -1,42 +1,42 @@
-import { Box, BrowserRouter, Routes, Route, NavLink, AppBar, Toolbar, Typography } from 'react-router-dom'
-import { AppShell } from './components/AppShell'
-import { Dashboard } from './pages/Dashboard'
-import { VerificationQueue } from './pages/VerificationQueue'
-import { Catalog } from './pages/Catalog'
-import { MapView } from './pages/MapView'
-import { AdminPanel } from './pages/AdminPanel'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import SourcesLibrary from './pages/sources/SourcesLibrary'
+import StaffAccess from './components/StaffAccess'
+import Catalog from './pages/Catalog'
+import AdminOversight from './pages/super-admin/AdminOversight.jsx'
+import Dashboard from './pages/Dashboard'
+import PlantEditor from './pages/plant-editor/PlantEditor.jsx'
+import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
+import AccountManagement from './pages/accounts/AccountManagement.jsx'
+import VerifierWorkflow from './pages/verifier/VerifierWorkflow.jsx'
+import SharedTexts from './pages/sources/SharedTexts'
 
 function App() {
   return (
-    <BrowserRouter>
-      <AppShell>
-        <AppBar position="static" sx={{ mb: 3 }}>
-          <Toolbar>
-            <NavLink to="/" end sx={{ color: 'inherit', textDecoration: 'none', mr: 2 }}>
-              <Typography variant="h6">Dashboard</Typography>
-            </NavLink>
-            <NavLink to="/verification" sx={{ color: 'inherit', textDecoration: 'none', mr: 2 }}>
-              <Typography variant="h6">Verification Queue</Typography>
-            </NavLink>
-            <NavLink to="/catalog" sx={{ color: 'inherit', textDecoration: 'none', mr: 2 }}>
-              <Typography variant="h6">Catalog</Typography>
-            </NavLink>
-            <NavLink to="/map" sx={{ color: 'inherit', textDecoration: 'none', mr: 2 }}>
-              <Typography variant="h6">Map</Typography>
-            </NavLink>
-            <NavLink to="/admin" sx={{ color: 'inherit', textDecoration: 'none' }}>
-              <Typography variant="h6">Admin</Typography>
-            </NavLink>
-          </Toolbar>
-        </AppBar>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/verification" element={<VerificationQueue />} />
-          <Route path="/catalog" element={<Catalog />} />
-          <Route path="/map" element={<MapView />} />
-          <Route path="/admin" element={<AdminPanel />} />
-        </Routes>
-      </AppShell>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <Routes>
+        <Route path="/" element={<Navigate to="/admin" replace />} />
+        <Route path="/catalog" element={<Catalog />} />
+        <Route path="/catalog/new" element={<PlantEditor key="new" newPlant />} />
+        <Route path="/map" element={<Navigate to="/catalog" replace />} />
+        <Route path="/verification/*" element={<VerifierWorkflow />} />
+        <Route path="/verification/access" element={<Navigate to="/verification/access/sign-in" replace />} />
+        <Route path="/verification/access/:step" element={<StaffAccess role="Verifier" base="/verification/access"
+          account="bruce@example.test" workspace="/verification" headline={['Plant knowledge.', 'Thoughtfully verified.']} />} />
+        <Route path="/verifier/*" element={<Navigate to="/verification" replace />} />
+        <Route path="/admin/accounts/*" element={<AccountManagement />} />
+        <Route path="/admin" element={<Dashboard />} />
+        <Route path="/admin/access" element={<Navigate to="/admin/access/sign-in" replace />} />
+        <Route path="/admin/access/:step" element={<StaffAccess role="Admin" base="/admin/access"
+          account="harry@example.test" workspace="/admin" headline={['A living catalog.', 'Carefully maintained.']} />} />
+        <Route path="/catalog/oleander/edit" element={<PlantEditor key="edit" />} />
+        <Route path="/catalog/oleander/revise" element={<PlantEditor key="revision" revision />} />
+        <Route path="/admin/sources" element={<SourcesLibrary />} />
+        <Route path="/admin/texts" element={<SharedTexts />} />
+        <Route path="/admin/*" element={<AdminWorkflow />} />
+        <Route path="/super-admin" element={<Navigate to="/super-admin/accounts" replace />} />
+        <Route path="/super-admin/accounts/*" element={<AdminOversight />} />
+        <Route path="*" element={<Navigate to="/catalog" replace />} />
+      </Routes>
     </BrowserRouter>
   )
 }
