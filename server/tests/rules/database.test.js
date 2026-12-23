@@ -66,8 +66,13 @@ test('reset-dev.js drops the local database', async () => {
 })
 
 test('seed.js succeeds twice in a row', async () => {
-  for (const run of [1, 2]) {
-    const { code, output } = await runNode(['scripts/seed.js'])
+  const owner = {
+    SEED_ADMIN_EMAIL: 'owner@example.test',
+    SEED_ADMIN_PASSWORD: 'owner-test-pass1',
+    SEED_ADMIN_NAME: 'Test Owner',
+  }
+  for (const [run, env] of [[1, owner], [2, {}]]) {
+    const { code, output } = await runNode(['scripts/seed.js'], env)
     expect({ run, code, output }).toMatchObject({ code: 0 })
   }
 })

@@ -5,6 +5,9 @@ const variableNames = {
   mongodbUri: 'MONGODB_URI',
   jwtAccessSecret: 'JWT_ACCESS_SECRET',
   jwtRefreshSecret: 'JWT_REFRESH_SECRET',
+  seedAdminEmail: 'SEED_ADMIN_EMAIL',
+  seedAdminPassword: 'SEED_ADMIN_PASSWORD',
+  seedAdminName: 'SEED_ADMIN_NAME',
 }
 
 export function buildConfig(env) {
@@ -21,6 +24,9 @@ export function buildConfig(env) {
     trustProxy: Number(env.TRUST_PROXY || 0),
     jwtAccessSecret: env.JWT_ACCESS_SECRET,
     jwtRefreshSecret: env.JWT_REFRESH_SECRET,
+    seedAdminEmail: env.SEED_ADMIN_EMAIL,
+    seedAdminPassword: env.SEED_ADMIN_PASSWORD,
+    seedAdminName: env.SEED_ADMIN_NAME,
   }
 }
 
