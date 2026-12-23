@@ -105,6 +105,7 @@ export const sightingsStorageKey = 'geoflora:b2-sightings-preview:v1'
 export const sightingRows = [
   {
     id: 'pandan-quezon',
+    countId: 'pandan-mabango',
     name: 'Pandan-mabango',
     species: 'Pandan · Pandanus amaryllifolius',
     province: 'Quezon',
@@ -115,6 +116,7 @@ export const sightingRows = [
   },
   {
     id: 'oregano-rizal',
+    countId: 'oregano',
     name: 'Oregano',
     species: 'Oregano · Origanum vulgare',
     province: 'Rizal',
@@ -127,9 +129,24 @@ export const sightingRows = [
 
 export const sightingChecks = ['Species matches the photo', 'Province is plausible', 'Photo is clear evidence']
 
+// Sightings that were already Tier 2 before this browser preview started.
+export const reviewedSightingRows = [
+  {
+    id: 'pandan-quezon-nov21',
+    countId: 'pandan-mabango',
+    name: 'Pandan-mabango',
+    species: 'Pandan · Pandanus amaryllifolius',
+    province: 'Quezon',
+    tier: 'Tier 2 · Verified',
+    dateSeen: 'Nov 21, 2026',
+    submitter: 'User 0088',
+    compareNote: 'Compare leaf shape, plant parts, habitat and cited profile.',
+  },
+]
+
 export const verifiedCountRows = [
-  { id: 'pandan-mabango', plant: 'Pandan-mabango', tier2: 1, province: 'Quezon' },
-  { id: 'oregano', plant: 'Oregano', tier2: 0, province: 'Rizal' },
+  { id: 'pandan-mabango', plant: 'Pandan-mabango', province: 'Quezon' },
+  { id: 'oregano', plant: 'Oregano', province: 'Rizal' },
 ]
 
 export function initialSightingsState() {

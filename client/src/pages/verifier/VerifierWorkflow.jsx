@@ -413,6 +413,7 @@ export default function VerifierWorkflow() {
     <Route path="history" element={<VerifierReviewHistory />} />
     <Route path="sightings" element={<VerifierSightings />} />
     <Route path="sightings/counts" element={<VerifierSightings view="counts" />} />
+    <Route path="sightings/counts/:countId" element={<VerifierSightings view="counts" />} />
     <Route path="sightings/review/:id" element={<VerifierSightings />} />
     <Route path="*" element={<Navigate to="/verification" replace />} />
   </Routes>}{saveError ? <ActionDialog title="Decision could not be saved" confirm="Try again" onConfirm={submit}
