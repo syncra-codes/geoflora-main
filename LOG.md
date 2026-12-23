@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-23 PHT — Deploy the frontend to Vercel
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Deployment
+* **Branch / Commit Ref:** `chore/web/frontend-release-main`
+* **Summary:** Deploys the staff portal and public website to https://geoflora-syncra.vercel.app (`geoflora.vercel.app` belongs to another account). Fixes the staff pages, which returned 404 on Vercel: with `cleanUrls` on, the rewrite target is `/staff`, not `/staff.html`.
+* **Files:** `vercel.json`, `scripts/verify-web-integrity.mjs`, `LOG.md`
+* **Validation:** `npm run check:web` and requests to the public and staff routes on the live site.
+* **Scope:** Deployed with the Vercel CLI from a copy without `server/`. The Vercel project is not connected to GitHub, so merging does not redeploy it. Screens use sample data.
+
 ### 2026-12-23 PHT — Frontend release to main
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
