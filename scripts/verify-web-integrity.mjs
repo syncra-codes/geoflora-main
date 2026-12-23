@@ -61,11 +61,11 @@ if (vercelRaw) {
     const vercel = JSON.parse(vercelRaw)
     const rewrites = Array.isArray(vercel.rewrites) ? vercel.rewrites : []
     for (const src of ['/admin', '/catalog', '/verification', '/verifier']) {
-      const ok = rewrites.some(r => r.source === src && r.destination === '/staff.html')
+      const ok = rewrites.some(r => r.source === src && r.destination === '/staff')
       if (!ok) {
-        failures.push(`vercel.json: missing rewrite ${src} -> /staff.html`)
+        failures.push(`vercel.json: missing rewrite ${src} -> /staff`)
       } else {
-        checks.push(`vercel.json: rewrite ${src} -> /staff.html`)
+        checks.push(`vercel.json: rewrite ${src} -> /staff`)
       }
     }
   } catch (error) {

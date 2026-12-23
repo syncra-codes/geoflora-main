@@ -6,15 +6,15 @@
   "outputDirectory": "dist-web",
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/super-admin", "destination": "/staff.html" },
-    { "source": "/super-admin/:path*", "destination": "/staff.html" },
-    { "source": "/admin", "destination": "/staff.html" },
-    { "source": "/admin/:path*", "destination": "/staff.html" },
-    { "source": "/catalog", "destination": "/staff.html" },
-    { "source": "/catalog/:path*", "destination": "/staff.html" },
-    { "source": "/verification", "destination": "/staff.html" },
-    { "source": "/verification/:path*", "destination": "/staff.html" },
-    { "source": "/verifier", "destination": "/staff.html" },
-    { "source": "/verifier/:path*", "destination": "/staff.html" }
+    { "source": "/super-admin", "destination": "/staff" },
+    { "source": "/super-admin/:path*", "destination": "/staff" },
+    { "source": "/admin", "destination": "/staff" },
+    { "source": "/admin/:path*", "destination": "/staff" },
+    { "source": "/catalog", "destination": "/staff" },
+    { "source": "/catalog/:path*", "destination": "/staff" },
+    { "source": "/verification", "destination": "/staff" },
+    { "source": "/verification/:path*", "destination": "/staff" },
+    { "source": "/verifier", "destination": "/staff" },
+    { "source": "/verifier/:path*", "destination": "/staff" }
   ]
 }
