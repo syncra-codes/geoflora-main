@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-23 PHT — Serve staff pages on Vercel
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Fix
+* **Branch / Commit Ref:** `fix/web/vercel-staff-routes`
+* **Summary:** Staff pages returned 404 on Vercel: with `cleanUrls` on, the rewrite target is `/staff`, not `/staff.html`. The web integrity check now expects the same target. The frontend with this fix is deployed to https://geoflora-syncra.vercel.app (`geoflora.vercel.app` belongs to another account).
+* **Files:** `vercel.json`, `scripts/verify-web-integrity.mjs`, `LOG.md`
+* **Validation:** client lint, `npm run build:web`, `npm run check:web`, and requests to the public and staff routes on the live site.
+* **Scope:** Deployed with the Vercel CLI from a copy without `server/`. The Vercel project is not connected to GitHub, so merging does not redeploy it. Screens use sample data.
+
 ### 2026-12-23 PHT — Exact location and dynamic data in the backend plan
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
