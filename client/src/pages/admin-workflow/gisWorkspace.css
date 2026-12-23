@@ -4,6 +4,7 @@
 .gis-table-head { background: var(--staff-subtle); border-radius: 8px; font-weight: 700; color: var(--staff-muted); }
 .gis-table-row { border-bottom: 1px solid var(--staff-line); }
 .gis-table-row:last-child { border-bottom: 0; }
-.gis-map { background: #f2f2eb; border-radius: 8px; height: 190px; width: 100%; }
+.gis-map { background: #f2f2eb; border-radius: 8px; height: 190px; width: 100%; padding: 8px 24px; }
+.gis-map img { display: block; height: 100%; }
 .gis-record-dialog .staff-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .gis-record-dialog .staff-field:first-of-type { margin-top: 16px; }
