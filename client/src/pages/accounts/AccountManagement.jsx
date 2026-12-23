@@ -14,6 +14,7 @@ import {
 } from './accountsData'
 import '../admin-workflow/workflow.css'
 import './accounts.css'
+import { useStaffLine } from '../../auth/useAuth.js'
 
 const subtitle = 'Manage staff access with clear role boundaries and recorded changes.'
 const sampleFooter = 'Sample records and evidence for analyst review.'
@@ -578,6 +579,8 @@ function CredentialRequestReview({ state, onDecision }) {
 }
 
 function MyAccount({ state, onChangePassword, onSignOutOthers }) {
+  const identity = useStaffLine('Harry · Admin · harry@example.test')
+  const currentAccount = useStaffLine('Harry · Admin')
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -611,7 +614,7 @@ function MyAccount({ state, onChangePassword, onSignOutOthers }) {
         <section className="staff-panel workflow-stack" style={{ padding: 20, gap: 14 }}>
           <div>
             <h2>Change password</h2>
-            <p className="staff-caption">Harry · Admin · harry@example.test</p>
+            <p className="staff-caption">{identity}</p>
           </div>
           <form className="workflow-stack" style={{ gap: 14 }} onSubmit={handleSubmit} noValidate>
             <label className="staff-field">
@@ -705,7 +708,7 @@ function MyAccount({ state, onChangePassword, onSignOutOthers }) {
           <p>This browser stays signed in. All other sessions lose access immediately.</p>
           <div className="accounts-meta-item">
             <span>Current account</span>
-            <p>Harry · Admin</p>
+            <p>{currentAccount}</p>
           </div>
           <div className="accounts-actions-end">
             <button type="button" className="staff-button" onClick={() => setDialogOpen(false)}>Cancel</button>

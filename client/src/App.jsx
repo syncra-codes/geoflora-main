@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import RequireAccess from './auth/RequireAccess.jsx'
 import SourcesLibrary from './pages/sources/SourcesLibrary'
 import StaffAccess from './components/StaffAccess'
 import Catalog from './pages/Catalog'
@@ -13,6 +14,7 @@ import SharedTexts from './pages/sources/SharedTexts'
 function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <RequireAccess>
       <Routes>
         <Route path="/" element={<Navigate to="/admin" replace />} />
         <Route path="/catalog" element={<Catalog />} />
@@ -37,6 +39,7 @@ function App() {
         <Route path="/super-admin/accounts/*" element={<AdminOversight />} />
         <Route path="*" element={<Navigate to="/catalog" replace />} />
       </Routes>
+      </RequireAccess>
     </BrowserRouter>
   )
 }

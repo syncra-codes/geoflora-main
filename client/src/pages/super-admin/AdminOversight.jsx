@@ -11,6 +11,8 @@ import review from '../../assets/staff/editor-icon-list-checks.svg'
 import publish from '../../assets/staff/editor-icon-upload-cloud.svg'
 import users from '../../assets/staff/editor-icon-users-round.svg'
 import { Badge, Breadcrumb, Panel } from '../admin-workflow/workflowUi'
+import { useStaffLine, useStaffName } from '../../auth/useAuth.js'
+import { apiMode, auth } from '../../services/index.js'
 import {
   formatOversightTime,
   loadOversightState,
@@ -44,7 +46,9 @@ const railItems = [
 function SuperAdminShell({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [signOutOpen, setSignOutOpen] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
   const navigate = useNavigate()
+  const me = useStaffName({ name: 'Harry', initial: 'H', subtitle: 'Super Admin' })
 
   return (
     <div className="staff staff-shell">
@@ -86,10 +90,10 @@ function SuperAdminShell({ children }) {
           </nav>
           <div className="staff-account-area">
             <div className="staff-account">
-              <span className="staff-avatar" aria-hidden="true">H</span>
-              <div><strong>Harry</strong><small>Super Admin</small></div>
+              <span className="staff-avatar" aria-hidden="true">{me.initial}</span>
+              <div><strong>{me.name}</strong><small>{me.subtitle}</small></div>
             </div>
-            <button type="button" className="staff-button sa-signout-btn" onClick={() => setSignOutOpen(true)}>
+            <button type="button" className="staff-button sa-signout-btn" onClick={() => { setSignOutError(''); setSignOutOpen(true) }}>
               Sign out
             </button>
           </div>
@@ -107,14 +111,20 @@ function SuperAdminShell({ children }) {
           <span className="staff-caption" style={{ fontWeight: 700, color: 'var(--staff-text)' }}>Admin access</span>
           <h2 id="sa-signout-title">Sign out of GeoFlora?</h2>
           <p>Save your work before signing out. Unsaved changes may be lost.</p>
+          {signOutError && <p role="alert">{signOutError}</p>}
           <div className="sa-actions-end">
             <button type="button" className="staff-button" onClick={() => setSignOutOpen(false)}>Cancel</button>
             <button
               type="button"
               className="staff-button staff-primary"
-              onClick={() => {
-                setSignOutOpen(false)
-                navigate('/admin/access/signed-out')
+              onClick={async () => {
+                setSignOutError('')
+                try {
+                  if (apiMode) await auth.signOut()
+                  navigate('/admin/access/signed-out')
+                } catch {
+                  setSignOutError('Could not reach the server, so you are still signed in. Try again.')
+                }
               }}
             >
               Sign out
@@ -539,6 +549,8 @@ function ManageAdmin({ state, onSaveAccess, onToggleDisable, onResetPassword }) 
 }
 
 function SuperAdminMyAccount({ state, onChangePassword, onSignOutOthers }) {
+  const identity = useStaffLine('Harry · Super Admin · harry@example.test')
+  const currentAccount = useStaffLine('Harry · Super Admin')
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -574,7 +586,7 @@ function SuperAdminMyAccount({ state, onChangePassword, onSignOutOthers }) {
         <section className="staff-panel workflow-stack" style={{ padding: 20, gap: 14 }}>
           <div>
             <h2>Change password</h2>
-            <p className="staff-caption">Harry · Super Admin · harry@example.test</p>
+            <p className="staff-caption">{identity}</p>
           </div>
           <form className="workflow-stack" style={{ gap: 14 }} onSubmit={handleSubmit} noValidate>
             <label className="staff-field">
@@ -641,7 +653,7 @@ function SuperAdminMyAccount({ state, onChangePassword, onSignOutOthers }) {
         <div className="sa-dialog-body">
           <h2 id="sa-devices-title">Sign out all other devices?</h2>
           <p>This browser stays signed in. All other sessions lose access immediately.</p>
-          <div className="sa-meta-item"><span>Current account</span><p>Harry · Super Admin</p></div>
+          <div className="sa-meta-item"><span>Current account</span><p>{currentAccount}</p></div>
           <div className="sa-actions-end">
             <button type="button" className="staff-button" onClick={() => setSignOutOpen(false)}>Cancel</button>
             <button type="button" className="staff-button staff-primary" onClick={() => { setSignOutOpen(false); onSignOutOthers() }}>
