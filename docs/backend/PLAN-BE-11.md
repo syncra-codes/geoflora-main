@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** Planned
+> - **Status:** F1 built (`feat/web/backend-integration-f1`); F2–F5 planned
 
 ---
 
@@ -28,6 +28,14 @@ Both frontends, the **Staff Portal (`client/`)** and the **Public Website (`publ
 2. **`AuthContext` and `ProtectedRoute`:** replace the no-op guard. Signed-out users go to `/admin/access/sign-in` or `/verification/access/sign-in`; `super_admin` for `/admin/*` and `/catalog*`; `admin` for `/verification/*`; `isOwner` for `/super-admin/*`; `mustChangePassword` goes to the setup step. The signed-in profile replaces the hardcoded names and emails.
 3. **Access states:** map API results to the existing `StaffAccess` steps: wrong password, `429` (paused), disabled, setup, service unavailable, session ending soon (from `sessionExpiresAt`), expired and signed out.
 4. **Sign out:** `POST /api/portal/auth/logout`, clear the token and user, return to sign-in.
+
+---
+
+### F1 as built
+
+- `useSyncExternalStore` over one auth store takes the place of `AuthContext`; `RequireAccess` is the route guard.
+- There is no "session ending soon" redirect: a session lasts 7 days from sign-in and cannot be extended, so the screen goes straight to "Session expired".
+- Password change and signed-in devices on the account and profile screens are not connected yet; they move with accounts in F4.
 
 ---
 

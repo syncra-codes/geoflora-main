@@ -31,12 +31,14 @@ geoflora-web-backend/
 │   │   ├── pages/          # Portal views, plant editor, Admin and Verifier workflows
 │   │   ├── assets/staff/   # Figma brand and icons used by staff screens
 │   │   ├── assets/verifier/ # Bruce B1 Figma navigation assets
-│   │   ├── services/       # API service wrappers
+│   │   ├── auth/           # Route guard and sign-in hooks
+│   │   ├── services/       # API client, sign-in store, role rules
 │   │   ├── utils/          # Helper utilities
 │   │   ├── App.jsx         # Application shell with routing
 │   │   ├── theme.js        # Material UI theme configuration
 │   │   ├── index.css       # Global styles
 │   │   └── main.jsx        # React entry point
+│   ├── tests/              # Node test runner: API client, sign-in, role rules
 │   ├── README.md           # Client workspace setup and preview notes
 │   ├── index.html          # Vite HTML template
 │   ├── package.json        # Client dependencies
@@ -130,7 +132,11 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **App.jsx** — Eagerly rendered Admin and Verifier staff routes without route-level loading flashes. `/verification/*` loads Bruce's B1 module; `/verifier/*` redirects there, and the standalone client root points to the Admin dashboard at `/admin`.
 - **theme.js** — Material UI theme (primary green palette)
 - **pages/super-admin/AdminOversight.jsx**, **pages/super-admin/oversightData.js**, **pages/super-admin/oversight.css** — SA-7 Super Admin account oversight preview at `/super-admin/accounts/*` (staff oversight list, create Admin dialog, manage Admin access, disable/reset/saved dialogs, my account password and signed-in devices, sign out confirmation, staff activity log with decision details; persisted under `geoflora:sa7-oversight-preview:v1`)
-- **services/index.js** — API base URL configuration
+- **services/index.js** — The API client and sign-in store, and the `apiMode` switch (`VITE_API_MODE=api`)
+- **services/api.js** — `fetch` wrapper: same-origin `/api`, cookies, in-memory access token, one retry after a refresh
+- **services/auth.service.js** — Signed-in state: restore, sign-in, first-time password, sign-out and session expiry
+- **services/access.js** — Which role may open each screen, and which access screen explains a failure
+- **auth/RequireAccess.jsx**, **auth/useAuth.js** — Route guard and the signed-in person's name; both do nothing in preview mode
 - **utils/index.js** — Date formatting helper
 
 ### Server (Backend)
@@ -148,7 +154,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 
 - `/catalog/new` renders the shared `PlantEditor` in Add Plant mode. Browser storage keeps its draft (`geoflora:new-plant:v1`) and submitted snapshot (`geoflora:new-plant-submission:v1`) separate from Oleander. The Admin-review result is local to the browser.
 
-1. **Authentication:** Client → POST /api/auth/register|login → Server validates → JWT returned → Stored client-side
+1. **Staff sign-in (API mode):** `StaffAccess` → `POST /api/portal/auth/login` → access token kept in memory, refresh token in an `HttpOnly` cookie → a reload calls `refresh`; `RequireAccess` applies the role rules
 2. **Flora CRUD:** Client → /api/flora/* → Server validates RBAC → Mongoose queries MongoDB Atlas
 3. **Submissions:** Client → POST /api/submissions → Server stores → Review queue → Verification
 4. **GIS:** Client → GET /api/gis/heatmap|provinces → Server queries 2dsphere index → GeoJSON response
