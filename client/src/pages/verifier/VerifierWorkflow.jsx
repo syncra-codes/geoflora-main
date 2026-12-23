@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } from '../admin-workflow/workflowUi'
+import LeaveGuard from './LeaveGuard'
 import VerifierShell from './VerifierShell'
 import { VerifierCredentialChange, VerifierProfileView } from './VerifierProfile'
 import { catalogRows, entryChecks, entrySections, gisRows, recordChecks } from './verifierData'
@@ -135,7 +136,8 @@ function Checks({ locked, values, labels, onToggle }) {
 function Comments({ locked, comments, onAdd, adminText, label = 'Comments' }) {
   const [text, setText] = useState('')
   const [added, setAdded] = useState('')
-  return <Panel title={label}><div className="verifier-admin-comment"><strong>Maria Santos · Admin</strong><p className="staff-caption">Dec 9 · 10:24 AM</p><p>{adminText}</p></div>
+  return <Panel title={label}><LeaveGuard dirty={!locked && Boolean(text.trim())} onDiscard={() => setText('')} />
+    <div className="verifier-admin-comment"><strong>Maria Santos · Admin</strong><p className="staff-caption">Dec 9 · 10:24 AM</p><p>{adminText}</p></div>
     {comments.map(comment => <div className="verifier-admin-comment" key={comment.id}><strong>Bruce · Verifier</strong>
       <p className="staff-caption">{dateFormat.format(new Date(comment.at))}</p><p>{comment.text}</p></div>)}
     {added && <ActionDialog title="Comment added" dismissLabel="Back to review" onClose={() => setAdded('')}>
@@ -267,7 +269,7 @@ function Outcome({ state, undo, now }) {
         {seconds > 0 && <button type="button" className="staff-button" onClick={() => undo(kind, id)}>Undo · {seconds} seconds</button>}</div></Panel></>
 }
 
-function DialogContent({ dialog, reason, setReason, submit, close }) {
+function DialogContent({ dialog, reason, setReason, submit, close, attempted }) {
   if (!dialog) return null
   const isEntry = dialog.kind === 'entry'
   if (dialog.type === 'source') return <ActionDialog title="Linked source evidence" onClose={close} className="verifier-dialog" dismissLabel="Close">
@@ -276,17 +278,18 @@ function DialogContent({ dialog, reason, setReason, submit, close }) {
     <p>Citation, page and linked claim must be checked against the original source before approving a real entry. This design contains no real PDF evidence.</p></ActionDialog>
   const subject = (isEntry ? catalogRows : gisRows).find(row => row.id === dialog.id)
   const approval = dialog.type === 'approve'
+  const tooShort = attempted && !approval && reason.trim().length < 10
   const title = approval ? `Approve this ${isEntry ? 'entry' : 'distribution record'}?` : dialog.type === 'reject' ? 'Reject entry?' : dialog.type === 'flag' ? 'Flag distribution record' : 'Request changes'
   const confirm = approval ? 'Approve and send to Admin' : dialog.type === 'reject' ? 'Reject entry' : 'Submit for Admin Review'
   return <ActionDialog title={title} onClose={close} onConfirm={submit} confirm={confirm} className="verifier-dialog"
-    disabled={!approval && reason.trim().length < 10} destructive={dialog.type === 'reject'}>
+    error={tooShort ? 'Enter at least 10 characters before submitting.' : ''} destructive={dialog.type === 'reject'}>
     {approval ? <><p>Four required checks are complete. Verification does not publish the content.</p>
       <Notice tone="info" title="Ready for Admin publication">The decision and review date will be recorded. Admin must complete publication separately.</Notice></>
       : <><p>{subject.name} · {isEntry ? 'Sample catalog entry' : 'Sample location'} · Returns to Admin</p>
         {dialog.type === 'reject' && <Notice tone="danger" title="Rejected by verifier">The Admin receives your reason with the returned entry. This does not delete the catalog entry.</Notice>}
         <label className="staff-field">{dialog.type === 'reject' ? 'Reason' : 'Comment'} *
-          <textarea data-initial-focus value={reason} maxLength={500} onChange={event => setReason(event.target.value)} placeholder="Explain what the Admin should fix" /></label>
-        <p className="staff-caption">At least 10 characters · {reason.length} / 500</p></>}
+          <textarea data-initial-focus aria-invalid={tooShort} value={reason} maxLength={500} onChange={event => setReason(event.target.value)} placeholder="Explain what the Admin should fix" /></label>
+        <p className={tooShort ? 'staff-danger-text' : 'staff-caption'}>At least 10 characters · {reason.length} / 500</p></>}
   </ActionDialog>
 }
 
@@ -359,15 +362,20 @@ export default function VerifierWorkflow() {
   const [dialog, setDialog] = useState(null)
   const [saveError, setSaveError] = useState(false)
   const [reason, setReason] = useState('')
+  const [attempted, setAttempted] = useState(false)
   const [now, setNow] = useState(0)
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(state)) } catch { /* Keep the preview usable without storage. */ } }, [state])
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(timer) }, [])
-  const openDialog = value => { setReason(''); setDialog(value) }
+  const openDialog = value => { setReason(''); setAttempted(false); setDialog(value) }
   const close = () => { setSaveError(false); setDialog(null) }
   const submit = () => {
-    if (!dialog || (!['approve'].includes(dialog.type) && reason.trim().length < 10)) return
+    if (!dialog) return
+    if (dialog.type !== 'approve' && reason.trim().length < 10) {
+      setAttempted(true)
+      return
+    }
     const label = { approve: dialog.kind === 'entry' ? 'Entry approved' : 'Record approved', changes: 'Changes requested', reject: 'Entry rejected', flag: 'Record flagged' }[dialog.type]
     const key = `${dialog.kind}:${dialog.id}`
     if (state.decisions[key] || (dialog.type === 'approve' && state.checks[key]?.filter(Boolean).length !== 4)) return
@@ -420,5 +428,5 @@ export default function VerifierWorkflow() {
     dismissLabel="Return to review" onClose={() => setSaveError(false)}>
     <Notice tone="danger" title="Connection issue">Your decision was not saved.</Notice>
     <p>Retry with the same review context.</p>
-  </ActionDialog> : <DialogContent dialog={dialog} reason={reason} setReason={setReason} submit={submit} close={close} />}</VerifierShell>
+  </ActionDialog> : <DialogContent dialog={dialog} reason={reason} setReason={setReason} submit={submit} close={close} attempted={attempted} />}</VerifierShell>
 }
