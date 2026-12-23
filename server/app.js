@@ -1,21 +1,27 @@
 // Express app. server.js connects the database and listens.
+import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express from 'express'
 import helmet from 'helmet'
 import { config } from './config/index.js'
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js'
+import { portalRoutes } from './routes/portal/index.js'
 
-export function createApp({ corsOrigins, trustProxy }) {
+export function createApp(settings) {
+  const { corsOrigins, trustProxy } = settings
   const app = express()
   app.set('trust proxy', trustProxy)
 
   app.use(helmet())
   app.use(cors({ origin: corsOrigins, credentials: true }))
   app.use(express.json({ limit: '1mb' }))
+  app.use(cookieParser())
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', service: 'geoflora-api' })
   })
+
+  app.use('/api/portal', portalRoutes(settings))
 
   app.use(notFoundHandler)
   app.use(errorHandler)

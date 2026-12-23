@@ -1,30 +1,27 @@
 // Fills an empty database with the owner account and the Luzon provinces. Safe to run again.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import bcrypt from 'bcryptjs'
 import mongoose from 'mongoose'
 import { connectDb, disconnectDb } from '../config/db.js'
 import { config, requireConfig } from '../config/index.js'
 import { Province, User } from '../models/index.js'
+import { PASSWORD_RULE, hashPassword, isStrongPassword } from '../services/passwords.js'
 
 // Built by scripts/build-province-boundaries.js from Natural Earth (public domain).
 const BOUNDARY_FILE = new URL('../data/luzon-provinces.geojson', import.meta.url)
-
-// The password rule from BE-03.
-const STRONG_PASSWORD = /^(?=.*[A-Za-z])(?=.*\d).{10,}$/
 
 export const readBoundaries = () => JSON.parse(readFileSync(BOUNDARY_FILE, 'utf8'))
 
 async function seedOwner(settings) {
   if (await User.exists({ isOwner: true })) return
   requireConfig(settings, ['seedAdminEmail', 'seedAdminPassword', 'seedAdminName'])
-  if (!STRONG_PASSWORD.test(settings.seedAdminPassword)) {
-    throw new Error('SEED_ADMIN_PASSWORD needs at least 10 characters, with a letter and a number.')
+  if (!isStrongPassword(settings.seedAdminPassword)) {
+    throw new Error(`SEED_ADMIN_PASSWORD is too weak. ${PASSWORD_RULE}`)
   }
   await User.create({
     email: settings.seedAdminEmail,
     displayName: settings.seedAdminName,
-    passwordHash: await bcrypt.hash(settings.seedAdminPassword, 12),
+    passwordHash: await hashPassword(settings.seedAdminPassword),
     role: 'super_admin',
     isOwner: true,
     status: 'active',
