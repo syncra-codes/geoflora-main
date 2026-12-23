@@ -44,9 +44,12 @@ geoflora-web-backend/
 │
 ├── server/                 # Node.js / Express REST API
 │   ├── config/             # env.js (loads server/.env), index.js (settings), db.js, shutdown.js
-│   ├── middleware/         # Error envelope and 404; auth, RBAC and EXIF stubs (BE-03, BE-09)
+│   ├── middleware/         # Errors, sign-in, roles, validation, rate limits; EXIF stub (BE-09)
+│   ├── controllers/        # HTTP handlers (portal/auth)
+│   ├── routes/             # /api/portal: auth, plus the guarded admin and verifier areas
+│   ├── services/           # Sessions, tokens, passwords, staff account guards
 │   ├── models/             # Mongoose schemas, one per collection, with shared rules
-│   ├── scripts/            # seed.js, reset-dev.js (local database only), build-province-boundaries.js
+│   ├── scripts/            # seed.js, seed-test-accounts.js, reset-dev.js, build-province-boundaries.js
 │   ├── data/               # Luzon province boundaries (Natural Earth, public domain)
 │   ├── tests/              # Jest + Supertest: smoke/, rules/, setup/
 │   ├── app.js              # Express app (no listen)
@@ -132,7 +135,10 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 
 ### Server (Backend)
 - **config/** — Environment settings, database connection and shutdown
-- **middleware/error.middleware.js** — Shared error format; `auth`, `rbac` and `exif` are stubs until BE-03 and BE-09
+- **middleware/** — Shared error format, Bearer sign-in, role and read-only checks, body validation, rate limits; `exif` is a stub until BE-09
+- **routes/portal/** and **controllers/portal/** — `/api/portal/auth/*`; every `/api/portal/admin/*` route needs `super_admin` and every `/api/portal/verifier/*` route needs `admin`
+- **services/** — `sessions` (one per device, rotating refresh token), `tokens`, `passwords`, and `accountGuards` for the account routes in BE-06
+- **scripts/seed-test-accounts.js** — Local accounts for trying the sign-in; refuses anything but a local database
 - **models/** — Accounts (`User`, `Session`, `CredentialRequest`, `SavedPlant`), catalog (`Plant`, `Source`, `AppSetting`, `NameIssue`), geography (`Province`, `Record`, `Sighting`, `ImportBatch`), workflow (`Review`, `Comment`, `AuditLog`, `Notification`) and releases (`Release`, `ReleaseItem`)
 - **models/location.js** — Requires an exact point and takes the province from it
 - **scripts/seed.js** — Creates the owner account and the 39 Luzon provinces, nothing else

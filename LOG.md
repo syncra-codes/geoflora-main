@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-23 PHT — Add BE-03 sign-in and roles
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/auth-and-rbac`
+* **Summary:** Adds staff sign-in under `/api/portal/auth`: sessions with a rotating refresh cookie, first-time and changed passwords, signed-in devices, rate limits, and role and read-only checks on the Admin and Verifier areas. Adds account guards for the owner and the last Admin, and a local-only script that creates test accounts.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `GUIDE.md`, `LOG.md`, `.gitignore`
+* **Validation:** 201 server tests on Node 22 and 24, and each test account signed in against a running local API.
+* **Scope:** The staff screens still use their preview sign-in (BE-11 connects them). The profession-change request moves to BE-09. Nothing on the live site changes.
+
 ### 2026-12-23 PHT — Add the BE-02 data models
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
