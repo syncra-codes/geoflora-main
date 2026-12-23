@@ -3,7 +3,7 @@
 > - **Document Type:** Master Backend Plan & Module Index
 > - **Repository:** `syncra-codes/geoflora-main` (`server/`)
 > - **Author / Owner:** Kyle Zoleta (`PastelSalt`)
-> - **Status:** Draft — Planning baseline (`2026-12-21 PHT`)
+> - **Status:** Re-audited against the completed frontend (`2026-12-23 PHT`) — see [BE-REAUDIT](BE-REAUDIT-2026-12-23.md). Ready to start `BE-01`; decisions 10–18 are still open.
 > - **Detailed Design Reference:** Unified Web Plan (FE + BE), sections 10–15
 > - **Tentative Schedule Source:** Dec 5 meeting minutes (dates remain tentative until sprint confirmation)
 > - **Open Items Convention:** Anything marked **`(open)`** has not been formally decided yet and must be resolved before its blocking module is implemented.
@@ -48,7 +48,7 @@ Source: [PITAHC Directory of Herbs](https://pitahc.gov.ph/herbs-directory/). The
 
 ### Out of Scope for v1
 - Separate CDN or S3/R2/Cloudinary media infrastructure (MongoDB GridFS `media` bucket is used for v1).
-- Live external API polling against GBIF or iNaturalist (tabular Excel imports into staging are used first).
+- Background polling of GBIF or iNaturalist. On-demand fetch during an Admin import is decision 14.
 - Server-hosted leaf-identification ML inference (training runs separately; inference is targeted on-device).
 - Public self-registration or publicly linked login addresses for the staff portal.
 
@@ -63,13 +63,16 @@ Per the Dec 5 meeting minutes, **technical role values** in the database and API
 | `super_admin` | **Admin** | Prepare catalog entries, manage geoinformation & province records, manage staff accounts, run Excel imports, publish/rollback releases, manage shared warning templates, read activity logs. |
 | `admin` | **Verifier** | Read-only review queues for catalog entries, GIS records, and triaged crowd sightings; leave comments, approve or request changes/reject (final approver for crowd sightings after Admin triage), manage own password & request credential changes. Cannot edit catalog data directly. |
 | `mobile_user` | *(none — app account)* | Register/log in/out in mobile app, view profile, view live catalog & map, save plants (synced via MongoDB `savedPlants`), submit crowd sightings. |
-| *(unauthenticated)* | Public visitor | Read-only access to live published catalog, plant details (with sources & Toxic Plant flag), exact map pins & province counts (with uploader/submitter identities hidden), sources list, and safety warnings text. No registration or login. |
+| *(unauthenticated)* | Public visitor | Read-only access to live published catalog, plant details (with sources & Toxic Plant flag), province counts and, if decision 12 confirms them, exact map pins (with uploader/submitter identities hidden), sources list, and safety warnings text. No registration or login. |
+
+**Super Admin `(open, decision 10)`:** the staff UI has a third tier that manages Admin accounts. Working default: no new role value. The seeded account is a `super_admin` with `isOwner: true`, shown as **Super Admin**. Every `super_admin` route accepts it; only an owner may create, change, disable or reset `super_admin` accounts.
 
 ### Account Provisioning Rules
-- Staff accounts (`super_admin` and `admin`) are created **only** via the seed script (for the initial `super_admin`) or by an authenticated `super_admin` through Account Management.
+- The seed script creates the owner. The owner creates Admin (`super_admin`) accounts; an Admin creates Verifier (`admin`) accounts.
+- Each staff account has `accessLevel` `read_write` or `read_only`, for Admins as well as Verifiers.
 - The staff portal has **no public sign-up** and **no linked login URL** from the public website.
 - An Admin (`super_admin`) **cannot edit their own display name** so audit log history stays accurate.
-- The **last active `super_admin`** cannot be disabled.
+- The owner cannot be disabled or demoted, and the **last active `super_admin`** cannot be disabled.
 
 ---
 
@@ -112,15 +115,16 @@ Work through one module per branch (`feat/backend/<module-slug>` or `chore/backe
 | 2 | [PLAN-BE-02](PLAN-BE-02.md) | Data Model, Geospatial Coordinates & Privacy Rules | Mongoose schemas & indexes for all collections, `2dsphere` GeoJSON `Point` coordinates + `provinceId` on occurrences, GridFS image refs, public submitter anonymity | BE-01 | `feat/backend/data-models` | Planned |
 | 3 | [PLAN-BE-03](PLAN-BE-03.md) | Security, Authentication & RBAC | `bcryptjs`, JWT access/refresh tokens, auth/RBAC middleware, `helmet`, rate limiting, validation, `/api/portal/auth/*`, staff account guards | BE-01, BE-02 | `feat/backend/auth-and-rbac` | Planned |
 | 4 | [PLAN-BE-04](PLAN-BE-04.md) | Workflow Engine & Audit Log Service | `Draft → Published` state machine, role-gated transitions, server readiness checks, immutable `auditLogs` service & query API | BE-02, BE-03 | `feat/backend/workflow-and-audit` | Planned |
-| 5 | [PLAN-BE-05](PLAN-BE-05.md) | Releases, Version Control & Public API | Immutable snapshots (with uploader PII stripped), atomic live pointer, rollback, source-block guard, read-only `/api/public/*` (exact map pins + province counts) | BE-02, BE-04 | `feat/backend/releases-and-public-api` | Planned |
-| 6 | [PLAN-BE-06](PLAN-BE-06.md) | Portal API (Admin & Verifier Operations) | `/api/portal/admin/*` and `/api/portal/verifier/*` routes wired to workflow, accounts, sources, exact GIS records, GridFS media, settings, and audit log | BE-03, BE-04, BE-05 | `feat/backend/portal-api` | Planned |
-| 7 | [PLAN-BE-07](PLAN-BE-07.md) | Mobile API & Offline Catalog Sync | `/api/mobile/*` auth, versioned catalog sync (exact pins, anonymous attribution), server-side `savedPlants`, sighting submission with GridFS photo, on-device MobileNetV4 contract ([CV spec](CV-INTEGRATION-SPEC.md)) | BE-02, BE-03, BE-05 | `feat/backend/mobile-api` | Planned |
-| 8 | [PLAN-BE-08](PLAN-BE-08.md) | Data Import Pipeline (Excel Staging) | `importBatches` staging workflow, GBIF/iNaturalist column mapping, validated GeoJSON `Point` + `provinceId` persistence, observer PII stripping, duplicate checks | BE-02, BE-04, BE-06 | `feat/backend/import-pipeline` | Planned |
-| 9 | [PLAN-BE-09](PLAN-BE-09.md) | Media (GridFS Images) & Email Notification Services | `multer` memory upload + optional EXIF GPS read + metadata strip + `sharp` WebP stored in MongoDB GridFS (`/api/media/:fileId`), `nodemailer` SMTP notifications | BE-01, BE-03, BE-04 | `feat/backend/media-and-email` | Planned |
-| 10 | [PLAN-BE-10](PLAN-BE-10.md) | Automated Testing, QA & Integration Runbook | Jest + Supertest harness, route-group smoke tests, workflow/release/RBAC/anonymity/GridFS rule tests, local multi-client QA runbook | BE-01..09 | `test/backend/api-test-suite` | Planned |
-| 11 | [PLAN-BE-11](PLAN-BE-11.md) | Frontend Integration & Gap Plan (`client/` & `public-site/`) | Phased cutover from `geoflora:*` browser storage and static JSON to live APIs, HTTP client & `ProtectedRoute`, missing FE gap tracker (`/admin/gis`, `/admin/imports`, dynamic routes, `public-site` live pins) | BE-01..09 (phased) | `feat/web/backend-integration-<phase>` | Planned |
+| 5 | [PLAN-BE-09](PLAN-BE-09.md) §2 | Media (GridFS images and evidence files) | `multer` memory upload + metadata strip + `sharp` WebP in MongoDB GridFS (`/api/media/:fileId`) | BE-01, BE-03 | `feat/backend/media` | Planned |
+| 6 | [PLAN-BE-05](PLAN-BE-05.md) | Releases, Version Control & Public API | Immutable snapshots (with uploader PII stripped), atomic live pointer, rollback, source-block guard, read-only `/api/public/*` (exact map pins + province counts) | BE-02, BE-04 | `feat/backend/releases-and-public-api` | Planned |
+| 7 | [PLAN-BE-06](PLAN-BE-06.md) | Portal API (Admin & Verifier Operations) | `/api/portal/admin/*` and `/api/portal/verifier/*` routes wired to workflow, accounts, sources, exact GIS records, GridFS media, settings, and audit log | BE-03, BE-04, BE-05, BE-09 §2 | `feat/backend/portal-api` | Planned |
+| 8 | [PLAN-BE-07](PLAN-BE-07.md) | Mobile API & Offline Catalog Sync | `/api/mobile/*` auth, versioned catalog sync (exact pins, anonymous attribution), server-side `savedPlants`, sighting submission with GridFS photo, on-device MobileNetV4 contract ([CV spec](CV-INTEGRATION-SPEC.md)) | BE-02, BE-03, BE-05 | `feat/backend/mobile-api` | Planned |
+| 9 | [PLAN-BE-08](PLAN-BE-08.md) | Data Import Pipeline (Excel and occurrence fetch) | `importBatches` staging, per-row accept/reject, GBIF/iNaturalist fetch, `provinceId` resolution, observer PII stripping, duplicate checks | BE-02, BE-04, BE-06 | `feat/backend/import-pipeline` | Planned |
+| 10 | [PLAN-BE-09](PLAN-BE-09.md) §3 | Email notifications | `nodemailer` transport, `notifications` log and retry | BE-04 | `feat/backend/email` | Planned |
+| 11 | [PLAN-BE-10](PLAN-BE-10.md) | Automated Testing, QA & Integration Runbook | Jest + Supertest harness, route-group smoke tests, workflow/release/RBAC/anonymity/GridFS rule tests, local multi-client QA runbook | BE-01..09 | `test/backend/api-test-suite` | Planned |
+| 12 | [PLAN-BE-11](PLAN-BE-11.md) | Frontend Integration (`client/` & `public-site/`) | Phased cutover of the finished screens from `geoflora:*` browser storage and static JSON to live APIs, HTTP client, `ProtectedRoute`, dynamic routes | BE-01..09 (phased) | `feat/web/backend-integration-<phase>` | Planned |
 
-*(Note: `PLAN-BE-09` media/email services can be built in parallel with `PLAN-BE-07` or `PLAN-BE-08` once `BE-04` is merged. Baseline Jest/Supertest setup can start in `BE-01` and expand with each module, with `BE-10` closing the full rule coverage and multi-client runbook.)*
+*(Note: the email half of `PLAN-BE-09` can be built in parallel with `PLAN-BE-07` or `PLAN-BE-08` once `BE-04` is merged. Baseline Jest/Supertest setup can start in `BE-01` and expand with each module, with `BE-10` closing the full rule coverage and multi-client runbook.)*
 
 ---
 
@@ -130,7 +134,7 @@ The repository currently includes a minimal Express scaffold that predates the D
 
 | Existing File | Current State | Gap / Required Change | Covered In |
 | --- | --- | --- | --- |
-| `server/server.js` | Calls `app.listen()` directly; mounts `/api/auth`, `/api/flora`, `/api/submissions`, `/api/gis`; no MongoDB connect or `helmet`/rate-limit | Split `app.js` from `server.js` for Supertest; connect local MongoDB; mount `/api/public`, `/api/portal`, `/api/mobile`, `/api/media`; add security middleware | BE-01, BE-03, BE-09 |
+| `server/server.js` | Calls `app.listen()` directly; mounts `/api/auth`, `/api/flora`, `/api/submissions`, `/api/gis` with no authentication; loads `.env` after the config module has read it; no MongoDB connect or `helmet`/rate-limit | Split `app.js` from `server.js` for Supertest; connect local MongoDB; mount `/api/public`, `/api/portal`, `/api/mobile`, `/api/media`; add security middleware | BE-01, BE-03, BE-09 |
 | `server/models/User.js` | Legacy enum `['User', 'Conservationist', 'Admin']`, no status/display-name/refresh fields | Update to `['super_admin', 'admin', 'mobile_user']` plus status, password-reset flag, immutable Admin name rules, and token tracking | BE-02, BE-03 |
 | `server/models/Flora.js` | Stores `location` GeoJSON `Point` with `2dsphere` index; lacks workflow, sources, toxic flag, Tagalog/English fields | Retain `2dsphere` GeoJSON `Point` on split `records` collection; separate catalog (`plants` with GridFS image refs), `records` (exact location + `provinceId`), `sources`, and `releases` snapshots | BE-02, BE-05 |
 | `server/models/Submission.js` | Stores `location` GeoJSON `Point` with `2dsphere` index; simple `pending/verified/rejected` enum | Retain `2dsphere` GeoJSON `Point` + add derived `provinceId`, GridFS `imageFileId`/`thumbFileId`, and canonical workflow states (`sightings`); hide `userId` publicly | BE-02, BE-04, BE-07 |
@@ -141,7 +145,7 @@ The repository currently includes a minimal Express scaffold that predates the D
 | `client/vite.config.js` | React plugin only; no `/api` proxy | Add local dev proxy forwarding `/api` to `http://localhost:5000` | BE-01 |
 | `server/package.json` | Missing `helmet`, `express-rate-limit`, `cookie-parser`, `nodemailer`, `sharp`, spreadsheet parser, `jest`, `supertest`, `cross-env`, validation lib; `test` script is a stub; `multer` pinned at `1.4.5-lts.1` | Add required dependencies, review `multer` version, and wire Jest/Supertest test scripts | BE-01, BE-10 |
 
-> **Frontend copy & gap note:** Two existing staff UI preview screens ([`client/src/pages/admin-workflow/GisReview.jsx`](../../client/src/pages/admin-workflow/GisReview.jsx) and [`client/src/pages/verifier/VerifierWorkflow.jsx`](../../client/src/pages/verifier/VerifierWorkflow.jsx)) still display legacy copy stating that no precise coordinates are stored or displayed. See [PLAN-BE-11](PLAN-BE-11.md) for the complete `client/` and `public-site/` wiring matrix and missing/incomplete frontend component tracker (`/admin/gis`, `/admin/imports`, dynamic routes, `output: "export"` constraints).
+> **Frontend note:** the frontend is treated as complete. [PLAN-BE-11](PLAN-BE-11.md) lists the wiring changes its screens still need and the capabilities no screen covers.
 
 ---
 
@@ -153,15 +157,26 @@ Track resolved and remaining `(open)` decisions here so nothing gets missed befo
 | :---: | --- | --- | --- | --- |
 | 1 | **Saved plants storage** | Server-side `savedPlants` collection in MongoDB (synced per account) | [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-07](PLAN-BE-07.md) | **Decided** |
 | 2 | **Leaf-ID model format & hosting** | **MobileNetV4** bundled on-device (single-photo capture, accuracy-first, no hard size cap, `.tflite` default / `.onnx` alt), 10 PITAHC herbs mapped by immutable `slug`, Top-5 confidence list (`>= 95%` direct match), `golden_tests/` parity — see [CV-INTEGRATION-SPEC.md](CV-INTEGRATION-SPEC.md) | [PLAN-BE-07](PLAN-BE-07.md) | **Decided (v1 spec)** |
-| 3 | **Who approves crowd sightings** | Two-step: Admin (`super_admin`) triages first, then Verifier (`admin`) approves/requests changes | [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-06](PLAN-BE-06.md) | **Decided** |
+| 3 | **Who approves crowd sightings** | Two-step: Admin (`super_admin`) triages first, then Verifier (`admin`) approves to Tier 2, keeps Tier 1 or rejects | [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-06](PLAN-BE-06.md) | **Decided** |
 | 4 | **SMTP provider & free-plan limits** | Stage A local dev: console/in-memory capture (still logged in `notifications`). Live provider chosen before Stage B **Render** deploy | [PLAN-BE-09](PLAN-BE-09.md) | **Stage A decided; Stage B `(open)`** |
 | 5 | **Image storage** | MongoDB GridFS (`media` bucket, WebP via `sharp`) for v1; keep `media.service.js` swappable for post-capstone cloud object storage if needed | [PLAN-BE-09](PLAN-BE-09.md) | **Decided (MongoDB GridFS)** |
 | 6 | **JWT access & refresh lifetimes** | Portal: `15m` access / `7d` refresh; Mobile: `30m` access / `30d` refresh | [PLAN-BE-03](PLAN-BE-03.md) | **Decided** |
 | 7 | **`public-site/` dynamic plant routing** | Keep `output: "export"` compatible with `assemble-web.mjs` & Vercel; fetch live plant catalog/detail data client-side from `/api/public/*` (local API in Stage A; Render via Vercel rewrite in Stage B) | [PLAN-BE-11](PLAN-BE-11.md) | **Decided** |
 | 8 | **Account route consolidation** | Keep both `/admin/accounts/*` and `/super-admin/accounts/*` UI views as currently built, backed by `/api/portal/admin/accounts*` (`super_admin`) with role filters | [PLAN-BE-11](PLAN-BE-11.md) | **Decided (v1)** |
 | 9 | **Authenticated `<img src="/api/media/:fileId">` for `restricted` media** | Simplest path: same-origin `HttpOnly` cookie (Vite `/api` proxy locally in Stage A; Vercel `/api/:path*` rewrite → Render in Stage B) | [PLAN-BE-09](PLAN-BE-09.md), [PLAN-BE-11](PLAN-BE-11.md) | **Decided** |
+| 10 | **Super Admin tier** | Default: `super_admin` + `users.isOwner` | BE-02, BE-03 | **`(open)`** |
+| 11 | **Coordinates on records** | Default: `provinceId` required, `location` optional | BE-02, BE-06 | **`(open)`** |
+| 12 | **Public exact pins vs coordinate masking** (`PROJECT-SPECS.md` §4) | Default: province counts first, pins held | BE-05 | **`(open)`** |
+| 13 | **Catalog scope: 40 species (public site) or 10 PITAHC** | Default: seed the 10 core herbs | BE-01 seed | **`(open)`** |
+| 14 | **GBIF/iNaturalist fetch on demand** | Default: fetch when an Admin runs an import; no polling | BE-08 | **`(open)`** |
+| 15 | **Sighting tiers, public visibility and triage hand-off** | Default: nothing unverified is public; Tier 2 at next release; triage → Verifier Sightings | BE-04 | **`(open)`** |
+| 16 | **Source of Names & Labels rows** | Default: reviewed list committed with the seed script | BE-02 | **`(open)`** |
+| 17 | **Public page for newly published plants** (refines decision 7) | Default: client-rendered `/plants/view?plant=<slug>` | BE-11 F5 | **`(open)`** |
+| 18 | **10-second undo of Verifier decisions** | Default: enforced on the server | BE-04 | **`(open)`** |
 
 ---
+
+> **Until decisions 11 and 12 are confirmed:** wherever a module plan mentions exact coordinates, it applies to records that have them, and public or mobile pin endpoints and their acceptance checks are held.
 
 ## 7. Processes & Operational Workflows
 
@@ -196,5 +211,6 @@ Track resolved and remaining `(open)` decisions here so nothing gets missed befo
 - [GUIDE.md](../../GUIDE.md) — Local setup and staff frontend preview walkthrough.
 - [CODEMAP.md](../../CODEMAP.md) — Current codebase structure index.
 - [LOG.md](../../LOG.md) — Chronological development log.
+- [BE-REAUDIT-2026-12-23.md](BE-REAUDIT-2026-12-23.md) — Why these plans changed and what each open decision is about.
 - [CV-INTEGRATION-SPEC.md](CV-INTEGRATION-SPEC.md) — Authoritative v1 **MobileNetV4** on-device Leaf-ID handover specification for the CV engineer (non-negotiable requirements, 10 PITAHC `slug`s, deliverables, thresholds, and safety rules).
 - Legacy empty placeholder retained as-is: [`docs/backend/PLAN-B-00.md`](PLAN-B-00.md).

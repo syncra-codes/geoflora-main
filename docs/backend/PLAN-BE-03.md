@@ -42,24 +42,29 @@ Implement secure password hashing, short-lived JWT access tokens with refresh to
 ### 3.3 Portal Auth Endpoints (`/api/portal/auth/*`)
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
-| `POST` | `/api/portal/auth/login` | Public (rate-limited, portal-only users) | Authenticate `super_admin` or `admin`; reject `mobile_user` with `403`; handle `paused`/`disabled`/`mustChangePassword` states |
+| `POST` | `/api/portal/auth/login` | Public (rate-limited, portal-only users) | Authenticate `super_admin` or `admin`; reject `mobile_user` with `403`; return `ACCOUNT_DISABLED`, `PASSWORD_CHANGE_REQUIRED` or `429 TOO_MANY_ATTEMPTS` (the UI's disabled, setup and paused screens) |
 | `POST` | `/api/portal/auth/refresh` | Valid refresh token | Rotate and issue new access + refresh tokens |
 | `POST` | `/api/portal/auth/logout` | Authenticated | Revoke current refresh token / session |
 | `POST` | `/api/portal/auth/setup-password` | `mustChangePassword` token | First sign-in or post-reset temporary password replacement |
 | `POST` | `/api/portal/auth/change-password` | Authenticated | Replace current password; increment `tokenVersion` (invalidate other sessions) |
-| `GET` | `/api/portal/auth/me` | Authenticated | Return current staff profile, role, access level, and active sessions metadata |
-| `POST` | `/api/portal/auth/credential-request` | `admin` (Verifier) | Submit request to update locked profession/affiliation details for Admin review |
+| `GET` | `/api/portal/auth/me` | Authenticated | Return current staff profile, role, `isOwner`, access level, profession and affiliation |
+| `GET` | `/api/portal/auth/sessions` | Authenticated | List signed-in devices: label, last active, current flag |
+| `POST` | `/api/portal/auth/sessions/revoke-others` | Authenticated | Revoke every session except the current one |
+| `POST` | `/api/portal/auth/credential-request` | `admin` (Verifier) | Multipart: requested profession and affiliation, reason, evidence file (PDF, JPG or PNG up to 5 MB) |
 
 ### 3.4 Mandatory Staff Account Safeguards
 - **No public staff sign-up:** `/api/portal/auth/register` does **not** exist.
 - **Immutable Admin display name:** `super_admin` cannot edit their own `displayName` so audit logs remain accurate.
 - **Last active `super_admin` protection:** Attempting to disable or downgrade the last `status: 'active'` `super_admin` returns `409 CONFLICT` (`LAST_SUPER_ADMIN`).
+- **Session expiry:** `login`, `refresh` and `me` return `accessExpiresAt` and `sessionExpiresAt` so the UI can show its ending-soon and expired screens.
+- **Owner protection:** only an owner manages `super_admin` accounts; the owner cannot be disabled or demoted.
+- **Read-only accounts:** `accessLevel: 'read_only'` denies every mutation with `403 READ_ONLY_ACCESS`, except the user's own password and sessions.
 - **Role-boundary enforcement:** Every `/api/portal/admin/*` route requires `super_admin`; every `/api/portal/verifier/*` route requires `admin` (explicitly decide if `super_admin` may read verifier queues — default is strict separation).
 - **Generic auth errors:** Invalid email/password returns the same generic `401 INVALID_CREDENTIALS` message to prevent account enumeration.
 
 ## 4. Processes & Operations
 - Staff onboarding: `super_admin` creates account → temporary password issued → email sent via `BE-09` → user completes `/setup-password` on first login before accessing workspace routes.
-- Account lock/disable flow: updating `status` to `paused` or `disabled` increments `tokenVersion` and writes an `auditLogs` entry (`BE-04`).
+- Account lock/disable flow: updating `status` to `disabled` revokes all sessions, increments `tokenVersion` and writes an `auditLogs` entry (`BE-04`).
 
 ## 5. Open Decisions
 - None — JWT lifetimes (`15m`/`7d` portal, `30m`/`30d` mobile) and `HttpOnly; SameSite=Lax` cookie transport (same-origin Vite `/api` proxy locally and Vercel `/api/:path*` rewrite → Render in Stage B) are **decided**.
@@ -72,3 +77,5 @@ Implement secure password hashing, short-lived JWT access tokens with refresh to
 - Admin self-rename attempt is rejected (`403` / `400`).
 - Rate limiter returns `429` after exceeding configured login threshold.
 - Changing password revokes prior refresh tokens.
+- Revoking other sessions leaves the current one signed in.
+- A non-owner `super_admin` cannot create or change a `super_admin` account (`403`).
