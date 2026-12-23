@@ -34,13 +34,44 @@
 .verifier-shell .staff-badge.staff-info { box-shadow: none; }
 .staff.staff-dialog.verifier-dialog { width: min(560px, calc(100% - 32px)); border-width: 1px; border-radius: 16px; }
 .verifier-dialog .staff-dialog-actions { justify-content: flex-start; padding-top: 0; }
+.sighting-layout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.sighting-layout .workflow-panel { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.sighting-layout .workflow-panel .staff-badge { align-self: flex-start; }
+.sighting-image { display: grid; place-content: center; padding: 16px; border: 1px solid var(--staff-line); border-radius: 8px; background: #e9e5dd; color: var(--staff-muted); font-weight: 700; }
+.sighting-image-photo { flex: 1; min-height: 240px; }
+.sighting-image-catalog { width: 100%; min-height: 180px; font: inherit; font-weight: 700; cursor: zoom-in; }
+.sighting-image-large { min-height: 180px; }
+.sighting-claim { display: grid; gap: 12px; margin: 0; }
+.sighting-claim dt, .sighting-claim dd { margin: 0; }
+.sighting-reason { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sighting-decision { display: flex; flex-wrap: wrap; gap: 8px; }
+.staff .staff-button.sighting-tier-button { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 8px; }
+.sighting-tier-button span { flex: 1; text-align: start; }
+.sighting-tier-menu [role="menuitem"] { gap: 8px; font-weight: 700; }
+.staff.staff-dialog.sighting-photo { display: flex; flex-direction: column; gap: 16px; width: min(1160px, calc(100% - 32px)); height: min(752px, calc(100% - 32px)); padding: 24px; border-width: 1px; border-radius: 12px; }
+.sighting-photo-controls { display: flex; justify-content: flex-end; gap: 8px; }
+.sighting-photo-viewport { flex: 1; min-height: 0; overflow: auto; border-radius: 8px; }
+.sighting-photo-asset { display: grid; place-content: center; width: 100%; height: 100%; background: #e9e5dd; color: var(--staff-muted); font-weight: 700; }
+.sighting-photo-asset[data-zoomed="true"] { width: 200%; height: 200%; font-size: 2em; }
+.staff.staff-dialog.sighting-compare { width: min(800px, calc(100% - 32px)); padding: 16px 24px 32px; border-width: 1px; border-radius: 12px; }
+.sighting-compare > .staff-button { align-self: flex-start; }
+.sighting-compare-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 12px; }
+.sighting-compare-body > div { display: grid; align-content: start; gap: 12px; }
+.staff.staff-dialog.verifier-result { width: min(600px, calc(100% - 32px)); border-width: 1px; border-radius: 12px; }
+.verifier-result-body { display: grid; gap: 16px; padding: 24px; }
+.verifier-result-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.verifier-result-actions .staff-button { min-width: 96px; justify-content: center; }
+@media (max-width: 1180px) {
+  .sighting-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sighting-layout > :last-child { grid-column: 1 / -1; }
+}
 @media (max-width: 1180px) {
   .verifier-entry-layout { grid-template-columns: minmax(0, 1fr) minmax(240px, 316px); }
   .verifier-sections { grid-column: 1 / -1; position: static; display: flex; flex-wrap: wrap; align-items: center; }
   .verifier-sections a { min-height: 32px; }
 }
 @media (max-width: 820px) {
-  .verifier-entry-layout, .verifier-record-layout { grid-template-columns: 1fr; }
+  .verifier-entry-layout, .verifier-record-layout, .sighting-layout { grid-template-columns: 1fr; }
   .verifier-entry-actions { grid-column: 1; }
 }
 @media (max-width: 680px) {

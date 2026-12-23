@@ -15,6 +15,7 @@ const previews = {
   loading: ['Loading dashboard…', 'Retrieving the latest catalog, review and publication information.'],
   empty: ['No dashboard activity yet', 'Catalog, review and publication information will appear here as work begins.'],
   error: ['Dashboard could not load', 'Your saved records are unchanged. Try again to load the latest information.'],
+  'no-results': ['No matching results', 'Try a different search or clear the current filters. Your records have not changed.'],
 }
 
 function DashboardContent() {

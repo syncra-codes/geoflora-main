@@ -597,6 +597,7 @@
 .staff-dialog-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .staff-picker-filters { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; }
 .staff fieldset.staff-candidates { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--staff-line); }
+.staff-picker-empty { display: grid; justify-items: start; gap: 8px; }
 .staff-source-option {
   display: flex;
   gap: 10px;

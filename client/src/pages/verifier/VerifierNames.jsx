@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ActionDialog, Badge, Breadcrumb, Panel } from '../admin-workflow/workflowUi'
 import { initialNamesState, nameDecisionOptions, nameRows, namesStorageKey } from './verifierModulesData'
+import UndoResultDialog from './UndoResultDialog'
 import VerifierPreviewState from './VerifierPreviewState'
 import { isPreviewMode } from './verifierPreviewUtil'
 import '../admin-workflow/workflow.css'
@@ -13,6 +14,24 @@ function readState() {
     if (value && value.decisions) return value
   } catch { /* A sample preview may start fresh when storage is unavailable. */ }
   return initialNamesState()
+}
+
+const undoWindowMs = 10000
+// "Cannot decide yet" saves a note, but the name itself stays open.
+const isDecided = decision => Boolean(decision) && decision.option !== 'Cannot decide yet'
+const resultCopy = {
+  decided: {
+    title: 'Name decision saved',
+    message: 'The Admin will apply the name decision. Undo is available for ten seconds.',
+    savedTitle: 'Name decision saved · Saved',
+    savedMessage: 'The ten-second undo window has ended. The decision remains in Review History.',
+  },
+  open: {
+    title: 'Name remains open',
+    message: 'Your note is saved while the evidence is insufficient to decide.',
+    savedTitle: 'Name remains open · Saved',
+    savedMessage: 'Your note is saved. The name remains open for further evidence. The undo window has ended.',
+  },
 }
 
 function NameDecisionDialog({ row, decision, onClose, onSave }) {
@@ -46,20 +65,33 @@ function NameDecisionDialog({ row, decision, onClose, onSave }) {
 export default function VerifierNames() {
   const [state, setState] = useState(readState)
   const [open, setOpen] = useState(null)
+  const [result, setResult] = useState(null)
   const [search, setSearch] = useState('')
   const [issue, setIssue] = useState('all')
   const { search: querySearch } = useLocation()
   useEffect(() => { try { localStorage.setItem(namesStorageKey, JSON.stringify(state)) } catch { /* Keep the preview usable without storage. */ } }, [state])
 
   const filtered = nameRows.filter(row => `${row.name} ${row.row}`.toLowerCase().includes(search.trim().toLowerCase())
-    && (issue === 'all' || (issue === 'open' && !state.decisions[row.id]) || (issue === 'decided' && state.decisions[row.id])))
+    && (issue === 'all' || (issue === 'decided') === isDecided(state.decisions[row.id])))
 
   if (isPreviewMode(querySearch)) return <VerifierPreviewState area="Verifier" title="Names and Labels" />
 
-  const saveDecision = (id, payload) => setState(old => ({
-    ...old,
-    decisions: { ...old.decisions, [id]: { ...payload, at: new Date().toISOString() } },
-  }))
+  const saveDecision = (id, payload) => {
+    setResult({ id, previous: state.decisions[id], kind: isDecided(payload) ? 'decided' : 'open', undoUntil: Date.now() + undoWindowMs })
+    setState(old => ({
+      ...old,
+      decisions: { ...old.decisions, [id]: { ...payload, at: new Date().toISOString() } },
+    }))
+  }
+  const undoDecision = () => {
+    setState(old => {
+      const decisions = { ...old.decisions }
+      if (result.previous) decisions[result.id] = result.previous
+      else delete decisions[result.id]
+      return { ...old, decisions }
+    })
+    setResult(null)
+  }
 
   return <>
     <Breadcrumb area="Verifier" to="/verification" current="Names and Labels" />
@@ -83,10 +115,10 @@ export default function VerifierNames() {
     <Panel title="Names requiring review">
       <p className="staff-caption">Dataset row · Name · Issue · Status</p>
       {filtered.length ? filtered.map(row => {
-        const decision = state.decisions[row.id]
+        const decided = isDecided(state.decisions[row.id])
         return <div className="verifier-row" key={row.id}>
           <div><strong>{row.row} · {row.name}</strong><p className="staff-caption">{row.issue}</p></div>
-          <div className="staff-inline"><Badge tone={decision ? 'success' : 'neutral'}>{decision ? 'Decided' : 'Open'}</Badge>
+          <div className="staff-inline"><Badge tone={decided ? 'success' : 'neutral'}>{decided ? 'Decided' : 'Open'}</Badge>
             <button type="button" className="staff-button" onClick={() => setOpen(row.id)}>Open decision</button></div>
         </div>
       }) : <div className="verifier-empty"><strong>No matching rows</strong><p>Adjust the search or issue filter to see all names.</p></div>}
@@ -95,5 +127,7 @@ export default function VerifierNames() {
     </Panel>
     {open && <NameDecisionDialog row={nameRows.find(row => row.id === open)} decision={state.decisions[open]}
       onClose={() => setOpen(null)} onSave={payload => { saveDecision(open, payload); setOpen(null) }} />}
+    {result && <UndoResultDialog {...resultCopy[result.kind]} undoUntil={result.undoUntil} doneLabel="Continue"
+      onUndo={undoDecision} onDone={() => setResult(null)} />}
   </>
 }

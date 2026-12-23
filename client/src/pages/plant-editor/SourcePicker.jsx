@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Dialog, useMediaQuery } from '@mui/material'
+import { useSearchParams } from 'react-router-dom'
 import checked from '../../assets/staff/picker-icon-check.svg'
 import success from '../../assets/staff/picker-icon-check1.svg'
 import info from '../../assets/staff/picker-icon-info.svg'
@@ -16,9 +17,12 @@ export default function SourcePicker({ section, existing, onClose, onLink }) {
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [query, setQuery] = useState('')
   const [type, setType] = useState('')
-  const [selected, setSelected] = useState(Object.keys(existing))
+  const [params] = useSearchParams()
+  const emptyPreview = params.get('preview') === 'no-sources'
+  const [selected, setSelected] = useState(emptyPreview ? [] : Object.keys(existing))
   const [locator, setLocator] = useState(Object.values(existing)[0] ?? '')
-  const sourceOptions = pickerSources()
+  // `?preview=no-sources` shows the empty library until a source is added.
+  const sourceOptions = emptyPreview && !saved ? [] : pickerSources()
   const sources = sourceOptions.filter(source => (
     (!type || type === source.type) &&
     `${source.title} ${source.description} ${source.year}`.toLowerCase().includes(query.trim().toLowerCase())
@@ -71,7 +75,11 @@ export default function SourcePicker({ section, existing, onClose, onLink }) {
         </div>
         <fieldset className="staff-candidates">
           <legend className="staff-visually-hidden">Available sources</legend>
-          {sources.length === 0 && <p role="status">No sources match your search.</p>}
+          {sourceOptions.length === 0 ? <div className="staff-picker-empty">
+            <h3>No sources in the library yet</h3>
+            <p>Add a source to begin building evidence for this section.</p>
+            <button type="button" className="staff-button staff-primary" onClick={() => { setError(''); setAdding(true) }}>Add source</button>
+          </div> : sources.length === 0 && <p role="status">No sources match your search.</p>}
           {sources.map(source => {
             const isSelected = selected.includes(source.id)
             return (
