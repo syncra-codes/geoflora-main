@@ -94,6 +94,14 @@ export async function saveEdit(type, item, actor, apply) {
 export const audit = (actor, action, targetType, targetId, summary, metadata) =>
   recordAudit({ actor, action: `${targetType}.${action}`, targetType, targetId, summary, metadata })
 
+export async function addComment(actor, targetType, targetId, body) {
+  const comment = await Comment.create({ targetType, targetId, authorId: actor._id, authorRole: actor.role, body })
+  return {
+    id: String(comment._id), body: comment.body, authorName: actor.displayName,
+    authorRole: comment.authorRole, createdAt: comment.createdAt,
+  }
+}
+
 // The review steps and staff comments of one item, oldest first.
 export async function historyOf(targetType, targetId) {
   const target = { targetType, targetId }

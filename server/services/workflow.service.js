@@ -154,11 +154,9 @@ export async function transition({ type, id, action, actor, checks, reason, comm
     }
     const completeness = step.ready ? await assertReady(type, item, sources) : undefined
     if (to === 'changes_requested') changes.returnedByRole = step.role
-    if (type === 'plant') {
-      changes.stageEnteredAt = now
-      if (action === 'submit') changes.submittedAt = now
-      if (completeness !== undefined) changes.completeness = completeness
-    }
+    changes.stageEnteredAt = now
+    if (action === 'submit') changes.submittedAt = now
+    if (completeness !== undefined) changes.completeness = completeness
   }
 
   const target = { targetType: type, targetId: item._id }
@@ -211,7 +209,7 @@ export async function undoDecision({ actor, reviewId, now = new Date() }) {
   if (!claim.modifiedCount) throw conflict()
 
   const restored = { status: review.previousStatus }
-  if (targetType === 'plant') restored.stageEnteredAt = review.previousStageEnteredAt
+  if (targetType !== 'sighting') restored.stageEnteredAt = review.previousStageEnteredAt
   if (targetType === 'sighting') restored.$unset = { rejectionReason: 1, rejectedByRole: 1 }
   const { matchedCount } = await models[targetType].updateOne(
     { _id: targetId, status: review.newStatus }, restored)
@@ -245,7 +243,7 @@ export const markPublished = (type, ids) =>
 
 export const returnToDraft = (type, ids, now = new Date()) =>
   models[type].updateMany({ _id: { $in: ids }, status: 'published' },
-    { status: 'draft', ...(type === 'plant' && { stageEnteredAt: now }) })
+    { status: 'draft', stageEnteredAt: now })
 
 // Turns approved sightings into distribution records once the undo window has closed.
 // Releases (BE-05) call this before listing what is waiting to be published.

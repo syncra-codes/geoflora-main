@@ -5,10 +5,12 @@ import { requireRole, requireWriteAccess } from '../../middleware/rbac.middlewar
 import { auditRoutes } from './audit.routes.js'
 import { authRoutes } from './auth.routes.js'
 import { decisionRoutes } from './decisions.routes.js'
+import { adminOverviewRoutes, verifierOverviewRoutes } from './overview.routes.js'
 import { plantRoutes } from './plants.routes.js'
 import { mapRoutes, recordRoutes } from './records.routes.js'
 import { releaseRoutes } from './releases.routes.js'
 import { entryReviewRoutes, recordReviewRoutes } from './review.routes.js'
+import { adminSightingRoutes, verifierSightingRoutes } from './sightings.routes.js'
 import { sourceRoutes, warningRoutes } from './sources.routes.js'
 
 export function portalRoutes(settings) {
@@ -24,10 +26,14 @@ export function portalRoutes(settings) {
   admin.use('/settings/warnings', warningRoutes())
   admin.use('/records', recordRoutes())
   admin.use('/releases', releaseRoutes())
+  admin.use('/sightings', adminSightingRoutes())
   admin.use(mapRoutes())
+  admin.use(adminOverviewRoutes())
   verifier.use('/entries', entryReviewRoutes())
   verifier.use('/records', recordReviewRoutes())
+  verifier.use('/sightings', verifierSightingRoutes())
   verifier.use('/decisions', decisionRoutes())
+  verifier.use(verifierOverviewRoutes())
 
   portal.use('/auth', authRoutes(settings))
   // The UI's Admin is super_admin and its Verifier is admin.

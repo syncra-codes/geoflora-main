@@ -5,8 +5,10 @@ import { handle } from '../../middleware/error.middleware.js'
 import { validate } from '../../middleware/validate.middleware.js'
 import { notFound } from '../../services/content.js'
 import { getPlant } from '../../services/plant.service.js'
+import { duplicateRecords } from '../../services/queue.service.js'
 import { getRecord } from '../../services/record.service.js'
 import { transition } from '../../services/workflow.service.js'
+import { postComment } from './comments.js'
 import { decisionFields } from './fields.js'
 
 // Only what has been sent over: not drafts, nor what the Admin still has.
@@ -29,6 +31,13 @@ function reviewRoutes(type, read, decisions) {
     const { decision: action, ...rest } = req.body
     res.json(await transition({ type, id: req.params.id, action, actor: req.auth.user, ...rest }))
   }))
+  router.post('/:id/comments', postComment(type, sent))
+  if (type === 'record') {
+    router.get('/:id/duplicates', handle(async (req, res) => {
+      await sent(req.params.id)
+      res.json(await duplicateRecords(req.params.id))
+    }))
+  }
 
   return router
 }
