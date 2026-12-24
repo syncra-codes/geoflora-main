@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-06`
 > - **Dependencies:** [PLAN-BE-03](PLAN-BE-03.md), [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-05](PLAN-BE-05.md), [PLAN-BE-09](PLAN-BE-09.md) §2 (media)
 > - **Suggested Branch:** `feat/backend/portal-api`
-> - **Status:** Partly implemented: the catalog, map and review routes (see §8)
+> - **Status:** Implemented, except the notification list and retry (see §8)
 
 ---
 
@@ -95,7 +95,9 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 
 **Part 2, review:** the Admin dashboard, review queue and sighting triage (§2.1, §2.4); and from §3 the dashboard, queue, sightings with counts, history with CSV export, duplicate records and comments.
 
-**Still to build:** accounts, credential requests and notifications; and from §3 `names`, `reference` and `changedSections[]`.
+**Part 3, accounts and reference:** §2.5 accounts and credential requests; and from §3 `names`, `reference` and `changedSections[]`.
+
+**Still to build:** the notification list and retry (§2.6), with the rest of BE-09 §3.
 
 - Editing an approved or published plant or record sends it back to draft. Saving with nothing changed does not.
 - A source cannot be deleted once an entry, a record or any published version uses it.
@@ -111,3 +113,14 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - A record may repeat another of the same plant in the same town, or within 1 km of it.
 - History lists every Verifier's decisions except undone ones. The CSV stops spreadsheet formulas from running.
 - Records now keep `submittedAt` and `stageEnteredAt`, like plants, so the queues can show how long they have waited.
+
+**Part 3 choices**
+- The account list shows Verifiers unless `role=super_admin` is asked for, which only the Super Admin may do.
+- A name is set once, when the account is made: `PATCH /accounts/:id` takes only `accessLevel` and `status`.
+- Nobody resets their own password here. A Super Admin who forgets theirs needs the seed script.
+- A credential request needs proof, a reason and at least one new value. One may wait at a time, and all working Admins are emailed.
+- A Verifier reads their latest request at `GET /api/portal/auth/credential-request`.
+- A name decision can be undone for ten seconds, like other decisions. "Cannot decide yet" is recorded and leaves the name open. No Admin route applies a name yet.
+- Reference sources add `GET /reference/sources/:id/usage`, which says where each is cited.
+- `changedSections` compares with the entry as it was at the last Verifier decision, so it is empty on a first review.
+- Account emails link to `PORTAL_URL`.

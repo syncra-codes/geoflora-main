@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Add BE-06 accounts, credential requests and reference routes
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/portal-accounts-api`
+* **Summary:** Staff account management with emailed temporary passwords, Verifier credential requests, name decisions with undo, read-only reference routes and the sections changed since the last review.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `.env.example`, `LOG.md`
+* **Validation:** 537 server tests on Node 22 and 24. A real server on a throwaway database took a Verifier from invite to an approved credential change, with no temporary password stored.
+* **Scope:** The portal screens still use sample data (BE-11). No real mail server was tried. Review handoff emails and the notification list are not built yet.
+
 ### 2026-12-24 PHT — Add the BE-06 review routes
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
