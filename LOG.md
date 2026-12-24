@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — One command to try the web app locally
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Tooling
+* **Branch / Commit Ref:** `chore/web/local-test-run`
+* **Summary:** `npm run local` starts a local test database with test accounts and made-up sample content, then the API, staff portal and public website. It does not read `server/.env` and sends no email.
+* **Files:** `scripts/local-test.mjs`, `server/scripts/sample-data.js`, `docs/backend/LOCAL-TEST.md`, `docs/backend/sample-import.csv`, `README.md`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 2 new server tests and the full server, portal and public site tests. The command was run: sign-in, dashboard, publish screen, sighting triage, the public plant page and map, and the sample spreadsheet upload.
+* **Scope:** Local use only. No change to the app's behaviour, and nothing is deployed.
+
 ### 2026-12-24 PHT — Public website: links to the catalog and map pages, plant preview map
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

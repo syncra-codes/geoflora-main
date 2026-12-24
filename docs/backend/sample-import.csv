@@ -1,0 +1,6 @@
+Plant,Latitude,Longitude,Province,Municipality,Source type,Source,Year,Confidence
+Alibhon,14.6802,120.4501,Bataan,Balanga,Excel,Sample spreadsheet,2025,high
+Alibhon,14.6802,120.4501,Bataan,Balanga,Excel,Sample spreadsheet,2025,high
+Sample unknown plant,14.6512,120.4702,Bataan,Balanga,Excel,Sample spreadsheet,2025,medium
+Lagundi,14.6712,120.5402,Laguna,Balanga,Excel,Sample spreadsheet,2025,medium
+Lagundi,,,Bataan,Orani,Excel,Sample spreadsheet,2025,low

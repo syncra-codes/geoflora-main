@@ -68,6 +68,12 @@ Open `/admin/review/gis` for the Oregano GIS review preview.
 
 ---
 
+## ▶️ Try It Locally
+
+One command starts the API, the staff portal and the public website against a local test database with made-up content: `npm run local`. See [docs/backend/LOCAL-TEST.md](docs/backend/LOCAL-TEST.md).
+
+---
+
 ## 🛠️ Tech Stack
 
 ### Public website
