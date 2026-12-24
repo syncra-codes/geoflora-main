@@ -22,6 +22,18 @@ These instructions apply to all development work in this repository (both human 
 - Run the narrowest applicable validation command after code changes.
 - Report validation results and any known limitations in `LOG.md`.
 
+## Backend work
+
+New work in `server/` is checked before it is coded ([PLAN-BE-12](docs/backend/PLAN-BE-12.md)):
+
+1. The plan for the work has a **Checks** section: each behaviour in plain words, and the test that will show it.
+2. The plan is reviewed before any code is written.
+3. The test is written first and seen to fail.
+4. The code is written until the test passes.
+5. The pull request names those tests under **How is it tested?**
+
+Before pushing, run `npm run check:backend` (server lint, then the server tests). The tests need a local MongoDB.
+
 ---
 
 ## Version Control & Workflow Rules (Syncra)

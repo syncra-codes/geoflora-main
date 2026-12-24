@@ -8,7 +8,7 @@ import { createUser } from '../setup/auth.js'
 import { disconnectDb, newId } from '../setup/db.js'
 import { png } from '../setup/images.js'
 import {
-  YES, freshWorkflowDb, makePlant, makeRecord, makeSighting, makeSource, makeStaff,
+  freshWorkflowDb, makePlant, makeRecord, makeSighting, makeSource, makeStaff,
 } from '../setup/workflow.js'
 
 let admin

@@ -56,6 +56,7 @@ geoflora-web-backend/
 │   ├── tests/              # Jest + Supertest: smoke/, rules/, setup/
 │   ├── app.js              # Express app (no listen)
 │   ├── server.js           # Connects MongoDB and listens (port 5050)
+│   ├── eslint.config.js    # Server lint rules (`npm run lint --prefix server`)
 │   └── package.json        # Server dependencies
 │
 ├── docs/                   # Planning documents & screenshots
