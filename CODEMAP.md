@@ -141,9 +141,9 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 
 ### Server (Backend)
 - **config/** — Environment settings, database connection and shutdown
-- **middleware/** — Shared error format, Bearer sign-in, role and read-only checks, body validation, rate limits; `exif` is a stub until BE-09
-- **routes/portal/** and **controllers/portal/** — `/api/portal/auth/*`; every `/api/portal/admin/*` route needs `super_admin` and every `/api/portal/verifier/*` route needs `admin`
-- **services/** — `sessions` (one per device, rotating refresh token), `tokens`, `passwords`, and `accountGuards` for the account routes in BE-06
+- **middleware/** — Shared error format, Bearer sign-in, role and read-only checks, body and query validation, rate limits; `exif` is a stub until BE-09
+- **routes/portal/** and **controllers/portal/** — `/api/portal/auth/*`; every `/api/portal/admin/*` route needs `super_admin` and every `/api/portal/verifier/*` route needs `admin`; `admin/audit-logs` lists the activity log and `verifier/decisions/:reviewId/undo` takes back a decision
+- **services/** — `sessions` (one per device, rotating refresh token), `tokens`, `passwords`, and `accountGuards` for the account routes in BE-06; `workflow` is the only code that changes a review status, `readiness` lists what an item still needs and `audit` writes the append-only log
 - **scripts/seed-test-accounts.js** — Local accounts for trying the sign-in; refuses anything but a local database
 - **models/** — Accounts (`User`, `Session`, `CredentialRequest`, `SavedPlant`), catalog (`Plant`, `Source`, `AppSetting`, `NameIssue`), geography (`Province`, `Record`, `Sighting`, `ImportBatch`), workflow (`Review`, `Comment`, `AuditLog`, `Notification`) and releases (`Release`, `ReleaseItem`)
 - **models/location.js** — Requires an exact point and takes the province from it

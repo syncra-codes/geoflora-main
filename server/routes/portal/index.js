@@ -2,7 +2,9 @@
 import { Router } from 'express'
 import { requireAuth } from '../../middleware/auth.middleware.js'
 import { requireRole, requireWriteAccess } from '../../middleware/rbac.middleware.js'
+import { auditRoutes } from './audit.routes.js'
 import { authRoutes } from './auth.routes.js'
+import { decisionRoutes } from './decisions.routes.js'
 
 export function portalRoutes(settings) {
   const portal = Router()
@@ -10,6 +12,9 @@ export function portalRoutes(settings) {
 
   const admin = Router()
   const verifier = Router()
+
+  admin.use('/audit-logs', auditRoutes())
+  verifier.use('/decisions', decisionRoutes())
 
   portal.use('/auth', authRoutes(settings))
   // The UI's Admin is super_admin and its Verifier is admin.

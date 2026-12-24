@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-04`
 > - **Dependencies:** [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-03](PLAN-BE-03.md)
 > - **Suggested Branch:** `feat/backend/workflow-and-audit`
-> - **Status:** Planned
+> - **Status:** Implemented (`feat/backend/workflow-and-audit`); decisions 15 and 18 use their listed defaults
 
 ---
 
@@ -83,3 +83,14 @@ Verifier decisions on entries, records, sightings and name issues set `undoUntil
 - Transitioning with fewer than 4 checks or a `< 10` char rejection reason returns `400 VALIDATION_ERROR`.
 - Every successful transition writes both a `reviews` document and an `auditLogs` document.
 - No HTTP endpoint modifies or deletes `auditLogs` rows.
+
+## 9. As Built
+- **Step names:** `submit`, `send_to_verifier`, `return_with_notes`, `resubmit`, `approve`, `request_changes`, `reject` (entries), `flag` (records) and `reopen`. Sightings: `triage_approve`, `triage_return`, `triage_reject`, `approve`, `keep_unverified`, `reject`.
+- `send_to_verifier` also re-runs the readiness checks, because an entry can be edited while it waits for the Admin.
+- `reopen` covers `approved` as well as `published`, so edited content is always reviewed again.
+- A sighting must be matched to a catalog plant before `triage_approve`, because a record cannot exist without one.
+- A record made from a sighting gets `confidence: medium`, since the app sends none.
+- **For BE-05:** promotion is not on a timer. Call `promoteSettledSightings(actor)` before listing what waits for publishing, and leave out plants and records whose latest decision can still be undone.
+- **For BE-06:** add the transition routes, store `completeness` on every save with `catalogReadiness`, and refuse edits while `in_verifier_review`.
+- **No transaction:** the local MongoDB is a single server. Every check runs first, the status moves in one guarded write, then the review and log are added. A crash in between would leave a status change without its log; Atlas (Stage B) can wrap them in a transaction.
+- Name-issue decisions and their undo arrive with the names routes (BE-06), and emails with BE-09.
