@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-06`
 > - **Dependencies:** [PLAN-BE-03](PLAN-BE-03.md), [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-05](PLAN-BE-05.md), [PLAN-BE-09](PLAN-BE-09.md) §2 (media)
 > - **Suggested Branch:** `feat/backend/portal-api`
-> - **Status:** Partly implemented: the catalog and map routes (see §8)
+> - **Status:** Partly implemented: the catalog, map and review routes (see §8)
 
 ---
 
@@ -93,7 +93,9 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 ## 8. As Built
 **Part 1, catalog and map:** §2.2, §2.3, §2.4 without sightings, and from §3 `entries/:id`, `records/:id` and their `decision` routes. Releases (§2.6) came with BE-05 and the audit log with BE-04.
 
-**Still to build:** the Admin dashboard, review queue, sighting triage, accounts, credential requests and notifications; and the rest of §3, including `changedSections[]` and comments.
+**Part 2, review:** the Admin dashboard, review queue and sighting triage (§2.1, §2.4); and from §3 the dashboard, queue, sightings with counts, history with CSV export, duplicate records and comments.
+
+**Still to build:** accounts, credential requests and notifications; and from §3 `names`, `reference` and `changedSections[]`.
 
 - Editing an approved or published plant or record sends it back to draft. Saving with nothing changed does not.
 - A source cannot be deleted once an entry, a record or any published version uses it.
@@ -101,3 +103,11 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - A plant's web name is set when it is created and does not change when it is renamed.
 - Records made here are `Manual`. The province comes from the point, and `verificationFlag` cannot be set.
 - A correction to a source alone does not appear under pending changes. It goes out with the next version.
+
+**Part 2 choices**
+- The Admin matches a sighting to a plant with `PATCH /admin/sightings/:id`, only before it is sent on.
+- Comments are `POST …/:id/comments` under `plants`, `records` and `sightings` (Admin) and `entries`, `records` and `sightings` (Verifier), in place of the single `/verifier/comments`.
+- The Verifier sees sightings only after triage, with the sender's code and never their account.
+- A record may repeat another of the same plant in the same town, or within 1 km of it.
+- History lists every Verifier's decisions except undone ones. The CSV stops spreadsheet formulas from running.
+- Records now keep `submittedAt` and `stageEnteredAt`, like plants, so the queues can show how long they have waited.
