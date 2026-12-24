@@ -6,6 +6,7 @@ import helmet from 'helmet'
 import { config } from './config/index.js'
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js'
 import { mediaRoutes } from './routes/media.routes.js'
+import { mobileRoutes } from './routes/mobile/index.js'
 import { portalRoutes } from './routes/portal/index.js'
 import { publicRoutes } from './routes/public.routes.js'
 
@@ -25,6 +26,7 @@ export function createApp(settings) {
 
   app.use('/api/public', publicRoutes(settings))
   app.use('/api/portal', portalRoutes(settings))
+  app.use('/api/mobile', mobileRoutes(settings))
   app.use('/api/media', mediaRoutes(settings))
 
   app.use(notFoundHandler)

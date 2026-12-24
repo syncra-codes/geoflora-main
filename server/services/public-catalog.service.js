@@ -146,6 +146,47 @@ export async function listWarnings(release) {
   return { data: items.map(item => item.snapshot) }
 }
 
+const COUNTED = { plant: 'plants', record: 'records', source: 'sources', setting: 'warnings' }
+
+export async function catalogVersion(release) {
+  if (!release) return { version: null, publishedAt: null, itemCounts: null }
+  const rows = await ReleaseItem.aggregate([
+    { $match: { releaseId: release._id } }, { $group: { _id: '$itemType', total: { $sum: 1 } } },
+  ])
+  const itemCounts = Object.fromEntries(Object.values(COUNTED).map(name => [name, 0]))
+  for (const { _id, total } of rows) itemCounts[COUNTED[_id]] = total
+  return { version: release.version, publishedAt: release.publishedAt, itemCounts }
+}
+
+// The whole live version, for a phone to keep and read offline.
+export async function catalogSnapshot(release) {
+  const items = release ? await ReleaseItem.find({ releaseId: release._id }).sort({ sourceEntityId: 1 }).lean() : []
+  const of = type => items.filter(item => item.itemType === type)
+    .map(({ sourceEntityId, snapshot }) => ({ id: String(sourceEntityId), snapshot }))
+
+  const pins = of('record')
+  const inProvince = new Map()
+  for (const { snapshot } of pins) {
+    inProvince.set(snapshot.provinceCode, (inProvince.get(snapshot.provinceCode) ?? 0) + 1)
+  }
+
+  return {
+    version: release?.version ?? null,
+    publishedAt: release?.publishedAt ?? null,
+    upToDate: false,
+    plants: of('plant').map(({ id, snapshot }) => {
+      const { imageFileId, thumbFileId, ...plant } = snapshot
+      if (plant.isToxic) delete plant.preparationNotes
+      return { id, ...plant, imageUrl: mediaUrl(imageFileId), thumbUrl: mediaUrl(thumbFileId) }
+    }),
+    mapPins: pins.map(({ id, snapshot }) =>
+      ({ id, ...pick(snapshot, PIN_FIELDS), thumbUrl: mediaUrl(snapshot.thumbFileId) })),
+    provinces: (await listProvinces()).data.map(province => ({ ...province, records: inProvince.get(province.code) ?? 0 })),
+    sources: of('source').map(({ id, snapshot }) => ({ id, ...snapshot })),
+    warnings: of('setting').map(({ snapshot }) => snapshot),
+  }
+}
+
 // Reference data for filters and forms, the same in every version.
 export async function listProvinces() {
   const provinces = await Province.find({}, 'code name islandGroup').sort({ name: 1 }).lean()

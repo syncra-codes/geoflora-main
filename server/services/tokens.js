@@ -15,6 +15,11 @@ export const signAccessToken = (user, sessionId, settings) =>
   sign({ role: user.role, tv: user.tokenVersion, sid: String(sessionId) }, user._id, 'portal',
     Math.floor(settings.portalAccessTtlMs / 1000), settings)
 
+// The app's tokens carry their own audience, so neither side accepts the other's.
+export const signAppToken = (user, sessionId, settings) =>
+  sign({ tv: user.tokenVersion, sid: String(sessionId) }, user._id, 'mobile',
+    Math.floor(settings.mobileAccessTtlMs / 1000), settings)
+
 export const signSetupToken = (user, settings) =>
   sign({ tv: user.tokenVersion }, user._id, 'portal-setup', SETUP_TTL_SECONDS, settings)
 

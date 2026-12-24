@@ -33,6 +33,11 @@ export function buildConfig(env) {
     jwtRefreshSecret: env.JWT_REFRESH_SECRET,
     portalAccessTtlMs: duration(env.JWT_PORTAL_ACCESS_TTL || '15m', 'JWT_PORTAL_ACCESS_TTL'),
     portalRefreshTtlMs: duration(env.JWT_PORTAL_REFRESH_TTL || '7d', 'JWT_PORTAL_REFRESH_TTL'),
+    mobileAccessTtlMs: duration(env.JWT_MOBILE_ACCESS_TTL || '30m', 'JWT_MOBILE_ACCESS_TTL'),
+    mobileRefreshTtlMs: duration(env.JWT_MOBILE_REFRESH_TTL || '30d', 'JWT_MOBILE_REFRESH_TTL'),
+    // New app accounts from one address, and sightings from one person or address, in each window.
+    appLimits: { windowMs: 15 * 60_000, registrationsPerIp: 20 },
+    sightingLimits: { windowMs: 60 * 60_000, perUser: 10, perIp: 60 },
     // Failed attempts allowed in each window.
     rateLimits: { windowMs: 15 * 60_000, perEmail: 10, perIp: 30 },
     // Emails an Admin may send again in a minute, to stay inside a free mail plan.
