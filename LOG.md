@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect accounts, the activity log and the Admin dashboard (BE-11 F3h)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f3h`
+* **Summary:** In API mode the Admin sees real counts, manages staff accounts, decides credential requests and reads the activity log.
+* **Files:** `client/src/`, `client/tests/accounts.test.js`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 72 client tests, lint, web build and integrity check. In a browser against a throwaway database: the dashboard, a credential approval, access changes, disable and enable, a password reset, a new account, the activity log, the Admin accounts, and a read-only Admin.
+* **Scope:** No server change.
+
 ### 2026-12-24 PHT — Connect publishing and version history (BE-11 F3g)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

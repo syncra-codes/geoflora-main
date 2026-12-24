@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1, F2a, F2b and F3a–F3g built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3g`); the rest of F3, then F4–F5, planned
+> - **Status:** F1, F2a, F2b and F3a–F3h built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3h`); the rest of F3, then F4–F5, planned
 
 ---
 
@@ -199,6 +199,13 @@ F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GI
 - `/admin/publish`, its version history and version details are connected. There is no separate result page: publishing shows the outcome on the same screen.
 - The checks cover every approved change. When only some are chosen, the server checks the choice again and its reasons are shown.
 - Rollback is offered for versions older than the live one.
+
+### F3h as built
+
+- `/admin` shows the server's counts. The sample priorities are gone.
+- `/admin/accounts` manages Verifiers and `/super-admin/accounts` manages Admins, with the same screens. A credential request is decided on the account's page.
+- Both roles change their password and sign out other devices with the same panels.
+- The activity log filters by date and subject. There is no per-person filter yet.
 
 ---
 
