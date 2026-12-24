@@ -1,4 +1,4 @@
-// A decision on a plant, record or sighting.
+// One review step on a plant, record or sighting.
 import mongoose from 'mongoose'
 import { STAFF_ROLES, TARGET_TYPES, ref } from './shared.js'
 
@@ -8,7 +8,11 @@ const reviewSchema = new mongoose.Schema(
     targetId: ref(null, { required: true }),
     reviewerId: ref('User', { required: true }),
     reviewerRole: { type: String, enum: STAFF_ROLES, required: true },
-    decision: { type: String, enum: ['approved', 'changes_requested', 'rejected', 'flagged'], required: true },
+    decision: {
+      type: String,
+      enum: ['submitted', 'approved', 'changes_requested', 'rejected', 'flagged', 'kept_unverified', 'reopened'],
+      required: true,
+    },
     // How many boxes a step needs depends on the step (BE-04).
     checklist: {
       type: [Boolean],
@@ -16,6 +20,9 @@ const reviewSchema = new mongoose.Schema(
     },
     reason: { type: String, trim: true, maxlength: 500 },
     previousStatus: { type: String, required: true },
+    // Undo only applies while the item is still in the status the decision gave it.
+    newStatus: String,
+    previousStageEnteredAt: Date,
     undoUntil: Date,
     undoneAt: Date,
   },

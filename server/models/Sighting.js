@@ -25,7 +25,12 @@ const sightingSchema = new mongoose.Schema(
       default: 'submitted',
     },
     triageNote: { ...text, maxlength: 500 },
-    rejectionReason: { ...text, maxlength: 500, required() { return this.status === 'rejected' } },
+    // What the submitter is told, so only a Verifier's rejection has one.
+    rejectionReason: {
+      ...text,
+      maxlength: 500,
+      required() { return this.status === 'rejected' && this.rejectedByRole !== 'super_admin' },
+    },
     rejectedByRole: { type: String, enum: STAFF_ROLES },
     promotedRecordId: ref('Record'),
   },
