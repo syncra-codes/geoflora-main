@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Add BE-05 releases and the public API
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/releases-and-public-api`
+* **Summary:** Publishing and rollback of frozen versions of the catalog and map, the Admin release routes, and the read-only `/api/public/*` API that serves only the live version, with nothing about who added anything.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 413 server tests on Node 22 and 24. A real server on a throwaway database published two versions and rolled back.
+* **Scope:** The public website and the Publish screen still use sample data; connecting them is BE-11.
+
 ### 2026-12-24 PHT — Add BE-09 media storage
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

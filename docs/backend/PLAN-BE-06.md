@@ -48,7 +48,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - `GET /api/portal/admin/credential-requests` / `POST /:id/decide` — `approve`, or `return` with a required note.
 
 ### 2.6 Releases, Imports, Notifications & Audit Log
-- `GET /api/portal/admin/releases` / `GET /pending` / `GET /:version` / `POST /publish` / `POST /:version/rollback` — wraps `release.service` (`BE-05`).
+- `GET /api/portal/admin/releases` / `GET /pending` / `GET /:version` / `POST /publish` / `POST /:version/rollback` — built in `BE-05` with `release.service`.
 - `POST /api/portal/admin/imports/excel` / `POST /imports/occurrences` / `GET /imports/:id` / `POST /imports/:id/accept` / `POST /imports/:id/reject` — wraps `import.service` (`BE-08`).
 - `GET /api/portal/admin/notifications` / `POST /:id/retry` — list email delivery logs and retry `failed` notifications (`BE-09`).
 - `GET /api/portal/admin/audit-logs` — filterable, read-only activity log (`BE-04`).

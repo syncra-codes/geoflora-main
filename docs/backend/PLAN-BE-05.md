@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-05`
 > - **Dependencies:** [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-09](PLAN-BE-09.md) §2 (media)
 > - **Suggested Branch:** `feat/backend/releases-and-public-api`
-> - **Status:** Planned
+> - **Status:** Implemented (see §8)
 
 ---
 
@@ -70,3 +70,14 @@ All Public API endpoints are **read-only (`GET`)**, require **no login**, apply 
 - Rolling back from `v1.1.0` to `v1.0.0` restores `v1.0.0` responses immediately while preserving `v1.1.0` in history.
 - `GET /api/public/map/pins` returns exact GeoJSON `Point` coordinates for live-release occurrences with **zero** uploader/user identity fields; `GET /api/public/map/provinces` returns accurate province counts.
 - Draft or pending images remain blocked on unauthenticated `GET /api/media/:fileId` until included in a live release.
+
+## 8. As Built
+- **Admin routes came with this module** (they were listed under BE-06): `GET /api/portal/admin/releases`, `/pending`, `/:version`, `POST /publish` and `POST /:version/rollback`.
+- A version is written while it is not live and gets its `publishedAt` only when it goes live. One cut off half way is never listed or restored, and its number stays used.
+- If no version is live but one was before, publishing is refused until a version is restored.
+- A version number must be higher than every earlier one, including rolled-back ones. Rollback only goes to an older version.
+- The warning texts in `appSettings` go into every version, so a change to them alone can be published with no item chosen. Source details are copied as they are at publishing.
+- A record is published only when its plant is in the same version.
+- After a rollback, published plants and records that differ from the restored version become drafts. Approved ones that were never published stay approved.
+- Pins also carry `sourceLabel` and `license`, for attribution. `/map/provinces` groups a record with no dataset under its source label.
+- Public answers are `Cache-Control: no-cache` with an ETag, limited to 300 requests a minute from one address.
