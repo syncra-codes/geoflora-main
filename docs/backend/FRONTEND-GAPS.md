@@ -59,9 +59,23 @@ The scan demo (`public-site/app/scan-engine.ts`) is an illustration of the app, 
 
 ---
 
-## 4. Suggested Order
+## 4. Public Website Pages
+
+Noted by Kyle on `2026-12-24`: the extended pages are missing the independent catalog page, each plant's own page with a small preview of its distribution map, and the independent distribution map page. Checked against the code and the deployed site:
+
+| # | Gap | Where | Needed | Backend |
+| :---: | --- | --- | --- | --- |
+| P1 | The independent catalog page cannot be reached from the home page. `/plants` exists, but the header's Catalog link and "Browse the catalog" scroll to a home page section | `public-site/app/header.tsx`, `page.tsx`, `catalog-preview.tsx` | Link to `/plants` | None |
+| P2 | A plant's own page has no preview map, only a list of areas and a link to the map | `app/(explore)/plants/[plant]/page.tsx` | A small map of where that plant is recorded, opening the full map | `/api/public/map` (BE-05) |
+| P3 | The independent distribution map page cannot be reached from the home page. `/map` exists, but the header's Map link and "Explore the map" scroll to a home page section | `header.tsx`, `page.tsx`, `landing-features.tsx` | Link to `/map` | None |
+
+Only the two built-in plants have their own page today (D11).
+
+---
+
+## 5. Suggested Order
 
 1. **L1, L2, L4, L5** before any real record is entered, since a record cannot be saved without a point.
 2. **D1–D3** with the catalog wiring (BE-11 phase F2).
 3. **L3, L6, S1** with review and GIS wiring (phase F3).
-4. **L7, D10–D12** with the public website (phase F5).
+4. **L7, D10–D12, P1–P3** with the public website (phase F5).
