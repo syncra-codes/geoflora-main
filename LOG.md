@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Note the public pages that are out of reach
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Documentation
+* **Branch / Commit Ref:** `docs/web/public-page-gaps`
+* **Summary:** Added the independent catalog and map pages and the per-plant preview map to the frontend gaps.
+* **Files:** `docs/backend/FRONTEND-GAPS.md`, `LOG.md`
+* **Validation:** Checked the code and the deployed site: `/plants` and `/map` load, and the home page links to neither.
+* **Scope:** Documentation only. The pages are not changed.
+
 ### 2026-12-24 PHT — Connect the Admin review queue (BE-11 F3a)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
