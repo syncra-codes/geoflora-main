@@ -19,7 +19,7 @@
 | D2 | Keep the 10-second undo of Verifier decisions, checked by the server? | Yes, built that way ([decision 18](backend/PLAN-BE-00.md)) | Closing decision 18 |
 | D3 | Should a Verifier's approval of a map record also mark it "verified"? | No. Only records made from approved sightings are marked verified automatically | Meaning of the public "verified" label |
 | D4 | Which email service sends real emails? | None. Emails are only logged | Putting the server online |
-| D5 | Answer the three questions in [PLAN-BE-12 §8](backend/PLAN-BE-12.md) | Its listed defaults | Automated checks |
+| D5 | Change any of the answers used for [PLAN-BE-12 §8](backend/PLAN-BE-12.md)? | Defaults used: ESLint added, missing tests only warn, `main` checks at the next release | Nothing |
 | D6 | Are three languages still in scope? [INSTRUCTIONS.md](../INSTRUCTIONS.md) expects them | English only; no translation is built | Screen work and testing |
 
 ## 2. Things Only You Can Do

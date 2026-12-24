@@ -97,13 +97,15 @@ Every pull request must use [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_RE
 
 ### Automated CI Guardrails (`.github/workflows/web-validation.yml`)
 
-Every PR targeting `dev` runs two jobs automatically (outdated runs are canceled on new pushes):
+Every PR targeting `dev` runs these jobs automatically (outdated runs are canceled on new pushes):
 
 1. **`repo-guardrails` (`npm run check:pr`):**
    - Validates branch naming (`<type>/<platform>/<short-description>`), Conventional Commit subjects, and full Syncra PR template headings.
    - Blocks `.env` secrets, private keys, `node_modules/`, `dist-web/`, `server/uploads/`, whitespace/conflict formatting errors (`git diff --check`), unresolved conflict markers, and AI `Co-Authored-By` trailers.
-   - Posts non-blocking advisories when a PR is behind `origin/dev` or edits high-collision shared files (`client/src/App.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/components/AccountMenu.jsx`, `client/src/components/staff.css`, `LOG.md`, `CODEMAP.md`).
-2. **`build-and-lint`:**
+   - Posts non-blocking advisories when a PR is behind `origin/dev` or edits high-collision shared files (`client/src/App.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/components/AccountMenu.jsx`, `client/src/components/staff.css`, `LOG.md`, `CODEMAP.md`), or changes server code without a server test.
+2. **`server-tests`:** lints `server/` with no warnings allowed, then runs the server tests against a throwaway MongoDB and fails if coverage drops below the floor in `server/package.json`.
+3. **`dependency-audit`:** reports high advisories in the server's runtime packages. It is not meant to be a required check.
+4. **`build-and-lint`:**
    - Runs warning-free ESLint (`--max-warnings=0`) on `client/` and `public-site/`.
    - Runs TypeScript typecheck on `public-site/` (`npm run typecheck --prefix public-site`).
    - Builds the combined website (`npm run build:web`) and verifies core routes, `AccountMenu` links, `vercel.json` rewrites, and `dist-web/` outputs (`npm run check:web -- --require-dist`).
