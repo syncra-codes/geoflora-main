@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Complete the BE-10 automated tests
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Testing
+* **Branch / Commit Ref:** `test/backend/api-test-suite`
+* **Summary:** Every route is now checked for who it answers, the runbook runs end to end through the API, and CI runs the server tests. No server code changed.
+* **Files:** `server/tests/`, `server/package.json`, `.github/workflows/web-validation.yml`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 659 tests on Node 22 and 24. Removing a read-only check, removing a sign-in check, and naming the publisher on the public website each made a new test fail.
+* **Scope:** The runbook through the screens waits for BE-11.
+
 ### 2026-12-24 PHT — Add the BE-08 occurrence fetch
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

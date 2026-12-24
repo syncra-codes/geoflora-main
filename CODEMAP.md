@@ -2,7 +2,7 @@
 
 `public-site/` is the imported GeoFlora Next.js App Router public website. Its static export includes `/`, `/map`, `/plants`, the two featured plant profiles, `/scan`, and information pages. `scripts/assemble-web.mjs` combines its export with the existing Vite staff bundle in `dist-web/`; `vercel.json` maps `/admin`, `/catalog`, `/verification`, and `/verifier` to `staff.html`. The client root now points to the Admin dashboard when run alone. Separate staff URLs do not provide authentication.
 
-`.github/workflows/web-validation.yml` runs PR & repository guardrails (`scripts/ci-guardrails.mjs`), strict warning-free lint for both web apps, `public-site/` TypeScript typecheck, the combined build, and route/shell/bundle integrity checks (`scripts/verify-web-integrity.mjs`) on pull requests to `dev`.
+`.github/workflows/web-validation.yml` runs the server tests against a throwaway MongoDB, PR & repository guardrails (`scripts/ci-guardrails.mjs`), strict warning-free lint for both web apps, `public-site/` TypeScript typecheck, the combined build, and route/shell/bundle integrity checks (`scripts/verify-web-integrity.mjs`) on pull requests to `dev`.
 
 The AD-4 route `/admin/sources` uses `client/src/pages/sources/` for the library, dialogs, and browser-local source records shared with the editor and publication checks.
 
@@ -16,7 +16,7 @@ AD-8/8.1/8.2 GIS workspace: `/admin/gis` lists plant distribution coverage; `/ad
 geoflora-web-backend/
 ├── .github/
 │   ├── PULL_REQUEST_TEMPLATE.md  # Required Syncra pull request template
-│   └── workflows/web-validation.yml # PR guardrails, strict lint, typecheck, build & integrity checks
+│   └── workflows/web-validation.yml # Server tests, PR guardrails, strict lint, typecheck, build & integrity checks
 ├── public-site/            # Public Next.js landing and browsing pages, static export
 ├── scripts/
 │   ├── assemble-web.mjs    # Combine public HTML and staff bundle

@@ -8,6 +8,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "cross-env NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "test:smoke": "npm test -- tests/smoke",
+    "test:rules": "npm test -- tests/rules",
     "seed": "node scripts/seed.js",
     "seed:test-accounts": "node scripts/seed-test-accounts.js",
     "reset:dev": "node scripts/reset-dev.js"
