@@ -46,7 +46,7 @@ const step = z.strictObject({
   ...decisionFields,
 })
 
-export function recordRoutes() {
+export function recordRoutes(announce) {
   const router = Router()
 
   router.get('/', validateQuery(list), handle(async (req, res) => {
@@ -66,7 +66,9 @@ export function recordRoutes() {
     res.status(204).end()
   }))
   router.post('/:id/transitions', validate(step), handle(async (req, res) => {
-    res.json(await transition({ type: 'record', id: req.params.id, actor: req.auth.user, ...req.body }))
+    const result = await transition({ type: 'record', id: req.params.id, actor: req.auth.user, ...req.body })
+    await announce('record', result, req.auth.user)
+    res.json(result)
   }))
   router.post('/:id/comments', postComment('record', getRecord))
 

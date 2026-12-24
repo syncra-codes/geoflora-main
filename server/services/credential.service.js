@@ -50,7 +50,7 @@ export async function submitRequest(user, { profession, affiliation, reason }, f
 
   const admins = await User.find(
     { role: 'super_admin', status: 'active', accessLevel: { $ne: 'read_only' } }, 'email')
-  await Promise.all(admins.map(admin => mail({
+  await Promise.all(admins.map(admin => mail.send({
     type: 'credential_submitted',
     to: admin.email,
     subject: 'A credential change to review',
@@ -104,7 +104,7 @@ export async function decideRequest(actor, id, { decision, note }, mail) {
   }
   await audit(actor, approve ? 'credential_approve' : 'credential_return', 'user', user._id,
     `${user.displayName}: credential change ${approve ? 'approved' : 'returned'}`)
-  await mail({
+  await mail.send({
     type: 'credential_decided',
     to: user.email,
     subject: approve ? 'Your credential change was approved' : 'Your credential change was returned',

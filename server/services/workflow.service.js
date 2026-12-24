@@ -3,7 +3,7 @@
 // is checked first, the status moves in one guarded write, then the review and log are added.
 import mongoose from 'mongoose'
 import { AppError } from '../middleware/error.middleware.js'
-import { Comment, NameIssue, Plant, Record, Review, Sighting, Source } from '../models/index.js'
+import { Comment, NameIssue, Notification, Plant, Record, Review, Sighting, Source } from '../models/index.js'
 import { buildAuditEntry, recordAudit } from './audit.service.js'
 import { catalogReadiness, recordReadiness } from './readiness.js'
 import { sectionHashes } from './sections.js'
@@ -224,6 +224,9 @@ export async function undoDecision({ actor, reviewId, now = new Date() }) {
     await Review.updateOne({ _id: review._id }, { $unset: { undoneAt: 1 } })
     throw conflict()
   }
+
+  // Nobody is told about a decision that was taken back.
+  await Notification.deleteMany({ reviewId: review._id, status: 'queued' })
 
   const item = await models[targetType].findById(targetId)
   await recordAudit({

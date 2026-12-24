@@ -16,7 +16,7 @@ import { decisionFields } from './fields.js'
 const wasSent = item => ['in_verifier_review', 'approved', 'published'].includes(item.status) ||
   (item.status === 'changes_requested' && item.returnedByRole === 'admin')
 
-function reviewRoutes(type, read, decisions) {
+function reviewRoutes(type, read, decisions, announce) {
   const router = Router()
   const body = z.strictObject({ decision: z.enum(decisions), ...decisionFields })
   const sent = async id => {
@@ -31,7 +31,9 @@ function reviewRoutes(type, read, decisions) {
   }))
   router.post('/:id/decision', validate(body), handle(async (req, res) => {
     const { decision: action, ...rest } = req.body
-    res.json(await transition({ type, id: req.params.id, action, actor: req.auth.user, ...rest }))
+    const result = await transition({ type, id: req.params.id, action, actor: req.auth.user, ...rest })
+    await announce(type, result, req.auth.user)
+    res.json(result)
   }))
   router.post('/:id/comments', postComment(type, sent))
   if (type === 'record') {
@@ -44,5 +46,6 @@ function reviewRoutes(type, read, decisions) {
   return router
 }
 
-export const entryReviewRoutes = () => reviewRoutes('plant', getPlant, ['approve', 'request_changes', 'reject'])
-export const recordReviewRoutes = () => reviewRoutes('record', getRecord, ['approve', 'flag'])
+export const entryReviewRoutes = announce =>
+  reviewRoutes('plant', getPlant, ['approve', 'request_changes', 'reject'], announce)
+export const recordReviewRoutes = announce => reviewRoutes('record', getRecord, ['approve', 'flag'], announce)

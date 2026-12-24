@@ -35,6 +35,8 @@ export function buildConfig(env) {
     portalRefreshTtlMs: duration(env.JWT_PORTAL_REFRESH_TTL || '7d', 'JWT_PORTAL_REFRESH_TTL'),
     // Failed attempts allowed in each window.
     rateLimits: { windowMs: 15 * 60_000, perEmail: 10, perIp: 30 },
+    // Emails an Admin may send again in a minute, to stay inside a free mail plan.
+    retriesPerMinute: 10,
     // Where the staff portal is, for the links in emails.
     portalUrl: (env.PORTAL_URL || 'http://localhost:5173').replace(/\/+$/, ''),
     smtp: {

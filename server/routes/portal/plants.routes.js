@@ -60,7 +60,7 @@ const step = z.strictObject({
 })
 const credit = z.strictObject({ imageCredit: short.optional(), imageLicense: short.optional() })
 
-export function plantRoutes(settings) {
+export function plantRoutes(settings, announce) {
   const router = Router()
 
   router.get('/', validateQuery(list), handle(async (req, res) => {
@@ -79,7 +79,9 @@ export function plantRoutes(settings) {
     res.json(await updatePlant(req.auth.user, req.params.id, req.body))
   }))
   router.post('/:id/transitions', validate(step), handle(async (req, res) => {
-    res.json(await transition({ type: 'plant', id: req.params.id, actor: req.auth.user, ...req.body }))
+    const result = await transition({ type: 'plant', id: req.params.id, actor: req.auth.user, ...req.body })
+    await announce('plant', result, req.auth.user)
+    res.json(result)
   }))
   router.post('/:id/comments', postComment('plant', getPlant))
   router.post('/:id/image', receiveFile('image', settings), handle(async (req, res) => {
