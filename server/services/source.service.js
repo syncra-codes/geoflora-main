@@ -52,7 +52,7 @@ const SORTS = {
   year: { year: -1, _id: -1 },
 }
 
-export async function listSources({ q, type, checkStatus, sort, page, limit }) {
+export async function listSources({ q, type, checkStatus, sort = 'updated', page, limit }) {
   const text = q && new RegExp(escapeRegex(q), 'i')
   const filter = {
     ...(text && { $or: [{ title: text }, { author: text }] }),
