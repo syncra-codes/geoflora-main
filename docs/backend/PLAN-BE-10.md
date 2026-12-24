@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-10`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md)
 > - **Suggested Branch:** `test/backend/api-test-suite`
-> - **Status:** Planned
+> - **Status:** Automated tests implemented (see §8); the runbook through the screens waits for BE-11
 
 ---
 
@@ -70,10 +70,27 @@ Run this full end-to-end check locally against **local MongoDB + local Express A
 6. **Rollback flow:** Admin rolls back to `v1.0.0` with reason → confirm Public Website and Mobile sync revert cleanly while `v1.1.0` remains in version history.
 
 ## 6. Open Decisions
-- Whether to add automated backend tests to GitHub Actions CI immediately after `BE-01` or in `BE-10`.
+- None. The server tests run in CI from `BE-10`.
 
 ## 7. Acceptance Criteria & Verification
 - `npm test --prefix server` passes cleanly from a fresh `geoflora_test` database with zero manual setup beyond starting local MongoDB.
 - Every route group has at least one smoke test file.
 - All Stage 2 security, workflow, release-isolation, exact-location, uploader-anonymity, and GridFS media assertions pass.
 - Multi-client local runbook executes cleanly end-to-end across public website, staff portal, and mobile API clients.
+
+## 8. As Built
+Each module brought its own tests, so the files are named by module instead of the §2 sketch, and the shared helpers are in `tests/setup/`.
+
+| Command | Runs |
+| --- | --- |
+| `npm test --prefix server` | Everything |
+| `npm run test:smoke --prefix server` | `tests/smoke/`: one file or more for each route group |
+| `npm run test:rules --prefix server` | `tests/rules/`: workflow, release, media, access and limit rules |
+
+Added here:
+- `rules/route-access.test.js` reads the routes from Express and checks all of them: no sign-in, the wrong role, an app user on staff routes, staff on app routes, and a read-only account on every change. A new route that skips a check fails it. The routes open to anyone are a list in the test.
+- `rules/runbook.test.js` follows §5 through the API: write, review, publish, read on the website and the app, send a sighting, publish it, roll back. It checks that nothing open to anyone names a person.
+- Sign-in limits behind a proxy (`TRUST_PROXY`).
+- CI job `server-tests`, with a MongoDB service container.
+
+**Still to do:** §5 by hand through the staff portal and website, after `BE-11` connects the screens.
