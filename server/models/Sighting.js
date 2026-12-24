@@ -19,6 +19,8 @@ const sightingSchema = new mongoose.Schema(
     imageFileId: ref('media.files', { required: true }),
     thumbFileId: ref('media.files', { required: true }),
     submitterNote: text,
+    // The phone's own id for the sending, so a retry is not saved twice.
+    clientRef: String,
     status: {
       type: String,
       enum: ['submitted', 'returned', 'in_verifier_review', 'approved', 'kept_unverified', 'rejected'],
@@ -40,6 +42,7 @@ const sightingSchema = new mongoose.Schema(
 sightingSchema.index({ location: '2dsphere' })
 sightingSchema.index({ status: 1, createdAt: -1 })
 sightingSchema.index({ userId: 1, createdAt: -1 })
+sightingSchema.index({ userId: 1, clientRef: 1 }, { unique: true, partialFilterExpression: { clientRef: { $type: 'string' } } })
 sightingSchema.plugin(locatedInProvince)
 
 export const Sighting = mongoose.model('Sighting', sightingSchema)

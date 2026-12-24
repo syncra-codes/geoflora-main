@@ -11,7 +11,7 @@ const live = () => ({ revokedAt: null, expiresAt: { $gt: new Date() } })
 export const canSignIn = (user, tokenVersion) =>
   user?.status === 'active' && !user.mustChangePassword && user.tokenVersion === tokenVersion
 
-export async function startSession(user, label, settings) {
+export async function startSession(user, label, settings, lifetimeMs = settings.portalRefreshTtlMs) {
   const _id = new mongoose.Types.ObjectId()
   const refreshToken = newRefreshToken(_id)
   const session = await Session.create({
@@ -21,7 +21,7 @@ export async function startSession(user, label, settings) {
     tokenVersion: user.tokenVersion,
     label,
     // Fixed at sign-in: refreshing does not make a session last longer.
-    expiresAt: new Date(Date.now() + settings.portalRefreshTtlMs),
+    expiresAt: new Date(Date.now() + lifetimeMs),
   })
   return { session, refreshToken }
 }

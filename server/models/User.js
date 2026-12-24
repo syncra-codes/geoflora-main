@@ -24,6 +24,8 @@ const userSchema = new mongoose.Schema(
     mustChangePassword: { type: Boolean, default: false },
     tokenVersion: { type: Number, default: 0 },
     lastLoginAt: Date,
+    // An app account's pseudonym on its sightings.
+    submitterCode: String,
   },
   { timestamps: true }
 )

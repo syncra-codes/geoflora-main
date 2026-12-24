@@ -107,6 +107,10 @@ export function authController(settings) {
       const rotated = await rotateSession(req.cookies[COOKIE], settings)
       // The cookie stays: another tab may already hold the newer one.
       if (!rotated) throw unauthenticated()
+      if (!STAFF_ROLES.includes(rotated.user.role)) {
+        await revokeById(rotated.session._id)
+        throw unauthenticated()
+      }
       sendSignedIn(res, rotated.user, rotated.session, rotated.refreshToken)
     }),
 
