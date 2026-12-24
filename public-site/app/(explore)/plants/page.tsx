@@ -6,10 +6,17 @@ import { supportedPlantCount } from "../../landing-content";
 import { ExploreFrame, ExploreHeading } from "../explore-frame";
 import { philMedicUrl, previewPlants } from "../preview-data";
 import { CatalogBrowser } from "./catalog-browser";
+import { LiveCatalog } from "./live-catalog";
+import { apiMode } from "../../public-api";
 
-export const metadata: Metadata = { title: "Plant catalog preview | GeoFlora" };
+export const metadata: Metadata = { title: apiMode ? "Plant catalog | GeoFlora" : "Plant catalog preview | GeoFlora" };
 
 export default function PlantsPage() {
+  if (apiMode) return <ExploreFrame>
+    <ExploreHeading title="Plant catalog.">Published plants, with their sources and safety information.</ExploreHeading>
+    <LiveCatalog />
+    <Link className="text-link" href="/map">Open the distribution map <ArrowUpRight size={17} aria-hidden="true" /></Link>
+  </ExploreFrame>;
   return <ExploreFrame>
     <ExploreHeading title="Plant catalog.">Explore two featured plants and their documented records in Luzon. The reviewed catalog of {supportedPlantCount} species is awaiting publication.</ExploreHeading>
     <CatalogBrowser entries={previewPlants.map((plant) => ({

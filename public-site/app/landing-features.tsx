@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { supportedPlantCount } from "./landing-content";
+import { apiMode } from "./public-api";
 import { CatalogPreview } from "./catalog-preview";
 import { LuzonMap } from "./luzon-map";
 
@@ -28,7 +29,7 @@ export function Features() {
           <div className="feature-story-copy">
             <p className="section-label">Province-level records</p>
             <h3>Luzon distribution map</h3>
-            <p>Explore public records for two featured plants. Select a Luzon province to see sources and observation years.</p>
+            <p>{apiMode ? "Explore the published records. Select a Luzon province to see sources and observation years." : "Explore public records for two featured plants. Select a Luzon province to see sources and observation years."}</p>
           </div>
           <LuzonMap />
         </article>
