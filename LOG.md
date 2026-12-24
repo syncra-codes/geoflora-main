@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect the GIS workspace (BE-11 F3b)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f3b`
+* **Summary:** In API mode the GIS workspace lists plants and their records, places a record on a new province map, and takes it through submit and Admin review. Record fields can now be cleared.
+* **Files:** `client/src/`, `client/scripts/`, `client/tests/`, `server/routes/portal/records.routes.js`, `server/services/record.service.js`, `server/tests/smoke/portal-records.test.js`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 55 client tests, the 19 map record server tests, lint, web build and integrity check. In a browser against a throwaway database: list, add a record, a point at sea refused, submit, click the map, save, remove, review and send to the Verifier.
+* **Scope:** Imports stay unconnected until F4b.
+
 ### 2026-12-24 PHT — Note the public pages that are out of reach
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

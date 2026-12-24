@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1, F2a, F2b and F3a built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a`); the rest of F3, then F4–F5, planned
+> - **Status:** F1, F2a, F2b, F3a and F3b built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a`, `-f3b`); the rest of F3, then F4–F5, planned
 
 ---
 
@@ -161,6 +161,14 @@ F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GI
 - A map record shows on the GIS tab, but its Open button stays off until the GIS workspace is connected.
 - Preview mode keeps the old queue and its `oleander` and `gis` routes.
 - Not shown yet: taking a decision back within the ten seconds the server allows (decision 18).
+
+### F3b as built
+
+- `/admin/gis` lists plants with their record and province counts; `/admin/gis/:plantId` shows the records on a map and in a table. A record is added, edited, submitted and removed in one dialog.
+- The map is drawn from the province outlines with no map library (`components/LuzonMap.jsx`). A click sets the exact point, or it is typed; the province comes from the point.
+- `/admin/review/record/:id` is the Admin's review of a map record, and the queue's GIS tab opens it.
+- The record routes now take `null` to clear the year, the uncertainty or the confidence.
+- The two import screens say they are not connected yet, until F4b.
 
 ---
 
