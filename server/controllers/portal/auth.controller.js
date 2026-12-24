@@ -1,18 +1,15 @@
 // /api/portal/auth: sign-in, sessions and passwords for staff.
-import { bearerToken, unauthenticated } from '../../middleware/auth.middleware.js'
-import { AppError } from '../../middleware/error.middleware.js'
+import { MEDIA_COOKIE, bearerToken, unauthenticated } from '../../middleware/auth.middleware.js'
+import { AppError, handle } from '../../middleware/error.middleware.js'
 import { User } from '../../models/index.js'
 import { STAFF_ROLES } from '../../models/shared.js'
 import { hashPassword, passwordMatches } from '../../services/passwords.js'
 import {
   listSessions, revokeById, revokeByToken, revokeSessions, rotateSession, startSession,
 } from '../../services/sessions.js'
-import { readToken, signAccessToken, signSetupToken } from '../../services/tokens.js'
+import { readToken, signAccessToken, signMediaToken, signSetupToken } from '../../services/tokens.js'
 
 const COOKIE = 'gf_refresh'
-
-// Express 4 does not catch a rejected promise by itself.
-const handle = handler => (req, res, next) => handler(req, res, next).catch(next)
 
 const invalidCredentials = () => new AppError(401, 'INVALID_CREDENTIALS', 'The email or password is incorrect.')
 
@@ -42,10 +39,14 @@ export function authController(settings) {
     secure: settings.nodeEnv === 'production',
     path: '/api/portal/auth',
   }
+  // Read-only, and sent to files alone, so private pictures load in <img> tags.
+  const mediaCookie = { ...cookie, path: '/api/media' }
 
   function sendSignedIn(res, user, session, refreshToken) {
     const accessToken = signAccessToken(user, session._id, settings)
     res.cookie(COOKIE, refreshToken, { ...cookie, expires: session.expiresAt })
+    res.cookie(MEDIA_COOKIE, signMediaToken(user, session._id, session.expiresAt, settings),
+      { ...mediaCookie, expires: session.expiresAt })
     res.json({
       accessToken,
       accessExpiresAt: new Date(readToken(accessToken, 'portal', settings).exp * 1000),
@@ -112,6 +113,7 @@ export function authController(settings) {
       const claims = readToken(bearerToken(req), 'portal', settings)
       if (claims) await revokeById(claims.sid)
       res.clearCookie(COOKIE, cookie)
+      res.clearCookie(MEDIA_COOKIE, mediaCookie)
       res.status(204).end()
     }),
 

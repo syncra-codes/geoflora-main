@@ -5,6 +5,7 @@ import express from 'express'
 import helmet from 'helmet'
 import { config } from './config/index.js'
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js'
+import { mediaRoutes } from './routes/media.routes.js'
 import { portalRoutes } from './routes/portal/index.js'
 
 export function createApp(settings) {
@@ -22,6 +23,7 @@ export function createApp(settings) {
   })
 
   app.use('/api/portal', portalRoutes(settings))
+  app.use('/api/media', mediaRoutes(settings))
 
   app.use(notFoundHandler)
   app.use(errorHandler)
