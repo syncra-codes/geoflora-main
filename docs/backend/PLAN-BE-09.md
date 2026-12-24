@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-09`
 > - **Dependencies:** §2 media: [PLAN-BE-01](PLAN-BE-01.md), [PLAN-BE-03](PLAN-BE-03.md). §3 email: [PLAN-BE-04](PLAN-BE-04.md)
 > - **Suggested Branches:** `feat/backend/media` (built before BE-05), then `feat/backend/email`
-> - **Status:** Planned
+> - **Status:** §2 media implemented; §3 email planned
 
 ---
 
@@ -36,6 +36,16 @@ Implement two supporting infrastructure services:
   - **Vercel Stage B note:** Using a `/api/:path*` proxy rewrite in `vercel.json` keeps `<img src="/api/media/:fileId">` same-origin on Vercel so `HttpOnly` auth cookies work automatically for `restricted` draft/pending images.
   - Stream bytes with `Content-Type: image/webp`, `ETag`, `Cache-Control` (`public, max-age=31536000, immutable` for public snapshots; `private, no-store` for restricted), and `X-Content-Type-Options: nosniff`. Never emit `uploadedBy` or user info in headers.
 - **Storage interface boundary:** Abstract `saveImage()`, `getImageStream()`, `reconcilePublicVisibility()`, and `deleteImage()` behind `media.service.js` so swapping MongoDB GridFS for S3/R2/Cloudinary post-capstone requires zero controller changes.
+
+### As Built (§2)
+
+- `media.service.js` has `saveImage`, `saveEvidence`, `findFile`, `openFile`, `canView`, `reconcilePublicVisibility` and `deleteImage`. Uploading itself has no route yet: BE-06 and BE-07 put `receiveFile(field, config)` and `readGps` on theirs.
+- The type is taken from the file's first bytes. Pictures over 50 million pixels are refused, and a photo is turned upright before its details are dropped.
+- Both sizes are encoded before either is stored.
+- Staff see private files with their Bearer token or with the `gf_media` cookie, a read-only token that is sent only to `/api/media` and ends with the session. The refresh cookie keeps its narrower path.
+- Every refusal is `404`, so a private file looks the same as a missing one.
+- A file held by any release cannot be deleted (`409 FILE_IN_RELEASE`). This reads `snapshot.imageFileId` and `snapshot.thumbFileId`, so BE-05 snapshots must keep those names.
+- App users reading their own private photo needs the mobile token from BE-07.
 
 ## 3. Email Notification Service (`server/services/email.service.js`)
 - **Transport:** `nodemailer` configured purely from `.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`).

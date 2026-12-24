@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Add BE-09 media storage
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/media`
+* **Summary:** Stores images in MongoDB GridFS as metadata-free WebP in two sizes, keeps PDF evidence for credential requests, reads where a photo was taken before stripping it, and serves files from `GET /api/media/:fileId`. Unpublished files open only for signed-in people who may see them.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 239 server tests on Node 22 and 24. In a browser on the local server, a private picture loaded while signed in and was blocked after sign-out.
+* **Scope:** No screen uploads yet; the upload routes come with BE-06 and BE-07. Adds `exifr`.
+
 ### 2026-12-24 PHT — Add BE-04 review workflow and audit log
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
