@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect the Admin review queue (BE-11 F3a)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f3a`
+* **Summary:** In API mode the Review Queue lists what is waiting, and a catalog entry can be read, commented on, sent to the Verifier or returned with notes. Entry history now says "Sent to the Verifier" for the Admin's approval.
+* **Files:** `client/src/`, `client/tests/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 50 client tests, lint, web build and integrity check. In a browser against a throwaway database: both queue tabs, an entry blocked by a flawed source, a comment, return with notes, send to the Verifier, read-only access, phone width, the editor's link and the preview queue. Server code is unchanged.
+* **Scope:** Map record review, the GIS workspace, sighting triage and the Verifier screens are still to connect.
+
 ### 2026-12-24 PHT — Connect the catalog list and plant editor (BE-11 F2b)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

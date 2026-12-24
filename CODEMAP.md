@@ -137,7 +137,9 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **services/auth.service.js** — Signed-in state: restore, sign-in, first-time password, sign-out and session expiry
 - **services/access.js** — Which role may open each screen, and which access screen explains a failure
 - **services/sources.service.js**, **services/warnings.service.js** — The sources library and the shared warning texts, over the API
-- **services/plants.service.js** — Catalog entries over the API: the list, the editor's draft shape, readiness, saving, submitting and pictures
+- **services/plants.service.js** — Catalog entries over the API: the list, the editor's draft shape, readiness, saving, submitting, pictures and the wording of history steps
+- **services/reviews.service.js** — The Admin's review queue and decisions on catalog entries, over the API
+- **pages/admin-workflow/ReviewQueueLive.jsx**, **pages/admin-workflow/ReviewRecordLive.jsx** — `/admin/review` and `/admin/review/plant/:id` in API mode; `Review.jsx` stays the preview version
 - **utils/useLoad.js** — Loads a screen's data and gives its loading, error and reload states
 - **pages/sources/SourcesLibraryLive.jsx**, **pages/sources/SharedTextsLive.jsx** — `/admin/sources` and `/admin/texts` in API mode; `SourcesLibrary.jsx` and `SharedTexts.jsx` stay the preview versions, and `TemplateForm.jsx` is the dialog both use
 - **pages/CatalogLive.jsx**, **pages/plant-editor/PlantEditorLive.jsx**, **pages/plant-editor/SourcePickerLive.jsx** — `/catalog`, `/catalog/new` and `/catalog/:id/edit` in API mode

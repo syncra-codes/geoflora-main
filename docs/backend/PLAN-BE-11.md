@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1, F2a and F2b built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`); F3–F5 planned
+> - **Status:** F1, F2a, F2b and F3a built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a`); the rest of F3, then F4–F5, planned
 
 ---
 
@@ -150,6 +150,17 @@ F2 is split: **F2a** is the Sources Library and Shared app texts, which the plan
 - Readiness is worked out in the browser with the server's rules, and a client test compares the two.
 - A plant with the Verifier, and any plant for a read-only account, cannot be edited.
 - Still without a screen: posting a comment from the editor and removing a picture. The Admin decisions (send to the Verifier, return with notes) belong to the review queue in F3.
+
+### F3a as built
+
+F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GIS workspace, sighting triage, review notifications and the Verifier screens are still to connect.
+
+- `/admin/review` lists the server's queue on both tabs, searched, filtered, sorted and paged, ten to a page. "Waiting" counts the days since the entry reached the Admin.
+- `/admin/review/plant/:id` shows the entry with its sources, history and comments. The Admin ticks the four checks and sends it to the Verifier, or returns it with notes, and can comment. A read-only account only reads.
+- The editor links to this screen while an entry waits for the Admin. Both history lists call the Admin's approval "Sent to the Verifier".
+- A map record shows on the GIS tab, but its Open button stays off until the GIS workspace is connected.
+- Preview mode keeps the old queue and its `oleander` and `gis` routes.
+- Not shown yet: taking a decision back within the ten seconds the server allows (decision 18).
 
 ---
 
