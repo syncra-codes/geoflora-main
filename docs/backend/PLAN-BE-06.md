@@ -26,7 +26,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - `POST /api/portal/admin/plants/:id/image` — upload/replace cover image (resized WebP + thumbnail stored in MongoDB GridFS via `BE-09`).
 
 ### 2.3 Sources Library & Shared Warning Templates
-- `GET /api/portal/admin/sources` / `POST` / `GET /:id` / `PATCH /:id`
+- `GET /api/portal/admin/sources` / `POST` / `GET /:id` / `PATCH /:id`. The list takes `q`, `type`, `checkStatus`, `sort` (`updated` by default, `added`, `title`, `year`), `page` and `limit`.
 - `POST /api/portal/admin/sources/:id/report-problem` — mark `checkStatus: 'problem_found'` with note (blocks linked items from handoff/publish).
 - `DELETE /api/portal/admin/sources/:id` — allowed only when referenced by zero plants/records (`409 SOURCE_IN_USE` otherwise).
 - `GET /api/portal/admin/sources/:id/usage` — where the source is linked. List rows include the usage count.

@@ -1,0 +1,48 @@
+// The sources library, over the API.
+const PATH = '/portal/admin/sources'
+const STATUS = { unchecked: 'Unchecked', checked: 'Checked', problem_found: 'Problem found' }
+
+const counted = (total, word) => `${total} ${word}${total === 1 ? '' : 's'}`
+
+const row = ({ id, title, author = '', year, type, checkStatus, problemNote, usage }) => ({
+  id,
+  title,
+  author,
+  year: year ? String(year) : '',
+  type,
+  status: STATUS[checkStatus],
+  problem: problemNote,
+  usage: `${counted(usage.plants, 'plant')} · ${counted(usage.records, 'record')}`,
+  used: usage.plants + usage.records > 0,
+})
+
+// Only what the form holds; the dialog also carries the row's display text.
+const fields = ({ title, author, year, type }) => ({ title, author, year: year ? Number(year) : undefined, type })
+
+// The server's words, naming the field when it names one.
+export function errorText(error) {
+  const first = error.details?.[0]
+  return first?.message ? `${first.field}: ${first.message}` : error.message
+}
+
+export function createSources(api) {
+  const send = (path, method, body) => api.request(`${PATH}${path}`, { method, body })
+
+  return {
+    async list({ q = '', type = '', sort, page }) {
+      const params = new URLSearchParams()
+      if (q.trim()) params.set('q', q.trim())
+      if (type) params.set('type', type)
+      params.set('sort', sort)
+      params.set('page', page)
+      params.set('limit', 10)
+      const { data, meta } = await api.request(`${PATH}?${params}`)
+      return { rows: data.map(row), total: meta.total }
+    },
+    create: source => send('', 'POST', fields(source)),
+    update: (id, source) => send(`/${id}`, 'PATCH', fields(source)),
+    report: (id, note) => send(`/${id}/report-problem`, 'POST', { note }),
+    usage: id => api.request(`${PATH}/${id}/usage`),
+    remove: id => send(`/${id}`, 'DELETE'),
+  }
+}

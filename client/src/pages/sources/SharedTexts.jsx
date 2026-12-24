@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
 import { ActionDialog, Badge, Breadcrumb, PageTitle, Panel } from '../admin-workflow/workflowUi'
 import { warningTemplate } from '../plant-editor/oleander'
+import TemplateForm from './TemplateForm'
 import './library.css'
 import './texts.css'
 
@@ -20,37 +21,20 @@ function readTemplates() {
   } catch { return null }
 }
 
-function TemplateForm({ close, save }) {
-  const [error, setError] = useState('')
-  const [fields, setFields] = useState({ name: '', text: '', parts: '', severity: '' })
-  const props = name => ({ value: fields[name], onChange: e => setFields({ ...fields, [name]: e.target.value }) })
-  return <ActionDialog title="Add warning template" className="library-dialog text-entry" onClose={close}
-    confirm="Save template" error={error} onConfirm={() => {
-      const items = readTemplates()
-      const template = {
-        id: crypto.randomUUID(), name: fields.name.trim(), text: fields.text.trim(), type: 'Toxicity',
-        detail: [fields.parts, fields.severity].filter(Boolean).join(' · '), usage: '0 plants',
-      }
-      try {
-        if (!items) throw new Error()
-        const next = [template, ...items]
-        localStorage.setItem(key, JSON.stringify(next))
-        save(next)
-      } catch { setError('Template could not be saved. Check browser storage and try again.') }
-    }}>
-    <p>Create a reusable warning message for plant safety sections.</p>
-    <div className="library-fields">
-      <label className="staff-field">Template name *<input {...props('name')} required pattern=".*\S.*" data-initial-focus placeholder="Enter template name" /></label>
-      <label className="staff-field">Warning text *<input {...props('text')} required pattern=".*\S.*" placeholder="Enter the warning message shown to editors" /></label>
-      <label className="staff-field">Applies to *<select {...props('parts')} required>
-        <option value="">Select plant parts</option>
-        {['Whole plant', 'Leaf', 'Flower', 'Seed', 'Bark', 'Root', 'Stem'].map(part => <option key={part}>{part}</option>)}
-      </select></label>
-      <label className="staff-field">Severity<select {...props('severity')}><option value="">Select severity</option>
-        <option>Low</option><option>Moderate</option><option>High</option>
-      </select></label>
-    </div>
-  </ActionDialog>
+function saveTemplate(fields) {
+  const items = readTemplates()
+  const template = {
+    id: crypto.randomUUID(), name: fields.name.trim(), text: fields.text.trim(), type: 'Toxicity',
+    detail: [fields.parts, fields.severity].filter(Boolean).join(' · '), usage: '0 plants',
+  }
+  try {
+    if (!items) throw new Error()
+    const next = [template, ...items]
+    localStorage.setItem(key, JSON.stringify(next))
+    return next
+  } catch (cause) {
+    throw new Error('Template could not be saved. Check browser storage and try again.', { cause })
+  }
 }
 
 export default function SharedTexts() {
@@ -106,8 +90,8 @@ export default function SharedTexts() {
           {page + 1}<button className="staff-button" disabled={(page + 1) * 10 >= rows.length} onClick={() => setPage(page + 1)}>Next</button></div>
       </footer>
     </Panel>
-    {adding && <TemplateForm close={() => setAdding(false)} save={items => {
-      setTemplates(items)
+    {adding && <TemplateForm close={() => setAdding(false)} submit={fields => {
+      setTemplates(saveTemplate(fields))
       clear()
       setAdding(false)
       setSaved(true)

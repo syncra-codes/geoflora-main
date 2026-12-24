@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1 built (`feat/web/backend-integration-f1`); F2–F5 planned
+> - **Status:** F1 and F2a built (`feat/web/backend-integration-f1`, `-f2a`); F2b–F5 planned
 
 ---
 
@@ -130,6 +130,17 @@ These stay API-only until someone asks for a screen:
 | **F4** | Publishing and rollback, accounts, oversight and activity log | BE-05, BE-06, BE-09 §3 |
 | **F4b** | Excel and occurrence imports | BE-08 |
 | **F5** | Public website: live map counts and plant catalog | BE-05 |
+
+---
+
+### F2a as built
+
+F2 is split: **F2a** is the Sources Library and Shared app texts, which the plant editor needs; **F2b** is the catalog list, the plant editor and images.
+
+- `/admin/sources` and `/admin/texts` have an API version of each screen; preview mode keeps the old one.
+- `GET admin/sources` gained `sort` (`added`, `title`, `year`; the default stays last updated), so the screen's sort choices work across pages.
+- Shared texts has no usage or checked columns, because the server keeps neither. Its form writes toxicity warnings only, as the preview does, and now offers Fruit.
+- A source can be deleted only while nothing uses it. Marking one `checked` still has no screen.
 
 ---
 

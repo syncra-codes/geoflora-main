@@ -10,6 +10,9 @@ import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
 import AccountManagement from './pages/accounts/AccountManagement.jsx'
 import VerifierWorkflow from './pages/verifier/VerifierWorkflow.jsx'
 import SharedTexts from './pages/sources/SharedTexts'
+import SourcesLibraryLive from './pages/sources/SourcesLibraryLive'
+import SharedTextsLive from './pages/sources/SharedTextsLive'
+import { apiMode } from './services/index.js'
 
 function App() {
   return (
@@ -32,8 +35,8 @@ function App() {
           account="harry@example.test" workspace="/admin" headline={['A living catalog.', 'Carefully maintained.']} />} />
         <Route path="/catalog/oleander/edit" element={<PlantEditor key="edit" />} />
         <Route path="/catalog/oleander/revise" element={<PlantEditor key="revision" revision />} />
-        <Route path="/admin/sources" element={<SourcesLibrary />} />
-        <Route path="/admin/texts" element={<SharedTexts />} />
+        <Route path="/admin/sources" element={apiMode ? <SourcesLibraryLive /> : <SourcesLibrary />} />
+        <Route path="/admin/texts" element={apiMode ? <SharedTextsLive /> : <SharedTexts />} />
         <Route path="/admin/*" element={<AdminWorkflow />} />
         <Route path="/super-admin" element={<Navigate to="/super-admin/accounts" replace />} />
         <Route path="/super-admin/accounts/*" element={<AdminOversight />} />
