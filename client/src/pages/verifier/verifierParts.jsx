@@ -8,10 +8,11 @@ import { errorText } from '../../services/api.js'
 import { when } from '../admin-workflow/reviewText.js'
 
 /**
- * `kind` is 'entry' or 'record'. `choices` are the decisions besides approval, each
- * { decision, button, title, confirm, done, destructive }, and each needs a reason.
+ * `kind` is 'entry', 'record' or 'sighting'. `choices` are the decisions besides approval, each
+ * { decision, button, title, confirm, done, destructive, body }. One needs a reason unless it has a
+ * `body` that says what it does.
  */
-export function VerifierDecisions({ kind, id, name, actionable, readOnly, checkLabels, approve, choices, note, comments, reload }) {
+export function VerifierDecisions({ kind, id, name, actionable, readOnly, checkLabels, approve, choices, note, comments, reload, approveHelp }) {
   const navigate = useNavigate()
   const [checks, setChecks] = useState(() => checkLabels.map(() => false))
   const [modal, setModal] = useState(null)
@@ -27,7 +28,7 @@ export function VerifierDecisions({ kind, id, name, actionable, readOnly, checkL
     setBusy(true)
     setError('')
     try {
-      const fields = modal.decision === 'approve' ? { checks } : { reason }
+      const fields = modal.decision === 'approve' ? { checks } : modal.body ? {} : { reason }
       const result = await verification.decide(kind, id, modal.decision, fields)
       navigate(`/verification/outcome/${kind}/${id}`,
         { state: { reviewId: result.reviewId, undoUntil: result.undoUntil, title: modal.done, name, approved: modal.decision === 'approve' } })
@@ -90,12 +91,13 @@ export function VerifierDecisions({ kind, id, name, actionable, readOnly, checkL
       </Panel>
       {modal && <ActionDialog title={modal.title} confirm={modal.confirm} onClose={close} onConfirm={decide}
         error={error} destructive={modal.destructive} className="verifier-dialog"
-        disabled={busy || (modal.decision !== 'approve' && reason.trim().length < 10)}>
-        {modal.decision === 'approve' ? <p>All checks are complete. Verification does not publish; the Admin does that separately.</p>
-          : <><p>{name} goes back to the Admin with your reason.</p>
+        disabled={busy || (modal.decision !== 'approve' && !modal.body && reason.trim().length < (modal.minimum ?? 10))}>
+        {modal.decision === 'approve' ? <p>{approveHelp ?? 'All checks are complete. Verification does not publish; the Admin does that separately.'}</p>
+          : modal.body ? <p>{modal.body}</p>
+          : <><p>{modal.explain ?? `${name} goes back to the Admin with your reason.`}</p>
             <label className="staff-field">Reason *<textarea name="reason" autoComplete="off" data-initial-focus maxLength={500}
-              placeholder="Explain what the Admin should fix" value={reason} onChange={event => setReason(event.target.value)} /></label>
-            <p className="staff-caption">At least 10 characters · {reason.length} / 500</p></>}
+              placeholder={modal.placeholder ?? 'Explain what the Admin should fix'} value={reason} onChange={event => setReason(event.target.value)} /></label>
+            <p className="staff-caption">{modal.minimum === 1 ? 'Required' : 'At least 10 characters'} · {reason.length} / 500</p></>}
       </ActionDialog>}
     </aside>
   )

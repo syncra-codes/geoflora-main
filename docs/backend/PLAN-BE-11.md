@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1, F2a, F2b, F3a, F3b, F3c and F3d built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a`, `-f3b`, `-f3c`, `-f3d`); the rest of F3, then F4–F5, planned
+> - **Status:** F1, F2a, F2b and F3a–F3e built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3e`); the rest of F3, then F4–F5, planned
 
 ---
 
@@ -181,6 +181,12 @@ F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GI
 - `/verification`, its queues and `/verification/entry/:id` are connected. The other Verifier screens say they are not connected yet.
 - A decision shows the outcome page with **Undo** for the ten seconds the server allows. Reloading that page loses the undo; the decision stays in Review History.
 - Entry review shows every filled field, its cited sources and which sections changed since the last decision.
+
+### F3e as built
+
+- `/verification/record/:id` and `/verification/sightings` (queue, review, verified counts) are connected.
+- Record review shows the point on the Luzon outline, the source and any possible duplicates of the same plant.
+- A sighting is compared with its matched catalog entry. Approval needs three checks; keeping it unverified needs no reason; rejecting does.
 
 ---
 

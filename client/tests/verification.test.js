@@ -75,3 +75,22 @@ test('sends each decision to the right kind of item, and takes one back', async 
     { method: 'POST', url: '/api/portal/verifier/records/r1/comments', body: { body: 'Checked against the dataset.' } },
   ])
 })
+
+test('lists sightings waiting for the Verifier and decides on one', async () => {
+  const { verification, calls } = setup({
+    data: [{
+      id: 's1', reportedPlantName: 'Lagundi', matchedPlant: { id: 'p1', name: 'Lagundi' }, province: { name: 'Bataan' },
+      status: 'in_verifier_review', submitter: 'User 0142', dateSeen: '2026-12-01T02:00:00Z',
+    }],
+    meta: { total: 1 },
+  })
+
+  const { rows } = await verification.sightings({ q: ' lag ', page: 1 })
+  await verification.decide('sighting', 's1', 'keep_unverified')
+  await verification.plantCounts('p1')
+
+  assert.equal(calls[0].url, '/api/portal/verifier/sightings?q=lag&status=in_verifier_review&page=1&limit=10')
+  assert.deepEqual(rows, [{ id: 's1', name: 'Lagundi', matched: 'Lagundi', province: 'Bataan', submitter: 'User 0142', seen: 'Dec 1, 2026' }])
+  assert.deepEqual(calls[1], { method: 'POST', url: '/api/portal/verifier/sightings/s1/decision', body: { decision: 'keep_unverified' } })
+  assert.equal(calls[2].url, '/api/portal/verifier/sightings/counts/p1')
+})
