@@ -187,6 +187,7 @@ describe('the delivery log', () => {
     const statuses = []
     for (let i = 0; i < 11; i += 1) statuses.push((await retry('0123456789abcdef01234567', 'otherAdmin')).status)
 
-    expect(statuses.at(-1)).toBe(429)
+    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(404))
+    expect(statuses[10]).toBe(429)
   })
 })

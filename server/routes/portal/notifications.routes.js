@@ -20,7 +20,7 @@ export function notificationRoutes(settings, mail) {
   router.get('/', validateQuery(list), handle(async (req, res) => {
     res.json(await listNotifications(req.filters))
   }))
-  router.post('/:id/retry', limitByUser(settings.rateLimits.retriesPerMinute), handle(async (req, res) => {
+  router.post('/:id/retry', limitByUser(settings.retriesPerMinute), handle(async (req, res) => {
     res.json(await mail.retry(req.params.id))
   }))
 
