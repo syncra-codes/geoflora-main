@@ -44,9 +44,8 @@ export async function makePlant(fields = {}) {
 }
 
 export async function makeRecord(fields = {}) {
-  const plant = await makePlant()
   return Record.create({
-    plantId: plant._id,
+    plantId: fields.plantId ?? (await makePlant())._id,
     location: POINT,
     sourceLabel: 'Herbarium sheet',
     sourceType: 'Manual',
@@ -57,13 +56,14 @@ export async function makeRecord(fields = {}) {
 }
 
 export async function makeSighting(fields = {}) {
-  const plant = await makePlant()
+  // Naming matchedPlantId, even as undefined, makes no plant of its own.
+  const matchedPlantId = 'matchedPlantId' in fields ? fields.matchedPlantId : (await makePlant())._id
   return Sighting.create({
     userId: newId(),
     submitterCode: 'User 0142',
     dateSeen: new Date('2026-12-01T02:00:00Z'),
     reportedPlantName: 'Halaman',
-    matchedPlantId: plant._id,
+    matchedPlantId,
     location: POINT,
     imageFileId: newId(),
     thumbFileId: newId(),
