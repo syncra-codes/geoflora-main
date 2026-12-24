@@ -4,7 +4,7 @@ const STATUS = { unchecked: 'Unchecked', checked: 'Checked', problem_found: 'Pro
 
 const counted = (total, word) => `${total} ${word}${total === 1 ? '' : 's'}`
 
-const row = ({ id, title, author = '', year, type, checkStatus, problemNote, usage }) => ({
+export const sourceRow = ({ id, title, author = '', year, type, checkStatus, problemNote, usage }) => ({
   id,
   title,
   author,
@@ -37,7 +37,7 @@ export function createSources(api) {
       params.set('page', page)
       params.set('limit', 10)
       const { data, meta } = await api.request(`${PATH}?${params}`)
-      return { rows: data.map(row), total: meta.total }
+      return { rows: data.map(sourceRow), total: meta.total }
     },
     async options({ q = '', type = '' }) {
       const params = new URLSearchParams()

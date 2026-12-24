@@ -128,9 +128,9 @@ function Sighting({ sighting, plant, reload }) {
             {!plant && <p>No catalog entry to compare with.</p>}
             {plant && <>
               {plant.imageUrl && <img className="staff-profile-image" src={plant.imageUrl} alt={claimed} />}
-              <Field label="Catalog entry">{[plant.tagalogName || plant.englishName, plant.scientificName].filter(Boolean).join(' · ')}</Field>
-              <Field label="Summary">{plant.summary}</Field>
-              <Field label="Habitat">{plant.habitat}</Field>
+              <Field label="Catalog entry">{[plant.name, plant.draft.scientific].filter(Boolean).join(' · ')}</Field>
+              <Field label="Summary">{plant.draft.summary}</Field>
+              <Field label="Habitat">{plant.draft.habitat}</Field>
             </>}
           </Panel>
           <Panel title="Location">

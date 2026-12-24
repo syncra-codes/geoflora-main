@@ -1,10 +1,35 @@
 // The Verifier's side of review, over the API: what waits, what each item holds and the decisions.
-import { toDraft } from './plants.service.js'
-import { sourceOption } from './sources.service.js'
+import { placeName } from './gis.service.js'
+import { STATUS, toDraft } from './plants.service.js'
+import { sourceOption, sourceRow } from './sources.service.js'
 
 const PATH = '/portal/verifier'
 const KINDS = { entry: 'entries', record: 'records', sighting: 'sightings' }
 const DAY = 24 * 60 * 60 * 1000
+
+// One catalog entry as the read-only screens show it.
+const toEntry = plant => ({
+  id: plant.id,
+  name: plant.tagalogName || plant.englishName,
+  status: plant.status,
+  returnedByRole: plant.returnedByRole,
+  draft: toDraft(plant),
+  sources: plant.sources.map(sourceOption),
+  imageUrl: plant.imageUrl,
+  changed: plant.changedSections ?? [],
+  reviews: plant.reviews,
+  comments: plant.comments,
+})
+
+// Search and paging for the lists, 20 rows at a time.
+function listQuery({ q = '', page, ...filters }) {
+  const params = new URLSearchParams()
+  if (q.trim()) params.set('q', q.trim())
+  for (const [name, value] of Object.entries(filters)) if (value) params.set(name, value)
+  params.set('page', page)
+  params.set('limit', 20)
+  return params
+}
 
 const date = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric' })
 
@@ -42,21 +67,7 @@ export function createVerification(api, { now = () => new Date() } = {}) {
         total: meta.total,
       }
     },
-    async entry(id) {
-      const plant = await api.request(`${PATH}/entries/${id}`)
-      return {
-        id: plant.id,
-        name: plant.tagalogName || plant.englishName,
-        status: plant.status,
-        returnedByRole: plant.returnedByRole,
-        draft: toDraft(plant),
-        sources: plant.sources.map(sourceOption),
-        imageUrl: plant.imageUrl,
-        changed: plant.changedSections,
-        reviews: plant.reviews,
-        comments: plant.comments,
-      }
-    },
+    entry: async id => toEntry(await api.request(`${PATH}/entries/${id}`)),
     record: id => api.request(`${PATH}/records/${id}`),
     async sightings({ q = '', page }) {
       const params = new URLSearchParams()
@@ -79,7 +90,60 @@ export function createVerification(api, { now = () => new Date() } = {}) {
     },
     sighting: id => api.request(`${PATH}/sightings/${id}`),
     // The catalog entry a sighting is compared with.
-    referencePlant: id => api.request(`${PATH}/reference/plants/${id}`),
+    referencePlant: async id => toEntry(await api.request(`${PATH}/reference/plants/${id}`)),
+    async referencePlants({ q, status, page }) {
+      const { data, meta } = await api.request(`${PATH}/reference/plants?${listQuery({ q, status, page })}`)
+      return {
+        rows: data.map(plant => ({
+          id: plant.id,
+          name: plant.tagalogName || plant.englishName,
+          scientific: plant.scientificName ?? '',
+          toxic: plant.isToxic === true,
+          sources: plant.sourceCount,
+          status: STATUS[plant.status],
+        })),
+        total: meta.total,
+      }
+    },
+    async locations({ q, page }) {
+      const { data, meta } = await api.request(`${PATH}/reference/locations?${listQuery({ q, page })}`)
+      return {
+        rows: data.map(record => ({
+          id: record.id,
+          place: placeName(record),
+          plant: record.plant?.tagalogName || record.plant?.englishName || 'Unknown plant',
+          province: record.province?.name ?? '',
+          source: record.sourceLabel ?? '',
+          status: record.status,
+        })),
+        total: meta.total,
+      }
+    },
+    async referenceSources({ q, page }) {
+      const { data, meta } = await api.request(`${PATH}/reference/sources?${listQuery({ q, page })}`)
+      return { rows: data.map(sourceRow), total: meta.total }
+    },
+    sourceUsage: id => api.request(`${PATH}/reference/sources/${id}/usage`),
+    async names({ status, page }) {
+      const { data, meta } = await api.request(`${PATH}/names?${listQuery({ status, page })}`)
+      return { rows: data, total: meta.total }
+    },
+    decideName: (id, { option, correctedName = '', reason, link = '' }) => post(`names/${id}/decision`, {
+      option, ...(correctedName.trim() && { correctedName: correctedName.trim() }),
+      reason: reason.trim(), ...(link.trim() && { link: link.trim() }),
+    }),
+    async history({ q, decision, page }) {
+      const { data, meta } = await api.request(`${PATH}/history?${listQuery({ q, decision, page })}`)
+      return { rows: data, total: meta.total }
+    },
+    // Every matching decision, not only the page on screen.
+    historyCsv({ q = '', decision }) {
+      const params = new URLSearchParams()
+      if (q.trim()) params.set('q', q.trim())
+      if (decision) params.set('decision', decision)
+      params.set('format', 'csv')
+      return api.request(`${PATH}/history?${params}`, { as: 'blob' })
+    },
     counts: async () => (await api.request(`${PATH}/sightings/counts`)).data,
     plantCounts: plantId => api.request(`${PATH}/sightings/counts/${plantId}`),
     duplicates: async id => (await api.request(`${PATH}/records/${id}/duplicates`)).data,

@@ -181,3 +181,18 @@ test('does not replace a password when the temporary one is wrong', async () => 
   await assert.rejects(auth.setPassword('a@b.test', 'wrong', 'My-own-pass-2'), { code: 'INVALID_CREDENTIALS' })
   assert.equal(calls.length, 1)
 })
+
+test('keeps the new session after changing the password', async () => {
+  const { auth, api, calls } = setup({
+    login: [signedIn('t1')],
+    'change-password': [signedIn('t2')],
+    sessions: [[200, { data: [] }]],
+  })
+
+  await auth.signIn('admin@geoflora.test', 'old-password')
+  await auth.changePassword('old-password', 'NewPassword-12')
+  await api.request('/portal/auth/sessions')
+
+  assert.deepEqual(calls[1].body, { currentPassword: 'old-password', newPassword: 'NewPassword-12' })
+  assert.equal(calls[2].token, 'Bearer t2')
+})

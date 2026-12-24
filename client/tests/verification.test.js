@@ -94,3 +94,41 @@ test('lists sightings waiting for the Verifier and decides on one', async () => 
   assert.deepEqual(calls[1], { method: 'POST', url: '/api/portal/verifier/sightings/s1/decision', body: { decision: 'keep_unverified' } })
   assert.equal(calls[2].url, '/api/portal/verifier/sightings/counts/p1')
 })
+
+test('reads names, records a decision and reads the history', async () => {
+  const { verification, calls } = setup({ data: [], meta: { total: 0 } })
+
+  await verification.names({ status: 'open', page: 1 })
+  await verification.decideName('n1', { option: 'corrected_spelling', correctedName: ' Lagundi ', reason: ' Typo ', link: '' })
+  await verification.history({ q: ' lag ', decision: 'approved', page: 2 })
+
+  assert.equal(calls[0].url, '/api/portal/verifier/names?status=open&page=1&limit=20')
+  assert.deepEqual(calls[1], {
+    method: 'POST', url: '/api/portal/verifier/names/n1/decision',
+    body: { option: 'corrected_spelling', correctedName: 'Lagundi', reason: 'Typo' },
+  })
+  assert.equal(calls[2].url, '/api/portal/verifier/history?q=lag&decision=approved&page=2&limit=20')
+})
+
+test('looks up plants and places without changing them', async () => {
+  const { verification, calls } = setup({
+    data: [{
+      id: 'r1', englishName: 'Five-leaved chaste tree', scientificName: 'Vitex negundo', isToxic: false,
+      sourceCount: 2, status: 'published', namedPlace: 'Plaza', municipality: 'Orani',
+      plant: { id: 'p1', englishName: 'Lagundi' }, province: { name: 'Bataan' }, sourceLabel: 'Field visit',
+    }],
+    meta: { total: 1 },
+  })
+
+  const plants = await verification.referencePlants({ q: ' lag ', page: 1 })
+  const places = await verification.locations({ q: '', page: 1 })
+
+  assert.equal(calls[0].url, '/api/portal/verifier/reference/plants?q=lag&page=1&limit=20')
+  assert.equal(calls[1].url, '/api/portal/verifier/reference/locations?page=1&limit=20')
+  assert.deepEqual(plants.rows[0], {
+    id: 'r1', name: 'Five-leaved chaste tree', scientific: 'Vitex negundo', toxic: false, sources: 2, status: 'Published',
+  })
+  assert.deepEqual(places.rows[0], {
+    id: 'r1', place: 'Plaza, Orani', plant: 'Lagundi', province: 'Bataan', source: 'Field visit', status: 'published',
+  })
+})
