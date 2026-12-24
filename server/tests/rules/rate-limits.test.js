@@ -41,6 +41,20 @@ test('does not count successful sign-ins', async () => {
   }
 })
 
+// Behind a proxy every request arrives from the proxy's address, so the forwarded one must count.
+test.each([
+  ['counts each caller apart behind a trusted proxy', 1, 401],
+  ['ignores a forwarded address when no proxy is trusted', 0, 429],
+])('%s', async (_name, trustProxy, third) => {
+  const app = authApp({ trustProxy, rateLimits: { windowMs: 60_000, perEmail: 100, perIp: 2 } })
+  const from = (address, n) => login(app, `proxy${trustProxy}-${n}@geoflora.test`).set('X-Forwarded-For', address)
+
+  await from('203.0.113.1', 1)
+  await from('203.0.113.1', 2)
+
+  expect((await from('203.0.113.2', 3)).status).toBe(third)
+})
+
 test.each(['refresh', 'setup-password'])('limits failed calls to %s', async path => {
   const app = limited({ perIp: 2 })
   const call = () => request(app).post(`/api/portal/auth/${path}`).send({})
