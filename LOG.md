@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect sighting triage and email delivery (BE-11 F3c)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f3c`
+* **Summary:** In API mode the Review Queue lists crowd sightings, triages them with a photo, map and plant match, and shows whether review emails were delivered.
+* **Files:** `client/src/`, `client/tests/triage.test.js`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 59 client tests, lint, web build and integrity check. In a browser against a throwaway database: match a plant, send a sighting to the Verifier, reject another, and send a failed email again.
+* **Scope:** No server change.
+
 ### 2026-12-24 PHT — Connect the GIS workspace (BE-11 F3b)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

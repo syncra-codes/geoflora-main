@@ -9,3 +9,7 @@ const notices = {
 export const statusNotice = status => notices[status]
 
 export const when = value => new Date(value).toLocaleString()
+
+export const sightingTone = {
+  submitted: 'warning', returned: 'warning', in_verifier_review: 'info', approved: 'success', kept_unverified: 'neutral', rejected: 'danger',
+}

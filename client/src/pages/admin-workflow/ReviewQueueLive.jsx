@@ -3,7 +3,8 @@ import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
 import { Badge, Breadcrumb, PageTitle } from './workflowUi'
-import { reviews } from '../../services/index.js'
+import SightingList from './SightingList'
+import { reviews, triage } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { STATUS } from '../../services/plants.service.js'
 import { useLoad } from '../../utils/useLoad.js'
@@ -24,23 +25,48 @@ export function ReviewStage({ stage }) {
   return <Badge tone={tones[stage]}>{STATUS[stage]}</Badge>
 }
 
+const views = {
+  catalog: ['Catalog', 'Check catalog entries before they go to a Verifier.'],
+  gis: ['GIS', 'Named-location records waiting on a review step.'],
+  sightings: ['Sightings', 'Photos sent from the app, to be sorted before a Verifier sees them.'],
+}
+
+// What waits on the Admin in each tab.
+const loadCounts = async () => {
+  const lists = await Promise.all([
+    reviews.queue({ view: 'catalog', sort: 'oldest', page: 1 }),
+    reviews.queue({ view: 'gis', sort: 'oldest', page: 1 }),
+    triage.list({ status: 'submitted', page: 1 }),
+  ])
+  return { catalog: lists[0].total, gis: lists[1].total, sightings: lists[2].total }
+}
+
 export default function ReviewQueueLive() {
   const [params, setParams] = useSearchParams()
-  const gis = params.get('view') === 'gis'
-  const view = gis ? 'gis' : 'catalog'
+  const view = Object.hasOwn(views, params.get('view')) ? params.get('view') : 'catalog'
+  const counts = useLoad(loadCounts).data
+
+  return (
+    <StaffShell area="Review Queue">
+      <Breadcrumb area="Review Queue" to="/admin/review" current={views[view][0]} />
+      <PageTitle title="Review Queue" description={views[view][1]}
+        action={<Link to="/admin/review/notification" className="staff-button">Email delivery</Link>} />
+      <div className="staff-segment workflow-tabs" role="group" aria-label="Review categories">
+        {Object.entries(views).map(([key, [label]]) => <button key={key} type="button" aria-pressed={view === key}
+          onClick={() => setParams(key === 'catalog' ? {} : { view: key })}>{label}{counts ? ` (${counts[key]})` : ''}</button>)}
+      </div>
+      {view === 'sightings' ? <SightingList /> : <EntryList key={view} view={view} />}
+    </StaffShell>
+  )
+}
+
+function EntryList({ view }) {
+  const gis = view === 'gis'
   const [filters, setFilters] = useState(defaults)
   const [page, setPage] = useState(1)
 
-  const load = useCallback(async () => {
-    const [list, other] = await Promise.all([
-      reviews.queue({ view, ...filters, page }),
-      // Only for the count on the other tab.
-      reviews.queue({ view: view === 'gis' ? 'catalog' : 'gis', sort: 'oldest', page: 1 }),
-    ])
-    return { ...list, view, other: other.total }
-  }, [view, filters, page])
-  const { data, error, reload } = useLoad(load)
-  const current = data?.view === view ? data : undefined
+  const load = useCallback(() => reviews.queue({ view, ...filters, page }), [view, filters, page])
+  const { data: current, error, reload } = useLoad(load)
   const rows = current?.rows ?? []
   const filtered = Boolean(filters.q.trim() || filters.stage)
 
@@ -48,11 +74,6 @@ export default function ReviewQueueLive() {
     setFilters(before => ({ ...before, ...next }))
     setPage(1)
   }
-  function show(next) {
-    change(defaults)
-    setParams(next === 'gis' ? { view: 'gis' } : {})
-  }
-  const count = tab => !data ? '' : ` (${data.view === tab ? data.total : data.other})`
   const headings = gis ? ['Plant / record', 'Named location', 'Stage', 'Source / submitted', 'Action']
     : ['Plant', 'Submitted on', 'Stage', 'Waiting', 'Action']
   const message = error ? ['Review records could not load', errorText(error)]
@@ -62,14 +83,6 @@ export default function ReviewQueueLive() {
           : ['Nothing waiting for review', 'Submitted entries appear here when they are ready for Admin review.']
 
   return (
-    <StaffShell area="Review Queue">
-      <Breadcrumb area="Review Queue" to="/admin/review" current={gis ? 'GIS' : 'Catalog'} />
-      <PageTitle title="Review Queue" description={gis ? 'Named-location records waiting on a review step.'
-        : 'Check catalog entries before they go to a Verifier.'} />
-      <div className="staff-segment workflow-tabs" role="group" aria-label="Review categories">
-        <button type="button" aria-pressed={!gis} onClick={() => show('catalog')}>Catalog{count('catalog')}</button>
-        <button type="button" aria-pressed={gis} onClick={() => show('gis')}>GIS{count('gis')}</button>
-      </div>
       <section className="staff-panel workflow-panel" aria-label="Review entries">
         <div className="workflow-filter-area">
           <h2 className="staff-panel-title">Search and filter</h2>
@@ -115,6 +128,5 @@ export default function ReviewQueueLive() {
           </div>
         </div>
       </section>
-    </StaffShell>
   )
 }

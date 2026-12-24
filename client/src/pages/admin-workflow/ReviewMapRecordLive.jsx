@@ -42,6 +42,8 @@ function Review({ record, onDecided, reload }) {
         action={record.plant && <Link to={`/admin/gis/${record.plant.id}`} className="staff-button">Open in the GIS workspace</Link>} />
       <div className="staff-panel workflow-live"><ReviewStage stage={record.status} /></div>
       {notice && <Notice tone={notice[0]} title={notice[1]}>{notice[2]}</Notice>}
+      {['in_verifier_review', 'changes_requested'].includes(record.status) &&
+        <div><Link to={`/admin/review/notification?target=${record.id}`}>See the emails about this</Link></div>}
       {readOnly && <Notice tone="danger" title="Read-only access">Your account can view this review but not decide or comment.</Notice>}
       {actionable && missing.length > 0 && <Notice tone="warning" title="Not ready for the Verifier">{missing.join(' ')} Return it with notes.</Notice>}
       <div className="workflow-columns workflow-review-columns">

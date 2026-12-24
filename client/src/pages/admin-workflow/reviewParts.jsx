@@ -7,8 +7,11 @@ import { when } from './reviewText.js'
 /**
  * The column beside a review: the four checks and the decision while it waits for the Admin, then
  * the comments. `onSend(checks)`, `onReturn(reason)` and `onComment(body)` call the server.
+ * With `onReject(reason)` the Admin can also turn it down for good.
  */
-export function AdminDecisions({ name, actionable, readOnly, checkLabels, ready, footnote, comments, onSend, onReturn, onComment, onDecided, reload }) {
+export function AdminDecisions({ name, actionable, readOnly, checkLabels, ready, footnote, comments, onSend, onReturn,
+  onReject, onComment, onDecided, reload,
+  returnHelp = 'The notes show to whoever edits it next, until it is resubmitted.' }) {
   const [checks, setChecks] = useState(() => checkLabels.map(() => false))
   const [modal, setModal] = useState(null)
   const [reason, setReason] = useState('')
@@ -57,6 +60,7 @@ export function AdminDecisions({ name, actionable, readOnly, checkLabels, ready,
           <div><button type="button" className="staff-button staff-primary" disabled={ticked !== checks.length || !ready}
             onClick={() => open('send')}>Approve and send to verifier</button></div>
           <div><button type="button" className="staff-button" onClick={() => open('return')}>Return with notes</button></div>
+          {onReject && <div><button type="button" className="staff-button staff-danger-text" onClick={() => open('reject')}>Reject</button></div>}
           <p className="staff-caption">{footnote}</p>
         </Panel>
       </>}
@@ -87,11 +91,19 @@ export function AdminDecisions({ name, actionable, readOnly, checkLabels, ready,
       {modal === 'return' && <ActionDialog title={`Return ${name} with notes`} confirm="Return with notes" onClose={close}
         error={error} disabled={busy || reason.trim().length < 10}
         onConfirm={() => decide(() => onReturn(reason), 'Returned with notes.')}>
-        <p>The notes show to whoever edits it next, until it is resubmitted.</p>
+        <p>{returnHelp}</p>
         <label className="staff-field">Notes *<textarea name="return-note" autoComplete="off" data-initial-focus
           placeholder="Say what needs to change." value={reason} onChange={event => setReason(event.target.value)}
           maxLength={500} required aria-describedby="return-minimum" /></label>
         <p id="return-minimum" className="staff-caption">At least 10 characters required.</p>
+      </ActionDialog>}
+      {modal === 'reject' && <ActionDialog title={`Reject ${name}?`} confirm="Reject" onClose={close}
+        error={error} disabled={busy || reason.trim().length < 10}
+        onConfirm={() => decide(() => onReject(reason), 'Rejected.')}>
+        <p>This is final. The reason stays with it for other staff.</p>
+        <label className="staff-field">Reason *<textarea name="reject-reason" autoComplete="off" data-initial-focus
+          value={reason} onChange={event => setReason(event.target.value)} maxLength={500} required aria-describedby="reject-minimum" /></label>
+        <p id="reject-minimum" className="staff-caption">At least 10 characters required.</p>
       </ActionDialog>}
     </aside>
   )
