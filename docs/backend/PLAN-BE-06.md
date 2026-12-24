@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-06`
 > - **Dependencies:** [PLAN-BE-03](PLAN-BE-03.md), [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-05](PLAN-BE-05.md), [PLAN-BE-09](PLAN-BE-09.md) §2 (media)
 > - **Suggested Branch:** `feat/backend/portal-api`
-> - **Status:** Implemented, except the notification list and retry (see §8)
+> - **Status:** Implemented (see §8)
 
 ---
 
@@ -97,7 +97,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 
 **Part 3, accounts and reference:** §2.5 accounts and credential requests; and from §3 `names`, `reference` and `changedSections[]`.
 
-**Still to build:** the notification list and retry (§2.6), with the rest of BE-09 §3.
+**Notifications (§2.6):** built with BE-09 §3.
 
 - Editing an approved or published plant or record sends it back to draft. Saving with nothing changed does not.
 - A source cannot be deleted once an entry, a record or any published version uses it.

@@ -24,6 +24,17 @@ export const limitPublic = perMinute => rateLimit({
     next(new AppError(429, 'TOO_MANY_REQUESTS', 'Too many requests. Wait a minute and try again.')),
 })
 
+// For signed-in actions that cost something each time.
+export const limitByUser = perMinute => rateLimit({
+  windowMs: 60_000,
+  limit: perMinute,
+  keyGenerator: req => String(req.auth.user._id),
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: (_req, _res, next) =>
+    next(new AppError(429, 'TOO_MANY_REQUESTS', 'Too many requests. Wait a minute and try again.')),
+})
+
 export const limitByAddress = ({ windowMs, perIp }) =>
   limiter(windowMs, perIp, req => ipKeyGenerator(req.ip))
 

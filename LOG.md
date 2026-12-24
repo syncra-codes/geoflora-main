@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Add BE-09 review emails and the delivery log
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/email-notifications`
+* **Summary:** Emails when an entry or map record is sent for review or comes back, held until a Verifier can no longer undo, plus a delivery log with retry for Admins.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 548 server tests on Node 22 and 24. A real server on a throwaway database sent over SMTP to a stand-in mail server: a failed email was retried, an undone decision sent nothing, and a queued one went out after a restart.
+* **Scope:** The notification screen still uses sample data (BE-11). No real mail provider was tried.
+
 ### 2026-12-24 PHT — Add BE-06 accounts, credential requests and reference routes
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

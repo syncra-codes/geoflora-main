@@ -76,8 +76,9 @@ function temporaryPassword() {
 
 function sendAccess(mail, { portalUrl }, user, password, reason) {
   const workspace = user.role === 'super_admin' ? 'admin' : 'verification'
-  return mail({
+  return mail.send({
     type: `account_${reason}`,
+    secret: true,
     to: user.email,
     subject: reason === 'invite' ? 'Your GeoFlora account' : 'Your GeoFlora password was reset',
     text: [

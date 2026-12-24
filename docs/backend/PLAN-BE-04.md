@@ -93,4 +93,4 @@ Verifier decisions on entries, records, sightings and name issues set `undoUntil
 - **For BE-05:** promotion is not on a timer. Call `promoteSettledSightings(actor)` before listing what waits for publishing, and leave out plants and records whose latest decision can still be undone.
 - **For BE-06:** add the transition routes, store `completeness` on every save with `catalogReadiness`, and refuse edits while `in_verifier_review`.
 - **No transaction:** the local MongoDB is a single server. Every check runs first, the status moves in one guarded write, then the review and log are added. A crash in between would leave a status change without its log; Atlas (Stage B) can wrap them in a transaction.
-- Name-issue decisions and their undo arrive with the names routes (BE-06), and emails with BE-09.
+- Name-issue decisions and their undo came with the names routes (BE-06), and review emails with BE-09 §3.
