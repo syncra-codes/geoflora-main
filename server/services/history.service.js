@@ -1,22 +1,24 @@
-// The Verifiers' past decisions on entries, records and sightings, and their CSV export.
-import { Plant, Record, Review, Sighting, User } from '../models/index.js'
+// The Verifiers' past decisions on entries, records, sightings and names, and their CSV export.
+import { NameIssue, Plant, Record, Review, Sighting, User } from '../models/index.js'
 import { labels } from './workflow.service.js'
 
-const TYPE_NAMES = { plant: 'Entry', record: 'Record', sighting: 'Sighting' }
+const TYPE_NAMES = { plant: 'Entry', record: 'Record', sighting: 'Sighting', nameIssue: 'Name' }
 
 async function itemNames(reviews) {
   const ids = type => reviews.filter(review => review.targetType === type).map(review => review.targetId)
-  const [plants, records, sightings] = await Promise.all([
+  const [plants, records, sightings, names] = await Promise.all([
     Plant.find({ _id: { $in: ids('plant') } }, 'englishName tagalogName'),
     Record.find({ _id: { $in: ids('record') } })
       .populate('plantId', 'englishName tagalogName').populate('provinceId', 'name'),
     Sighting.find({ _id: { $in: ids('sighting') } }, 'reportedPlantName provinceId').populate('provinceId', 'name'),
+    NameIssue.find({ _id: { $in: ids('nameIssue') } }, 'label'),
   ])
   const at = (name, province) => [name, province?.name].filter(Boolean).join(' / ')
   return new Map([
     ...plants.map(plant => [String(plant._id), labels.plant(plant)]),
     ...records.map(record => [String(record._id), at(record.plantId && labels.plant(record.plantId), record.provinceId)]),
     ...sightings.map(sighting => [String(sighting._id), at(sighting.reportedPlantName, sighting.provinceId)]),
+    ...names.map(issue => [String(issue._id), issue.label]),
   ])
 }
 

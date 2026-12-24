@@ -26,7 +26,8 @@ const verifierFilters = z.strictObject({
 })
 const historyFilters = z.strictObject({
   q: short.optional(),
-  decision: z.enum(['approved', 'changes_requested', 'rejected', 'flagged', 'kept_unverified']).optional(),
+  decision: z.enum(
+    ['approved', 'changes_requested', 'rejected', 'flagged', 'kept_unverified', 'name_decided', 'deferred']).optional(),
   format: z.enum(['json', 'csv']).default('json'),
   ...paging,
 })

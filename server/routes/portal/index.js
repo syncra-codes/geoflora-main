@@ -2,12 +2,15 @@
 import { Router } from 'express'
 import { requireAuth } from '../../middleware/auth.middleware.js'
 import { requireRole, requireWriteAccess } from '../../middleware/rbac.middleware.js'
+import { createMailer } from '../../services/email.service.js'
+import { accountRoutes, credentialRequestRoutes } from './accounts.routes.js'
 import { auditRoutes } from './audit.routes.js'
 import { authRoutes } from './auth.routes.js'
 import { decisionRoutes } from './decisions.routes.js'
 import { adminOverviewRoutes, verifierOverviewRoutes } from './overview.routes.js'
 import { plantRoutes } from './plants.routes.js'
 import { mapRoutes, recordRoutes } from './records.routes.js'
+import { nameRoutes, referenceRoutes } from './reference.routes.js'
 import { releaseRoutes } from './releases.routes.js'
 import { entryReviewRoutes, recordReviewRoutes } from './review.routes.js'
 import { adminSightingRoutes, verifierSightingRoutes } from './sightings.routes.js'
@@ -16,10 +19,13 @@ import { sourceRoutes, warningRoutes } from './sources.routes.js'
 export function portalRoutes(settings) {
   const portal = Router()
   const signedIn = requireAuth(settings)
+  const mail = createMailer(settings)
 
   const admin = Router()
   const verifier = Router()
 
+  admin.use('/accounts', accountRoutes(settings, mail))
+  admin.use('/credential-requests', credentialRequestRoutes(mail))
   admin.use('/audit-logs', auditRoutes())
   admin.use('/plants', plantRoutes(settings))
   admin.use('/sources', sourceRoutes())
@@ -32,10 +38,12 @@ export function portalRoutes(settings) {
   verifier.use('/entries', entryReviewRoutes())
   verifier.use('/records', recordReviewRoutes())
   verifier.use('/sightings', verifierSightingRoutes())
+  verifier.use('/names', nameRoutes())
+  verifier.use('/reference', referenceRoutes())
   verifier.use('/decisions', decisionRoutes())
   verifier.use(verifierOverviewRoutes())
 
-  portal.use('/auth', authRoutes(settings))
+  portal.use('/auth', authRoutes(settings, mail))
   // The UI's Admin is super_admin and its Verifier is admin.
   portal.use('/admin', signedIn, requireRole('super_admin'), requireWriteAccess, admin)
   portal.use('/verifier', signedIn, requireRole('admin'), requireWriteAccess, verifier)

@@ -3,9 +3,10 @@
 // is checked first, the status moves in one guarded write, then the review and log are added.
 import mongoose from 'mongoose'
 import { AppError } from '../middleware/error.middleware.js'
-import { Comment, Plant, Record, Review, Sighting, Source } from '../models/index.js'
+import { Comment, NameIssue, Plant, Record, Review, Sighting, Source } from '../models/index.js'
 import { buildAuditEntry, recordAudit } from './audit.service.js'
 import { catalogReadiness, recordReadiness } from './readiness.js'
+import { sectionHashes } from './sections.js'
 
 export const UNDO_WINDOW_MS = 10_000
 // Allowance for a slow network between the click and the request.
@@ -72,11 +73,12 @@ const steps = {
   },
 }
 
-const models = { plant: Plant, record: Record, sighting: Sighting }
+const models = { plant: Plant, record: Record, sighting: Sighting, nameIssue: NameIssue }
 export const labels = {
   plant: plant => plant.tagalogName || plant.englishName,
   record: record => `Record from ${record.sourceLabel ?? 'an unnamed source'}`,
   sighting: sighting => sighting.reportedPlantName,
+  nameIssue: issue => issue.label,
 }
 
 const invalidTransition = () => new AppError(409, 'INVALID_TRANSITION', 'This item cannot take that step now.')
@@ -170,6 +172,7 @@ export async function transition({ type, id, action, actor, checks, reason, comm
     previousStatus: from,
     newStatus: to,
     previousStageEnteredAt: item.stageEnteredAt,
+    sections: type === 'plant' && step.role === VERIFIER ? sectionHashes(item) : undefined,
     undoUntil: step.role === VERIFIER ? new Date(now.getTime() + UNDO_WINDOW_MS) : undefined,
   })
   const entry = buildAuditEntry({
@@ -209,8 +212,12 @@ export async function undoDecision({ actor, reviewId, now = new Date() }) {
   if (!claim.modifiedCount) throw conflict()
 
   const restored = { status: review.previousStatus }
-  if (targetType !== 'sighting') restored.stageEnteredAt = review.previousStageEnteredAt
+  if (['plant', 'record'].includes(targetType)) restored.stageEnteredAt = review.previousStageEnteredAt
   if (targetType === 'sighting') restored.$unset = { rejectionReason: 1, rejectedByRole: 1 }
+  if (targetType === 'nameIssue') {
+    if (review.previousDecision) restored.decision = review.previousDecision
+    else restored.$unset = { decision: 1 }
+  }
   const { matchedCount } = await models[targetType].updateOne(
     { _id: targetId, status: review.newStatus }, restored)
   if (!matchedCount) {

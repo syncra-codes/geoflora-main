@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-03`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md), [PLAN-BE-02](PLAN-BE-02.md)
 > - **Suggested Branch:** `feat/backend/auth-and-rbac`
-> - **Status:** Implemented (`2026-12-23`), except `credential-request` (moved to BE-09)
+> - **Status:** Implemented (`2026-12-23`); `credential-request` followed with BE-06
 
 ---
 

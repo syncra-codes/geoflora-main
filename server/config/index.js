@@ -35,6 +35,15 @@ export function buildConfig(env) {
     portalRefreshTtlMs: duration(env.JWT_PORTAL_REFRESH_TTL || '7d', 'JWT_PORTAL_REFRESH_TTL'),
     // Failed attempts allowed in each window.
     rateLimits: { windowMs: 15 * 60_000, perEmail: 10, perIp: 30 },
+    // Where the staff portal is, for the links in emails.
+    portalUrl: (env.PORTAL_URL || 'http://localhost:5173').replace(/\/+$/, ''),
+    smtp: {
+      host: env.SMTP_HOST,
+      port: Number(env.SMTP_PORT || 587),
+      user: env.SMTP_USER,
+      pass: env.SMTP_PASS,
+      from: env.SMTP_FROM || env.SMTP_USER,
+    },
     // Requests a minute from one address to the open endpoints.
     publicPerMinute: 300,
     mediaBucket: env.MEDIA_BUCKET_NAME || 'media',

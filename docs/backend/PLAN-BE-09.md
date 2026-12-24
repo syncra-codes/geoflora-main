@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-09`
 > - **Dependencies:** §2 media: [PLAN-BE-01](PLAN-BE-01.md), [PLAN-BE-03](PLAN-BE-03.md). §3 email: [PLAN-BE-04](PLAN-BE-04.md)
 > - **Suggested Branches:** `feat/backend/media` (built before BE-05), then `feat/backend/email`
-> - **Status:** §2 media implemented; §3 email planned
+> - **Status:** §2 media implemented; §3 partly implemented (account emails)
 
 ---
 
@@ -59,6 +59,12 @@ Implement two supporting infrastructure services:
 - **Delivery status tracking & retry:**
   - Minimal `notifications` / delivery log record: `{ id, type, recipientEmail, subject, status: 'queued' | 'sent' | 'failed', attempts, lastError, targetType, targetId, sentAt }`.
   - **Non-blocking rule:** Email failures must **never** roll back saved workflow decisions or account updates. Failed deliveries can be retried via `POST /api/portal/admin/notifications/:id/retry` without repeating the underlying review action.
+
+### As Built (§3, account emails)
+
+- `email.service.js` sends through SMTP when `SMTP_HOST` is set. Without it, development prints the message on the console and production marks it `failed`.
+- Built with BE-06: the invite, password reset, and credential request submitted and decided. Each is logged in `notifications` without its text.
+- Still to build: the review handoff emails, and the notification list and retry. A failed invite or reset is sent again by resetting the password, since the password is not kept.
 
 ## 4. Security & Edge Cases
 - Never store raw user filenames or accept SVG uploads (XSS vector).
