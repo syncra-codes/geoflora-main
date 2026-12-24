@@ -2,7 +2,7 @@
 
 > - **Master Plan:** [PLAN-BE-00](PLAN-BE-00.md)
 > - **Date:** `2026-12-23 PHT`
-> - **Status:** Planning list. Nothing here is built yet.
+> - **Status:** Planning list, written before the screens were connected. [PLAN-BE-11](PLAN-BE-11.md) records what has been built since; section 5 gives the state of the public website.
 > - **Scope:** `client/` and `public-site/` only. The mobile app is not in this repository.
 
 The screens exist, but the backend plan now requires things they cannot do. Two rules cause most of the gaps:
@@ -73,7 +73,17 @@ Only the two built-in plants have their own page today (D11).
 
 ---
 
-## 5. Suggested Order
+## 5. Public Website Status
+
+| # | State |
+| :---: | --- |
+| L7, D11 | Done in API mode (BE-11 F5) |
+| D10 | `/plants`, `/plants/view` and `/map` read the API; the home page still shows its two illustrated plants |
+| D12 | Not changed |
+
+---
+
+## 6. Suggested Order
 
 1. **L1, L2, L4, L5** before any real record is entered, since a record cannot be saved without a point.
 2. **D1–D3** with the catalog wiring (BE-11 phase F2).

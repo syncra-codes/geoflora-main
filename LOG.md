@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Public website reads the published catalog (BE-11 F5)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f5`
+* **Summary:** With `NEXT_PUBLIC_API_URL` set, the catalog, a new plant page and the maps show the published version, with one point per record. Without it the site is unchanged.
+* **Files:** `public-site/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 2 new tests, lint, type check, the web build without an API and the integrity check. In a browser against a throwaway database with one published version: the catalog, the plant page with its image, the atlas and the home map.
+* **Scope:** No server change. Nothing is deployed.
+
 ### 2026-12-24 PHT — Connect the spreadsheet and occurrence imports (BE-11 F3i)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1 to F4 and F4b built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3i`); F5 planned
+> - **Status:** F1 to F5 built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3i`, `-f5`); deploying the API is not part of this plan
 
 ---
 
@@ -212,6 +212,12 @@ F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GI
 - `/admin/gis/import` fetches GBIF and iNaturalist records for chosen plants; `/admin/gis/import/excel` uploads a spreadsheet. Both hold the rows until the Admin accepts or rejects them.
 - The batch is kept in the address, so a reload keeps the waiting rows. There is no list of past imports.
 - In API mode, addresses that only the preview has now go to the dashboard instead of showing sample data.
+
+### F5 as built
+
+- The public website reads the API only when built with `NEXT_PUBLIC_API_URL`. Without it, as on the deployed site today, nothing changes.
+- With it, `/plants`, `/plants/view?plant=<slug>` and the two maps show the published version. The map keeps its built-in outlines and draws one point per record.
+- The home page's two illustrated plants and its "40 species" wording are marketing text and were left as they are.
 
 ---
 
