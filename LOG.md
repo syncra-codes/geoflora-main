@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect the spreadsheet and occurrence imports (BE-11 F3i)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f3i`
+* **Summary:** In API mode the Admin imports occurrence records from a spreadsheet or from GBIF and iNaturalist, and accepts or rejects each row. Preview-only admin addresses no longer show sample data.
+* **Files:** `client/src/`, `client/tests/imports.test.js`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 73 client tests, lint, web build and integrity check. In a browser against a throwaway database: a CSV with ready, repeated, unknown, out-of-province and coordinate-less rows, and one real fetch for a single plant.
+* **Scope:** No server change.
+
 ### 2026-12-24 PHT — Connect accounts, the activity log and the Admin dashboard (BE-11 F3h)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
