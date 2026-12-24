@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Add the BE-08 occurrence fetch
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/occurrence-fetch`
+* **Summary:** An Admin can ask GBIF and iNaturalist for the chosen plants' occurrences in Luzon, and accept or reject each row. Accepted rows join the Admin review queue. No new packages.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 646 server tests on Node 22 and 24, with stand-ins for both services. A real run for Lagundi and Sambong took 12 s, staged 213 rows and put the 95 ready ones in the review queue; a second run flagged them as duplicates.
+* **Scope:** The import screen still shows sample data. GBIF's dataset title service was failing during the live check, so no real title was seen.
+
 ### 2026-12-24 PHT — Add the BE-08 spreadsheet import
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
