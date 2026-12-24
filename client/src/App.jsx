@@ -24,7 +24,7 @@ import ReviewMapRecordLive from './pages/admin-workflow/ReviewMapRecordLive.jsx'
 import ReviewSightingLive from './pages/admin-workflow/ReviewSightingLive.jsx'
 import DeliveryLogLive from './pages/admin-workflow/DeliveryLogLive.jsx'
 import { GisPlantLive, GisPlantsLive } from './pages/admin-workflow/GisWorkspaceLive.jsx'
-import NotConnected from './components/NotConnected.jsx'
+import { ExcelImportLive, OccurrenceImportLive } from './pages/admin-workflow/ImportLive.jsx'
 import { apiMode } from './services/index.js'
 
 function App() {
@@ -63,10 +63,10 @@ function App() {
           <Route path="/admin/review/notification" element={<DeliveryLogLive />} />
           <Route path="/admin/gis" element={<GisPlantsLive />} />
           <Route path="/admin/gis/:plantId" element={<GisPlantLive />} />
-          <Route path="/admin/gis/import" element={<NotConnected area="GIS" title="Import occurrence data" back="/admin/gis" />} />
-          <Route path="/admin/gis/import/excel" element={<NotConnected area="GIS" title="Excel bulk import" back="/admin/gis" />} />
+          <Route path="/admin/gis/import" element={<OccurrenceImportLive />} />
+          <Route path="/admin/gis/import/excel" element={<ExcelImportLive />} />
         </>}
-        <Route path="/admin/*" element={<AdminWorkflow />} />
+        <Route path="/admin/*" element={apiMode ? <Navigate to="/admin" replace /> : <AdminWorkflow />} />
         <Route path="/super-admin" element={<Navigate to="/super-admin/accounts" replace />} />
         <Route path="/super-admin/accounts/*" element={apiMode ? <AccountsLive role="super_admin" /> : <AdminOversight />} />
         <Route path="*" element={<Navigate to="/catalog" replace />} />

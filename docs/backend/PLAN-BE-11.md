@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1, F2a, F2b and F3a–F3h built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3h`); the rest of F3, then F4–F5, planned
+> - **Status:** F1 to F4 and F4b built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3i`); F5 planned
 
 ---
 
@@ -167,7 +167,7 @@ F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GI
 - The map is drawn from the province outlines with no map library (`components/LuzonMap.jsx`). A click sets the exact point, or it is typed; the province comes from the point.
 - `/admin/review/record/:id` is the Admin's review of a map record, and the queue's GIS tab opens it.
 - The record routes now take `null` to clear the year, the uncertainty or the confidence.
-- The two import screens say they are not connected yet, until F4b.
+- The two import screens were connected later, in F3i.
 
 ### F3c as built
 
@@ -206,6 +206,12 @@ F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GI
 - `/admin/accounts` manages Verifiers and `/super-admin/accounts` manages Admins, with the same screens. A credential request is decided on the account's page.
 - Both roles change their password and sign out other devices with the same panels.
 - The activity log filters by date and subject. There is no per-person filter yet.
+
+### F3i as built (phase F4b)
+
+- `/admin/gis/import` fetches GBIF and iNaturalist records for chosen plants; `/admin/gis/import/excel` uploads a spreadsheet. Both hold the rows until the Admin accepts or rejects them.
+- The batch is kept in the address, so a reload keeps the waiting rows. There is no list of past imports.
+- In API mode, addresses that only the preview has now go to the dashboard instead of showing sample data.
 
 ---
 
