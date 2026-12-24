@@ -12,6 +12,9 @@ out/
 *.local
 *.local.*
 
+# Data and passwords of `npm run local`
+.local-test/
+
 # Environment files
 .env
 .env.local

@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   turbopack: { root: path.resolve(process.cwd()) },
   poweredByHeader: false,
   devIndicators: false,
+  // Keeps `next dev` from writing AGENTS.md into the project.
+  agentRules: false,
 };
 
 export default nextConfig;

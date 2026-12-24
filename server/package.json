@@ -12,6 +12,7 @@
     "test:rules": "npm test -- tests/rules",
     "seed": "node scripts/seed.js",
     "seed:test-accounts": "node scripts/seed-test-accounts.js",
+    "seed:sample": "node scripts/sample-data.js",
     "reset:dev": "node scripts/reset-dev.js"
   },
   "jest": {
