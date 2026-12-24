@@ -6,6 +6,7 @@
   "scripts": {
     "dev:client": "npm run dev --prefix client",
     "dev:server": "npm run dev --prefix server",
+    "local": "node scripts/local-test.mjs",
     "build:client": "npm run build --prefix client",
     "build:web": "npm run build --prefix public-site && npm run build:client && node scripts/assemble-web.mjs",
     "preview:web": "node scripts/preview-web.mjs",
