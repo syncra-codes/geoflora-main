@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect the catalog list and plant editor (BE-11 F2b)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f2b`
+* **Summary:** In API mode Plant Data lists the server's plants, and the plant editor creates, saves, links sources, uploads a picture and submits for review. The pieces both editors show moved into shared files. A test now pins the order of the Verifier's reference sources.
+* **Files:** `client/src/`, `client/tests/`, `server/tests/smoke/portal-reference.test.js`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 661 server tests, 46 client tests, lint, web build and integrity check. In a browser against a throwaway database: list, filter, page, add, save, link and add a source, upload a picture, submit, resubmit, locked and read-only entries, phone width, and the preview editor.
+* **Scope:** The Admin review queue, GIS workspace and Verifier screens are F3.
+
 ### 2026-12-24 PHT — Connect the sources and shared texts screens (BE-11 F2a)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

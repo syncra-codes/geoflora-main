@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1 and F2a built (`feat/web/backend-integration-f1`, `-f2a`); F2b–F5 planned
+> - **Status:** F1, F2a and F2b built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`); F3–F5 planned
 
 ---
 
@@ -141,6 +141,15 @@ F2 is split: **F2a** is the Sources Library and Shared app texts, which the plan
 - `GET admin/sources` gained `sort` (`added`, `title`, `year`; the default stays last updated), so the screen's sort choices work across pages.
 - Shared texts has no usage or checked columns, because the server keeps neither. Its form writes toxicity warnings only, as the preview does, and now offers Fruit.
 - A source can be deleted only while nothing uses it. Marking one `checked` still has no screen.
+
+### F2b as built
+
+- `/catalog`, `/catalog/new` and `/catalog/:id/edit` have API versions; preview mode keeps the `oleander` routes and screens. There is no separate revise route: a returned plant opens in the editor with the reviewer's reason and a resubmit button.
+- The list is paged, searched, filtered and sorted by the server, ten to a page.
+- The editor saves drafts, links library sources (or adds one from the picker), uploads the picture with its credit and license, and submits or resubmits. It saves unsaved changes before submitting or uploading.
+- Readiness is worked out in the browser with the server's rules, and a client test compares the two.
+- A plant with the Verifier, and any plant for a read-only account, cannot be edited.
+- Still without a screen: posting a comment from the editor and removing a picture. The Admin decisions (send to the Verifier, return with notes) belong to the review queue in F3.
 
 ---
 

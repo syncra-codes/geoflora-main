@@ -12,6 +12,8 @@ import VerifierWorkflow from './pages/verifier/VerifierWorkflow.jsx'
 import SharedTexts from './pages/sources/SharedTexts'
 import SourcesLibraryLive from './pages/sources/SourcesLibraryLive'
 import SharedTextsLive from './pages/sources/SharedTextsLive'
+import CatalogLive from './pages/CatalogLive'
+import PlantEditorLive from './pages/plant-editor/PlantEditorLive.jsx'
 import { apiMode } from './services/index.js'
 
 function App() {
@@ -20,8 +22,8 @@ function App() {
       <RequireAccess>
       <Routes>
         <Route path="/" element={<Navigate to="/admin" replace />} />
-        <Route path="/catalog" element={<Catalog />} />
-        <Route path="/catalog/new" element={<PlantEditor key="new" newPlant />} />
+        <Route path="/catalog" element={apiMode ? <CatalogLive /> : <Catalog />} />
+        <Route path="/catalog/new" element={apiMode ? <PlantEditorLive /> : <PlantEditor key="new" newPlant />} />
         <Route path="/map" element={<Navigate to="/catalog" replace />} />
         <Route path="/verification/*" element={<VerifierWorkflow />} />
         <Route path="/verification/access" element={<Navigate to="/verification/access/sign-in" replace />} />
@@ -33,8 +35,10 @@ function App() {
         <Route path="/admin/access" element={<Navigate to="/admin/access/sign-in" replace />} />
         <Route path="/admin/access/:step" element={<StaffAccess role="Admin" base="/admin/access"
           account="harry@example.test" workspace="/admin" headline={['A living catalog.', 'Carefully maintained.']} />} />
-        <Route path="/catalog/oleander/edit" element={<PlantEditor key="edit" />} />
-        <Route path="/catalog/oleander/revise" element={<PlantEditor key="revision" revision />} />
+        {apiMode ? <Route path="/catalog/:id/edit" element={<PlantEditorLive />} /> : <>
+          <Route path="/catalog/oleander/edit" element={<PlantEditor key="edit" />} />
+          <Route path="/catalog/oleander/revise" element={<PlantEditor key="revision" revision />} />
+        </>}
         <Route path="/admin/sources" element={apiMode ? <SourcesLibraryLive /> : <SourcesLibrary />} />
         <Route path="/admin/texts" element={apiMode ? <SharedTextsLive /> : <SharedTexts />} />
         <Route path="/admin/*" element={<AdminWorkflow />} />

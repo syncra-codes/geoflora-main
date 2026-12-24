@@ -3,7 +3,7 @@ import request from 'supertest'
 import { NameIssue } from '../../models/index.js'
 import { authApp, bearer, createUser, signIn } from '../setup/auth.js'
 import { disconnectDb } from '../setup/db.js'
-import { freshWorkflowDb, makePlant, makeRecord, REASON, YES } from '../setup/workflow.js'
+import { freshWorkflowDb, makePlant, makeRecord, makeSource, REASON, YES } from '../setup/workflow.js'
 
 const app = authApp()
 const tokens = {}
@@ -110,6 +110,18 @@ describe('reference pages', () => {
 
     expect(byName.body.meta.total).toBe(1)
     expect(byTown.body.data[0]).toMatchObject({ municipality: 'Orani', plant: { id: String(plant._id) } })
+  })
+
+  test('list sources with the last updated first', async () => {
+    const ids = []
+    for (const title of ['Order one', 'Order two', 'Order three']) ids.push(String((await makeSource({ title }))._id))
+    const [first, second, third] = ids
+    await admin('patch', `/sources/${second}`, { author: 'Edited last' })
+
+    const list = await verifier('get', '/reference/sources?q=order%20')
+
+    // Neither the order they were added in nor the order they are stored in.
+    expect(list.body.data.map(source => source.id)).toEqual([second, third, first])
   })
 
   test('list sources and where each is cited', async () => {

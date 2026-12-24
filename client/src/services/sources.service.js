@@ -19,10 +19,10 @@ const row = ({ id, title, author = '', year, type, checkStatus, problemNote, usa
 // Only what the form holds; the dialog also carries the row's display text.
 const fields = ({ title, author, year, type }) => ({ title, author, year: year ? Number(year) : undefined, type })
 
-// The server's words, naming the field when it names one.
-export function errorText(error) {
-  const first = error.details?.[0]
-  return first?.message ? `${first.field}: ${first.message}` : error.message
+// A source as the editor offers it: `blocked` says why it cannot be cited.
+export const sourceOption = ({ id, title, author = '', year, type, geographicOnly, checkStatus }) => {
+  const blocked = geographicOnly ? 'GIS only' : checkStatus === 'problem_found' ? 'Problem found' : undefined
+  return { id, title, ...(author && { author }), year: year ? String(year) : '', type, ...(blocked && { blocked }) }
 }
 
 export function createSources(api) {
@@ -38,6 +38,16 @@ export function createSources(api) {
       params.set('limit', 10)
       const { data, meta } = await api.request(`${PATH}?${params}`)
       return { rows: data.map(row), total: meta.total }
+    },
+    async options({ q = '', type = '' }) {
+      const params = new URLSearchParams()
+      if (q.trim()) params.set('q', q.trim())
+      if (type) params.set('type', type)
+      params.set('sort', 'title')
+      params.set('page', 1)
+      params.set('limit', 50)
+      const { data, meta } = await api.request(`${PATH}?${params}`)
+      return { rows: data.map(sourceOption), total: meta.total }
     },
     create: source => send('', 'POST', fields(source)),
     update: (id, source) => send(`/${id}`, 'PATCH', fields(source)),

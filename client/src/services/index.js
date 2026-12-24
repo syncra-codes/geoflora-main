@@ -1,6 +1,7 @@
 // API services
 import { createApiClient } from './api.js'
 import { createAuth } from './auth.service.js'
+import { createPlants } from './plants.service.js'
 import { createSources } from './sources.service.js'
 import { createWarnings } from './warnings.service.js'
 
@@ -9,6 +10,7 @@ import { createWarnings } from './warnings.service.js'
 export const apiMode = import.meta.env.MODE === 'api' || import.meta.env.VITE_API_MODE === 'api'
 
 export const api = createApiClient()
+export const plants = createPlants(api)
 export const sources = createSources(api)
 export const warnings = createWarnings(api)
 

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import './editorStates.css'
 import StaffShell from '../../components/StaffShell'
@@ -7,155 +7,14 @@ import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } f
 import '../admin-workflow/workflow.css'
 import SourcePicker from './SourcePicker'
 import { draftKey, initialDraft, readDraft, sections, warningTemplate } from './oleander'
+import { EditorLocked, focusHeading, useActiveSection } from './editorShared'
+import { CareFields, EditorSection, EvidenceChip, ImageDrop, NameFields, OverviewFields, ProfilePreview, SectionEvidence, SectionNav } from './editorParts'
 import arrow from '../../assets/staff/editor-icon-chevron-right.svg'
-import activeArrow from '../../assets/staff/editor-icon-chevron-right1.svg'
-import back from '../../assets/staff/editor-icon-chevron-left.svg'
 import info from '../../assets/staff/editor-icon-info.svg'
 import hazard from '../../assets/staff/editor-icon-alert-triangle.svg'
-import missing from '../../assets/staff/editor-icon-alert-triangle1.svg'
 import safetyIcon from '../../assets/staff/editor-icon-alert-triangle2.svg'
 import sourceWarning from '../../assets/staff/editor-icon-alert-triangle3.svg'
-import profileWarning from '../../assets/staff/editor-icon-alert-triangle4.svg'
-import check from '../../assets/staff/editor-icon-check.svg'
-import checkPart from '../../assets/staff/editor-icon-check1.svg'
-import ready from '../../assets/staff/editor-icon-check2.svg'
-import upload from '../../assets/staff/editor-icon-image-plus.svg'
-import emptyPhoto from '../../assets/staff/editor-icon-image-plus1.svg'
-import citation from '../../assets/staff/editor-icon-link2.svg'
-import map from '../../assets/staff/editor-icon-map-pinned1.svg'
 import lock from '../../assets/staff/editor-icon-lock-keyhole.svg'
-import eye from '../../assets/staff/editor-icon-eye.svg'
-
-const parts = ['Leaf', 'Fruit', 'Flower', 'Seed', 'Bark', 'Root', 'Stem', 'Whole plant']
-
-function focusHeading(event, headingId) {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-  event.preventDefault()
-  window.history.replaceState(window.history.state, '', event.currentTarget.hash)
-  requestAnimationFrame(() => {
-    const heading = document.getElementById(headingId)
-    heading?.focus({ preventScroll: true })
-    heading?.closest('section')?.scrollIntoView({ block: 'start' })
-  })
-}
-
-const EditorLocked = createContext(false)
-
-function EditorSection({ id, title, description, status, expanded, onToggle, children }) {
-  const locked = useContext(EditorLocked)
-  return (
-    <section id={id} className="staff-panel staff-editor-section" aria-labelledby={`${id}-heading`}>
-      <h2 id={`${id}-heading`} tabIndex={-1}>
-        <button type="button" className="staff-section-toggle" aria-expanded={expanded}
-          aria-controls={`${id}-body`} onClick={onToggle}>
-          <span>{title}</span><span className="staff-section-title-meta"><span className="staff-section-status" data-status={status.kind}>{status.label}</span><span className="staff-collapse-chevron" aria-hidden="true" /></span>
-        </button>
-      </h2>
-      <fieldset disabled={locked} id={`${id}-body`} className="staff-editor-section-body" hidden={!expanded}>
-        <p>{description}</p>
-        {children}
-      </fieldset>
-    </section>
-  )
-}
-
-function EvidenceChip({ source, locator }) {
-  return (
-    <span className="staff-evidence-chip">
-      <img src={citation} alt="" />
-      {[source.title, source.year, locator].filter(Boolean).join(' · ')}
-    </span>
-  )
-}
-
-function SectionEvidence({ sourceOptions, links = {}, label, onOpen }) {
-  return (
-    <div className="staff-section-evidence">
-      <strong>Sources for {label.toLowerCase()}</strong>
-      <div className="staff-evidence-row">
-        {sourceOptions.filter(source => source.id in links).map(source => (
-          <EvidenceChip key={source.id} source={source} locator={links[source.id]} />
-        ))}
-        {Object.keys(links).length === 0 && <span className="staff-badge">No source linked</span>}
-        <button type="button" className="staff-button" aria-label={`Add source for ${label}`} onClick={onOpen}>Add source</button>
-      </div>
-    </div>
-  )
-}
-
-function ProfilePreview({ newPlant, draft, image, mode, onMode, checks, openPanels, onToggle }) {
-  const scrollRef = useRef(null)
-  const [scrollIndicator, setScrollIndicator] = useState({ visible: false, top: 0, size: 100 })
-
-  useEffect(() => {
-    const node = scrollRef.current
-    if (!node) return undefined
-    const update = () => {
-      const range = node.scrollHeight - node.clientHeight
-      const size = Math.min(100, Math.max(16, node.clientHeight / node.scrollHeight * 100))
-      setScrollIndicator({ visible: range > 2, size, top: range > 0 ? node.scrollTop / range * (100 - size) : 0 })
-    }
-    const observer = new ResizeObserver(update)
-    observer.observe(node)
-    for (const child of node.children) observer.observe(child)
-    node.addEventListener('scroll', update, { passive: true })
-    update()
-    return () => { observer.disconnect(); node.removeEventListener('scroll', update) }
-  }, [mode, openPanels, image])
-
-  return (
-    <aside className="staff-preview-column" aria-label="Preview and review readiness">
-      <div className="staff-preview-scroll" ref={scrollRef}>
-      <section className="staff-panel" id="profile-preview">
-        <h2 className="staff-panel-title" id="profile-preview-heading" tabIndex={-1}>
-          <button type="button" className="staff-section-toggle" aria-expanded={openPanels.profile}
-            aria-controls="profile-preview-body" onClick={() => onToggle('profile')}>
-            <span className="staff-inline">Profile preview <img src={eye} alt="" /></span><span className="staff-collapse-chevron" aria-hidden="true" />
-          </button>
-        </h2>
-        <div id="profile-preview-body" className="staff-preview-body" hidden={!openPanels.profile}>
-        <div className="staff-segment" role="group" aria-label="Profile preview layout">
-          {['Brief', 'Full'].map(view => <button type="button" key={view} aria-pressed={mode === view}
-            onClick={() => onMode(view)}>{view}</button>)}
-        </div>
-        <div className="staff-plant-profile">
-          <p className="staff-inline"><img src={back} alt="" />Plant profile</p>
-          {image ? <img className="staff-profile-image" src={image} alt={draft.english || 'Draft plant'} /> : (
-            <div className="staff-profile-placeholder"><img src={emptyPhoto} alt="" />No image uploaded</div>
-          )}
-          <h3>{draft.english || (newPlant ? 'Add plant' : 'Unnamed plant')}{draft.tagalog.trim() && <span className="staff-tagalog"> ({draft.tagalog.trim()})</span>}</h3>
-          <p className="staff-scientific">{draft.scientific}</p>
-          {draft.toxic !== null && draft.toxic !== false && <div className="staff-notice staff-danger">
-            <img src={profileWarning} alt="" />
-            <div><strong>Toxic plant</strong><p>{draft.warning || warningTemplate}</p></div>
-          </div>}
-          {mode === 'Full' && <div className="staff-profile-copy"><p>{draft.summary}</p><p>{draft.description}</p><p>{draft.habitat}</p></div>}
-          <p className="staff-caption">Overview · Care · Sources</p>
-        </div>
-        </div>
-      </section>
-      <section className="staff-panel">
-        <h2 className="staff-panel-title">
-          <button type="button" className="staff-section-toggle" aria-expanded={openPanels.readiness}
-            aria-controls="review-readiness-body" onClick={() => onToggle('readiness')}>
-            <span>Review readiness</span><span className="staff-collapse-chevron" aria-hidden="true" />
-          </button>
-        </h2>
-        <div id="review-readiness-body" className="staff-preview-body" hidden={!openPanels.readiness}>
-        <ul className="staff-checklist">
-          {checks.map(([done, pass, fail]) => (
-            <li key={pass} data-done={done}><img src={done ? ready : missing} alt="" />{done ? pass : fail}</li>
-          ))}
-        </ul>
-        </div>
-      </section>
-      </div>
-      {scrollIndicator.visible && <div className="staff-preview-indicator" aria-hidden="true">
-        <span style={{ height: `${scrollIndicator.size}%`, top: `${scrollIndicator.top}%` }} />
-      </div>}
-    </aside>
-  )
-}
 
 export default function PlantEditor({ revision = false, newPlant = false }) {
   const [params, setParams] = useSearchParams()
@@ -230,8 +89,7 @@ function EditorForm({ revision, newPlant, readOnly, saving, published }) {
   })
   const [savedDraft, setSavedDraft] = useState(draft)
   const [saveStatus, setSaveStatus] = useState('')
-  const [section, setSection] = useState('basic')
-  const selectedByLink = useRef(false)
+  const [section, chooseSection] = useActiveSection()
   const [picker, setPicker] = useState(null)
   const [preview, setPreview] = useState('Brief')
   const [openPanels, setOpenPanels] = useState({ profile: true, readiness: true })
@@ -285,50 +143,6 @@ function EditorForm({ revision, newPlant, readOnly, saving, published }) {
       ? { kind: 'complete', label: 'Complete' } : { kind: 'missing', label: 'Needs source' },
     notes: { kind: 'optional', label: revision ? '1 note' : 'No notes' },
   }
-
-  useEffect(() => {
-    let frame = 0
-    const updateActiveSection = () => {
-      frame = 0
-      if (selectedByLink.current) return
-      const breadcrumb = document.querySelector('.staff-breadcrumb')
-      const threshold = Math.max(0, breadcrumb?.getBoundingClientRect().bottom ?? 0) + 30
-      const nodes = sections.map(([id]) => document.getElementById(id)).filter(Boolean)
-      if (!nodes.length) return
-      let active = nodes[0]
-      for (const node of nodes) {
-        if (node.getBoundingClientRect().top <= threshold) active = node
-        else break
-      }
-      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
-      if (atBottom && nodes[nodes.length - 1].getBoundingClientRect().top < window.innerHeight) active = nodes[nodes.length - 1]
-      setSection(current => current === active.id ? current : active.id)
-    }
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(updateActiveSection)
-    }
-    const resumeTracking = () => { selectedByLink.current = false; schedule() }
-    const observer = new ResizeObserver(schedule)
-    const content = document.querySelector('.staff-editor-sections')
-    if (content) observer.observe(content)
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    window.addEventListener('wheel', resumeTracking, { passive: true })
-    window.addEventListener('touchmove', resumeTracking, { passive: true })
-    window.addEventListener('keydown', resumeTracking)
-    window.addEventListener('pointerdown', resumeTracking)
-    schedule()
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      window.removeEventListener('wheel', resumeTracking)
-      window.removeEventListener('touchmove', resumeTracking)
-      window.removeEventListener('keydown', resumeTracking)
-      window.removeEventListener('pointerdown', resumeTracking)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [])
 
   useEffect(() => {
     if (!dirty) return
@@ -505,85 +319,28 @@ function EditorForm({ revision, newPlant, readOnly, saving, published }) {
         <div><strong>Toxic plant</strong><p>A warning appears in the plant profile. Preparation notes are unavailable.</p></div>
       </div>}
       <div className="staff-editor-grid">
-        <nav className="staff-panel staff-sections" aria-label="Editor sections">
-          <h2 className="staff-panel-title">Sections</h2>
-          {sections.map(([id, title]) => (
-            <a key={id} href={`#${id}`} aria-current={section === id ? 'location' : undefined} onClick={event => {
-              selectedByLink.current = true
-              setSection(id)
-              setOpenSections(current => ({ ...current, [id]: true }))
-              focusHeading(event, `${id}-heading`)
-            }}>
-              <img src={id === section ? activeArrow : sectionStatus[id].kind === 'missing' ? missing : check} alt="" />
-              <span className="staff-section-link-label">{title}<small data-status={sectionStatus[id].kind}>{sectionStatus[id].label}</small></span>
-            </a>
-          ))}
-        </nav>
+        <SectionNav section={section} statuses={sectionStatus} onSelect={id => {
+          chooseSection(id)
+          setOpenSections(current => ({ ...current, [id]: true }))
+        }} />
         <div className="staff-editor-sections">
           <EditorSection id="basic" title="Basic Information" status={sectionStatus.basic} description="Names, taxonomy, relevant plant parts and the profile image."
             expanded={openSections.basic} onToggle={() => setOpenSections(current => ({ ...current, basic: !current.basic }))}>
-            <h3>Names and taxonomy</h3>
-            <div className="staff-fields staff-fields-two">
-              {field('english', 'English name *', { required: true })}
-              {field('tagalog', 'Tagalog name *', { required: true })}
-              {field('scientific', 'Scientific name *', { required: true })}
-              {field('family', 'Family', { placeholder: 'Enter a plant family' })}
-            </div>
-            {field('localNames', 'Other local names', { placeholder: 'Name + language or region' })}
-            <fieldset className="staff-parts">
-              <legend>Plant parts used *</legend>
-              {parts.map(part => (
-                <label className="staff-part" key={part}>
-                  <span className="staff-checkbox">
-                    <input type="checkbox" name="plantParts" checked={draft.plantParts.includes(part)} onChange={event =>
-                      update('plantParts', event.target.checked ? [...draft.plantParts, part] : draft.plantParts.filter(item => item !== part))
-                    } />
-                    {draft.plantParts.includes(part) && <img src={checkPart} alt="" />}
-                  </span>{part}
-                </label>
-              ))}
-            </fieldset>
+            <NameFields field={field} draft={draft} update={update} />
             <h3>Plant image</h3>
-            <div className="staff-upload" onDragOver={event => event.preventDefault()} onDrop={event => {
-              event.preventDefault()
-              chooseImage(event.dataTransfer.files[0])
-            }}>
-              <span className="staff-upload-icon"><img src={upload} alt="" /></span>
-              <div><strong>Drop an image or choose a file</strong><p className="staff-caption">JPG or PNG · Up to 5 MB</p></div>
-              <label className="staff-button staff-file">Choose file
-                <input className="staff-visually-hidden" type="file" accept="image/jpeg,image/png"
-                  onChange={event => { chooseImage(event.target.files[0]); event.target.value = '' }} />
-              </label>
-            </div>
+            <ImageDrop onFile={chooseImage} />
             {imageError && <p role="alert" className="staff-danger-text">{imageError}</p>}
             <p className="staff-caption">{image ? 'Image added to this preview session.' : 'Image credit and license appear after an image is uploaded.'}</p>
             {evidence('basic', 'Basic Information')}
           </EditorSection>
           <EditorSection id="overview" title="Overview" status={sectionStatus.overview} description="These details are used in the brief and full plant profile."
             expanded={openSections.overview} onToggle={() => setOpenSections(current => ({ ...current, overview: !current.overview }))}>
-            {field('summary', 'Brief summary *', { multiline: true, maxLength: 160, required: true, 'aria-describedby': 'summary-count' })}
-            <p className="staff-caption" id="summary-count">Shown on the brief card · {draft.summary.length} / 160</p>
-            {field('description', 'What it is *', { multiline: true, required: true })}
-            {field('habitat', 'Where it grows *', { multiline: true, required: true })}
-            <span className="staff-inline staff-unavailable" aria-disabled="true">
-              <img src={map} alt="" />Plant locations in GIS · Unavailable
-            </span>
-            {field('season', 'When', { multiline: true, placeholder: 'Enter sourced flowering or fruiting information.' })}
+            <OverviewFields field={field} draft={draft} />
             {evidence('overview', 'Overview')}
           </EditorSection>
           <EditorSection id="care" title="Growing and Care" status={sectionStatus.care} description="Optional details for home growers. Add evidence for information you enter."
             expanded={openSections.care} onToggle={() => setOpenSections(current => ({ ...current, care: !current.care }))}>
-            {field('planting', 'How to plant it', { multiline: true, placeholder: 'Enter sourced planting information.' })}
-            <div className="staff-fields staff-fields-three">
-              {field('light', 'Light', { placeholder: 'Add details' })}
-              {field('water', 'Water', { placeholder: 'Add details' })}
-              {field('soil', 'Soil', { placeholder: 'Add details' })}
-            </div>
-            {field('maintenance', 'Care and maintenance', { multiline: true, placeholder: 'Enter care or seasonal notes.' })}
-            {field('pests', 'Pests and problems', { multiline: true, placeholder: 'Enter sourced pest or disease notes.' })}
-            {field('harvest', 'Harvest and handling', { multiline: true, placeholder: 'Enter sourced handling notes.' })}
-            {field('leaves', 'Caring for the leaf', { multiline: true, placeholder: 'Enter sourced leaf-care information.' })}
-            {field('fruit', 'When it bears fruit', { multiline: true, placeholder: 'Enter sourced fruiting details.' })}
+            <CareFields field={field} />
             {evidence('care', 'Growing and Care')}
           </EditorSection>
           <EditorSection id="uses" title="Reported Uses" status={sectionStatus.uses} description="Document reported traditional uses with a source."
