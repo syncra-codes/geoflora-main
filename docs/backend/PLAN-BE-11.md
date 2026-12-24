@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1, F2a, F2b, F3a, F3b and F3c built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a`, `-f3b`, `-f3c`); the Verifier screens (rest of F3), then F4–F5, planned
+> - **Status:** F1, F2a, F2b, F3a, F3b, F3c and F3d built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a`, `-f3b`, `-f3c`, `-f3d`); the rest of F3, then F4–F5, planned
 
 ---
 
@@ -175,6 +175,12 @@ F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GI
 - `/admin/review/sighting/:id` is triage: the photo, the point on the map, the plant match, the duplicate check, the four checks, and send, return or reject. A returned sighting can only be returned again or rejected, as the server allows.
 - `/admin/review/notification` is the delivery log, with **Send again** on a failed email. A review screen links to the emails about its entry.
 - The matched-plant list holds the first 100 catalog plants.
+
+### F3d as built
+
+- `/verification`, its queues and `/verification/entry/:id` are connected. The other Verifier screens say they are not connected yet.
+- A decision shows the outcome page with **Undo** for the ten seconds the server allows. Reloading that page loses the undo; the decision stays in Review History.
+- Entry review shows every filled field, its cited sources and which sections changed since the last decision.
 
 ---
 

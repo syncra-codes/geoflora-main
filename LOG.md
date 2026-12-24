@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect the Verifier dashboard, queues and entry review (BE-11 F3d)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f3d`
+* **Summary:** In API mode the Verifier sees real work, reviews a catalog entry, approves, returns or rejects it, and can undo within ten seconds.
+* **Files:** `client/src/`, `client/tests/verification.test.js`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 63 client tests, lint, web build and integrity check. In a browser against a throwaway database: sign in as Verifier, approve an entry, undo, request changes, and read both queues.
+* **Scope:** No server change.
+
 ### 2026-12-24 PHT — Connect sighting triage and email delivery (BE-11 F3c)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
