@@ -15,6 +15,7 @@ import SourcesLibraryLive from './pages/sources/SourcesLibraryLive'
 import SharedTextsLive from './pages/sources/SharedTextsLive'
 import CatalogLive from './pages/CatalogLive'
 import PlantEditorLive from './pages/plant-editor/PlantEditorLive.jsx'
+import { PublishLive, VersionDetailsLive, VersionHistoryLive } from './pages/admin-workflow/PublishingLive.jsx'
 import ReviewQueueLive from './pages/admin-workflow/ReviewQueueLive.jsx'
 import ReviewRecordLive from './pages/admin-workflow/ReviewRecordLive.jsx'
 import ReviewMapRecordLive from './pages/admin-workflow/ReviewMapRecordLive.jsx'
@@ -50,6 +51,9 @@ function App() {
         <Route path="/admin/sources" element={apiMode ? <SourcesLibraryLive /> : <SourcesLibrary />} />
         <Route path="/admin/texts" element={apiMode ? <SharedTextsLive /> : <SharedTexts />} />
         {apiMode && <>
+          <Route path="/admin/publish" element={<PublishLive />} />
+          <Route path="/admin/publish/history" element={<VersionHistoryLive />} />
+          <Route path="/admin/publish/history/:version" element={<VersionDetailsLive />} />
           <Route path="/admin/review" element={<ReviewQueueLive />} />
           <Route path="/admin/review/plant/:id" element={<ReviewRecordLive />} />
           <Route path="/admin/review/record/:id" element={<ReviewMapRecordLive />} />

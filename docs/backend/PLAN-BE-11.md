@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1, F2a, F2b and F3a–F3f built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3f`); the rest of F3, then F4–F5, planned
+> - **Status:** F1, F2a, F2b and F3a–F3g built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3g`); the rest of F3, then F4–F5, planned
 
 ---
 
@@ -193,6 +193,12 @@ F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GI
 - `/verification/names`, `/reference`, `/history` and `/profile` are connected, so every Verifier screen now uses the server.
 - History exports a CSV of everything the filters match. The API client gained a blob download for it.
 - Changing a password takes up the new session the server returns; other devices are signed out.
+
+### F3g as built
+
+- `/admin/publish`, its version history and version details are connected. There is no separate result page: publishing shows the outcome on the same screen.
+- The checks cover every approved change. When only some are chosen, the server checks the choice again and its reasons are shown.
+- Rollback is offered for versions older than the live one.
 
 ---
 
