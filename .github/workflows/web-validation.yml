@@ -46,6 +46,8 @@ jobs:
           node-version: '22'
       - name: Install server
         run: npm ci --prefix server --workspaces=false
+      - name: Lint server
+        run: npm run lint --prefix server
       - name: Test server
         run: npm test --prefix server
 

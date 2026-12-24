@@ -59,6 +59,17 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Lint the server and add one command for backend checks (BE-12 C2, C3)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Tooling
+* **Branch / Commit Ref:** `chore/backend/server-lint-and-check`
+* **Summary:** `server/` is linted locally and in the `server-tests` job. `npm run check:backend` runs the lint and the server tests. `INSTRUCTIONS.md` now says new backend work names its checks and writes the test first.
+* **Files:** `server/eslint.config.js`, `server/package.json`, `server/package-lock.json`, `package.json`, `.github/workflows/web-validation.yml`, `INSTRUCTIONS.md`, `CODEMAP.md`, `docs/backend/PLAN-BE-12.md`, `LOG.md`
+* **Dependencies:** added to `server/` as development tools only: `eslint`, `@eslint/js`, `globals` (the versions `client/` uses).
+* **Validation:** Lint found four problems in existing code (three unused names and one invisible character in a test); fixed. An unused variable made the lint fail, and a failing test made `check:backend` fail. The two edited test files passed (92 tests).
+* **Scope:** No change to how the server behaves.
+
 ### 2026-12-24 PHT — List of open items for Kyle
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

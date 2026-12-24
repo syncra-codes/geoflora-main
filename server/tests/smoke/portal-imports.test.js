@@ -151,7 +151,7 @@ describe('staging a spreadsheet', () => {
   })
 
   test('reads a CSV with quoted commas and a byte order mark', async () => {
-    const csv = `﻿${HEADER.join(',')}\r\nLagundi,West Square,"Balanga, Poblacion",Book,"Flora, vol. 2",2024,Low,14.5,120.5\r\n\r\n`
+    const csv = `\uFEFF${HEADER.join(',')}\r\nLagundi,West Square,"Balanga, Poblacion",Book,"Flora, vol. 2",2024,Low,14.5,120.5\r\n\r\n`
 
     const res = await upload(csv, 'records.csv')
 
