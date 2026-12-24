@@ -148,6 +148,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/admin-workflow/SightingList.jsx**, **ReviewSightingLive.jsx**, **DeliveryLogLive.jsx** — The queue's Sightings tab, `/admin/review/sighting/:id` and `/admin/review/notification`
 - **services/verification.service.js** — The Verifier's dashboard, queues, items, decisions, names, reference and history, over the API
 - **services/profile.service.js** — A staff member's own sessions and credential request
+- **services/releases.service.js**, **pages/admin-workflow/PublishingLive.jsx** — `/admin/publish` and version history in API mode
 - **pages/verifier/VerifierLive.jsx** and the other `*Live.jsx` there — `/verification/*` in API mode; `verifierParts.jsx` is their decision column
 - **pages/admin-workflow/ReviewQueueLive.jsx**, **pages/admin-workflow/ReviewRecordLive.jsx** — `/admin/review` and `/admin/review/plant/:id` in API mode; `Review.jsx` stays the preview version
 - **utils/useLoad.js** — Loads a screen's data and gives its loading, error and reload states

@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect publishing and version history (BE-11 F3g)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f3g`
+* **Summary:** In API mode the Admin publishes approved changes, reads the version history and rolls back.
+* **Files:** `client/src/`, `client/tests/releases.test.js`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 70 client tests, lint, web build and integrity check. In a browser against a throwaway database: publish part of the approved changes, publish the rest, be refused a lower version number, and roll back.
+* **Scope:** No server change.
+
 ### 2026-12-24 PHT — Connect the Verifier's names, reference, history and profile (BE-11 F3f)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
