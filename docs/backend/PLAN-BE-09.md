@@ -39,7 +39,7 @@ Implement two supporting infrastructure services:
 
 ### As Built (§2)
 
-- `media.service.js` has `saveImage`, `saveEvidence`, `findFile`, `openFile`, `canView`, `reconcilePublicVisibility` and `deleteImage`. Uploading itself has no route yet: BE-06 and BE-07 put `receiveFile(field, config)` and `readGps` on theirs.
+- `media.service.js` has `saveImage`, `saveEvidence`, `findFile`, `openFile`, `canView`, `reconcilePublicVisibility` and `deleteImage`. BE-06 uploads plant pictures through `receiveFile`; BE-07 puts it and `readGps` on the sighting route.
 - The type is taken from the file's first bytes. Pictures over 50 million pixels are refused, and a photo is turned upright before its details are dropped.
 - Both sizes are encoded before either is stored.
 - Staff see private files with their Bearer token or with the `gf_media` cookie, a read-only token that is sent only to `/api/media` and ends with the session. The refresh cookie keeps its narrower path.

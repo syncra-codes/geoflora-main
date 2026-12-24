@@ -1,0 +1,37 @@
+// The Verifier's view of entries and map records, and their decisions. There is no editing here.
+import { Router } from 'express'
+import { z } from 'zod'
+import { handle } from '../../middleware/error.middleware.js'
+import { validate } from '../../middleware/validate.middleware.js'
+import { notFound } from '../../services/content.js'
+import { getPlant } from '../../services/plant.service.js'
+import { getRecord } from '../../services/record.service.js'
+import { transition } from '../../services/workflow.service.js'
+import { decisionFields } from './fields.js'
+
+// Only what has been sent over: not drafts, nor what the Admin still has.
+const wasSent = item => ['in_verifier_review', 'approved', 'published'].includes(item.status) ||
+  (item.status === 'changes_requested' && item.returnedByRole === 'admin')
+
+function reviewRoutes(type, read, decisions) {
+  const router = Router()
+  const body = z.strictObject({ decision: z.enum(decisions), ...decisionFields })
+  const sent = async id => {
+    const item = await read(id)
+    if (!wasSent(item)) throw notFound()
+    return item
+  }
+
+  router.get('/:id', handle(async (req, res) => {
+    res.json(await sent(req.params.id))
+  }))
+  router.post('/:id/decision', validate(body), handle(async (req, res) => {
+    const { decision: action, ...rest } = req.body
+    res.json(await transition({ type, id: req.params.id, action, actor: req.auth.user, ...rest }))
+  }))
+
+  return router
+}
+
+export const entryReviewRoutes = () => reviewRoutes('plant', getPlant, ['approve', 'request_changes', 'reject'])
+export const recordReviewRoutes = () => reviewRoutes('record', getRecord, ['approve', 'flag'])

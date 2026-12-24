@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Add the BE-06 catalog and map routes
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/portal-catalog-api`
+* **Summary:** Staff routes to create and edit plants, sources, shared warning texts and map records, upload a plant picture, and let the Verifier approve or return entries and records. A new entry can now reach the public API through the portal API alone.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 479 server tests on Node 22 and 24, with the test time limit raised to 30 seconds after set-up steps overran the 5-second default on a slow laptop. A real server on a throwaway database, with the real province boundaries, took a new plant and record to the public API.
+* **Scope:** The portal screens still use sample data (BE-11). Dashboard, queues, sighting triage, accounts and the other Verifier screens are not built yet.
+
 ### 2026-12-24 PHT — Add BE-05 releases and the public API
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

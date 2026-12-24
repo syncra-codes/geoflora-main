@@ -31,7 +31,7 @@ describe('portal role boundaries', () => {
 
     expect((await call('get', 'admin/plants', verifier)).body.error.code).toBe('FORBIDDEN')
     expect((await call('get', 'verifier/reviews', admin)).body.error.code).toBe('FORBIDDEN')
-    expect((await call('get', 'admin/plants', admin)).status).toBe(404)
+    expect((await call('get', 'admin/nothing-here', admin)).status).toBe(404)
     expect((await call('get', 'verifier/reviews', verifier)).status).toBe(404)
   })
 
