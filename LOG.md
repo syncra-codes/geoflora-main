@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Add BE-04 review workflow and audit log
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/workflow-and-audit`
+* **Summary:** Adds the server rules for moving catalog entries, distribution records and crowd sightings through Admin and Verifier review, the append-only audit log, `GET /api/portal/admin/audit-logs` and the 10-second undo of a Verifier decision.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 275 server tests on Node 22 and 24.
+* **Scope:** No screen calls these yet, and the routes that start each step come with BE-06. Decisions 15 and 18 use their listed defaults.
+
 ### 2026-12-24 PHT — Upgrade React Router to 7
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
