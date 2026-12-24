@@ -278,7 +278,7 @@ export function LuzonMap({ view }: { view?: { plant: string; province: string } 
               <MorePlants context="map">
                 {startsInLuzon
                   ? <Link className="text-link" href="/plants">Browse the plant catalog <ArrowUpRight size={16} aria-hidden="true" /></Link>
-                  : <a className="text-link" href="#plant-catalog">See the catalog preview <ArrowUpRight size={16} aria-hidden="true" /></a>}
+                  : <Link className="text-link" href="/plants">See the catalog preview <ArrowUpRight size={16} aria-hidden="true" /></Link>}
               </MorePlants>
             </>}
           </div>

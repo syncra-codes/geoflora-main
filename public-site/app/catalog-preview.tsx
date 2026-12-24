@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowUpRight, BookOpen, Leaf, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { plants, supportedPlantCount } from "./landing-content";
@@ -38,7 +39,7 @@ export function CatalogPreview() {
             <p><Leaf size={17} aria-hidden="true" /><span><strong>Overview and care</strong> · Identification and growing information.</span></p>
             <p><BookOpen size={17} aria-hidden="true" /><span><strong>Reported traditional uses</strong> · Community and published reports with citations.</span></p>
             <p><ShieldAlert size={17} aria-hidden="true" /><span><strong>Safety and warnings</strong> · Visible cautions in the reviewed profile.</span></p>
-            <a className="text-link" href="#distribution-map">Explore recorded distribution <ArrowUpRight size={15} aria-hidden="true" /></a>
+            <Link className="text-link" href="/map">Explore recorded distribution <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
         </Disclosure>
       </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { ExploreFrame } from "../../explore-frame";
+import { MiniMap } from "../mini-map";
 import { philMedicUrl, previewPlants, sourceDatasets } from "../../preview-data";
 
 type Props = { params: Promise<{ plant: string }> };
@@ -37,6 +38,7 @@ export default async function PlantPage({ params }: Props) {
     <section id="records" className="explore-records">
       <h2>Where it is recorded</h2>
       <p>Explore sources, observation years, and licenses for {plant.provinces.length} Luzon areas. Past records describe documented observations.</p>
+      <MiniMap plant={plant.id} name={plant.name} />
       <Link href={`/map?plant=${plant.id}`} className="text-link">Open the map for {plant.name} <ArrowUpRight size={18} aria-hidden="true" /></Link>
       <ul>{plant.provinces.map((province) => <li key={province.id}>
         <h3><Link href={`/map?plant=${plant.id}&province=${province.id}`}>{province.name}</Link></h3>

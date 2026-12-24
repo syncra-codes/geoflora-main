@@ -11,8 +11,8 @@ const sections = [
   ["How it works", "how-it-works"],
   ["Features", "features"],
   ["FAQ", "faq"],
-  ["Map", "distribution-map"],
-  ["Catalog", "plant-catalog"],
+  ["Map", "/map"],
+  ["Catalog", "/plants"],
 ] as const;
 
 function HeaderLink({ href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
@@ -26,6 +26,8 @@ export function Header() {
 
 function RouteHeader({ landing }: { landing: boolean }) {
   const homeSection = (section: string) => landing ? `#${section}` : `/#${section}`;
+  // A section is on the home page; the catalog and the map have pages of their own.
+  const sectionHref = (section: string) => section.startsWith("/") ? section : homeSection(section);
   const [glass, setGlass] = useState({ compact: !landing, dark: landing });
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -84,7 +86,7 @@ function RouteHeader({ landing }: { landing: boolean }) {
       <nav className="nav-bar" aria-label="Main navigation">
         <HeaderGlass compact={glass.compact} />
         <div className="desktop-nav">{sections.map(([label, section]) =>
-          <HeaderLink key={section} href={homeSection(section)}>{label}</HeaderLink>)}</div>
+          <HeaderLink key={section} href={sectionHref(section)}>{label}</HeaderLink>)}</div>
         <button ref={menuButton} type="button" className="menu-toggle" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((value) => !value)}>
           {open ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}<span>{open ? "Close" : "Menu"}</span>
         </button>
@@ -98,7 +100,7 @@ function RouteHeader({ landing }: { landing: boolean }) {
       </nav>
       <div className="mobile-nav" data-open={open} inert={!open} id="mobile-nav">
         {sections.map(([label, section]) =>
-          <HeaderLink key={section} href={homeSection(section)} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={16} aria-hidden="true" /></HeaderLink>)}
+          <HeaderLink key={section} href={sectionHref(section)} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={16} aria-hidden="true" /></HeaderLink>)}
       </div>
     </header>
   );

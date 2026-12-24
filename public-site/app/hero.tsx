@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, ImageIcon, Leaf, ScanLine } from "lucide-react";
 import { supportedPlantCount } from "./landing-content";
@@ -44,8 +45,8 @@ export function Hero() {
         </div>
         <div className="hero-explore">
           <div className="hero-secondary">
-            <a href="#distribution-map">Explore the map <ArrowUpRight size={14} aria-hidden="true" /></a>
-            <a href="#plant-catalog">Browse the catalog <ArrowUpRight size={14} aria-hidden="true" /></a>
+            <Link href="/map">Explore the map <ArrowUpRight size={14} aria-hidden="true" /></Link>
+            <Link href="/plants">Browse the catalog <ArrowUpRight size={14} aria-hidden="true" /></Link>
           </div>
         </div>
       </div>
