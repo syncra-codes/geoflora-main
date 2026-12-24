@@ -13,6 +13,17 @@ const limiter = (windowMs, limit, keyGenerator) => rateLimit({
     next(new AppError(429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Wait a few minutes and try again.')),
 })
 
+// A gentle limit on the open endpoints. Here every request counts.
+export const limitPublic = perMinute => rateLimit({
+  windowMs: 60_000,
+  limit: perMinute,
+  keyGenerator: req => ipKeyGenerator(req.ip),
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: (_req, _res, next) =>
+    next(new AppError(429, 'TOO_MANY_REQUESTS', 'Too many requests. Wait a minute and try again.')),
+})
+
 export const limitByAddress = ({ windowMs, perIp }) =>
   limiter(windowMs, perIp, req => ipKeyGenerator(req.ip))
 
