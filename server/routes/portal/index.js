@@ -5,7 +5,11 @@ import { requireRole, requireWriteAccess } from '../../middleware/rbac.middlewar
 import { auditRoutes } from './audit.routes.js'
 import { authRoutes } from './auth.routes.js'
 import { decisionRoutes } from './decisions.routes.js'
+import { plantRoutes } from './plants.routes.js'
+import { mapRoutes, recordRoutes } from './records.routes.js'
 import { releaseRoutes } from './releases.routes.js'
+import { entryReviewRoutes, recordReviewRoutes } from './review.routes.js'
+import { sourceRoutes, warningRoutes } from './sources.routes.js'
 
 export function portalRoutes(settings) {
   const portal = Router()
@@ -15,7 +19,14 @@ export function portalRoutes(settings) {
   const verifier = Router()
 
   admin.use('/audit-logs', auditRoutes())
+  admin.use('/plants', plantRoutes(settings))
+  admin.use('/sources', sourceRoutes())
+  admin.use('/settings/warnings', warningRoutes())
+  admin.use('/records', recordRoutes())
   admin.use('/releases', releaseRoutes())
+  admin.use(mapRoutes())
+  verifier.use('/entries', entryReviewRoutes())
+  verifier.use('/records', recordReviewRoutes())
   verifier.use('/decisions', decisionRoutes())
 
   portal.use('/auth', authRoutes(settings))
