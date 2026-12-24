@@ -8,6 +8,9 @@ export class AppError extends Error {
   }
 }
 
+// Express 4 does not catch a rejected promise by itself.
+export const handle = handler => (req, res, next) => handler(req, res, next).catch(next)
+
 // Errors thrown by express.json(), keyed by their type.
 const bodyErrors = {
   'entity.parse.failed': [400, 'INVALID_JSON', 'The request body is not valid JSON.'],

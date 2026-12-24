@@ -1,6 +1,6 @@
 // /api/portal/auth: sign-in, sessions and passwords for staff.
 import { bearerToken, unauthenticated } from '../../middleware/auth.middleware.js'
-import { AppError } from '../../middleware/error.middleware.js'
+import { AppError, handle } from '../../middleware/error.middleware.js'
 import { User } from '../../models/index.js'
 import { STAFF_ROLES } from '../../models/shared.js'
 import { hashPassword, passwordMatches } from '../../services/passwords.js'
@@ -10,9 +10,6 @@ import {
 import { readToken, signAccessToken, signSetupToken } from '../../services/tokens.js'
 
 const COOKIE = 'gf_refresh'
-
-// Express 4 does not catch a rejected promise by itself.
-const handle = handler => (req, res, next) => handler(req, res, next).catch(next)
 
 const invalidCredentials = () => new AppError(401, 'INVALID_CREDENTIALS', 'The email or password is incorrect.')
 
