@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect the Verifier's names, reference, history and profile (BE-11 F3f)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f3f`
+* **Summary:** In API mode every Verifier screen now uses the server, including name decisions, read-only reference, review history with CSV export, password, devices and credential requests.
+* **Files:** `client/src/`, `client/tests/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 69 client tests, lint, web build and integrity check. In a browser against a throwaway database: decide a name and undo it, open reference plants, places and sources, export the history, change a password and send a credential request.
+* **Scope:** No server change.
+
 ### 2026-12-24 PHT — Connect the Verifier's map record and sighting review (BE-11 F3e)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

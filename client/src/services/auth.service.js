@@ -80,6 +80,11 @@ export function createAuth({ api, storage, wait, setTimer, clearTimer }) {
 
     signIn,
 
+    // The server replaces every session, so the new one has to be taken up.
+    async changePassword(currentPassword, newPassword) {
+      begin(await api.request('/portal/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } }))
+    },
+
     // True when the password was replaced; false when the account did not need it.
     async setPassword(email, temporary, newPassword) {
       try {

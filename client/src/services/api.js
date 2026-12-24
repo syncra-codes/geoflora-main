@@ -21,7 +21,7 @@ export function createApiClient({ base = '/api', fetch = (...args) => globalThis
   let refresh = null
 
   // Anonymous requests (sign-in, refresh) carry no access token.
-  async function send(path, { method = 'GET', body, anonymous = false } = {}) {
+  async function send(path, { method = 'GET', body, anonymous = false, as } = {}) {
     const headers = {}
     const upload = body instanceof FormData
     if (body && !upload) headers['Content-Type'] = 'application/json'
@@ -36,6 +36,8 @@ export function createApiClient({ base = '/api', fetch = (...args) => globalThis
       throw unreachable(0)
     }
     if (response.status === 204) return null
+    // A download is handed back as it is.
+    if (as === 'blob' && response.ok) return response.blob()
 
     const data = await response.json().catch(() => null)
     if (response.ok) return data

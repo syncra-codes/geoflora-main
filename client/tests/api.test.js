@@ -91,3 +91,11 @@ test('gives up when the refresh fails, and never refreshes without a token', asy
   assert.equal(refreshes, 1)
   assert.equal(calls.length, 2)
 })
+
+test('hands back a file as it is', async () => {
+  const api = createApiClient({ fetch: async () => new Response('a,b', { status: 200 }) })
+
+  const file = await api.request('/report', { as: 'blob' })
+
+  assert.equal(await file.text(), 'a,b')
+})
