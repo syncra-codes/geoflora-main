@@ -9,6 +9,7 @@ import PlantEditor from './pages/plant-editor/PlantEditor.jsx'
 import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
 import AccountManagement from './pages/accounts/AccountManagement.jsx'
 import VerifierWorkflow from './pages/verifier/VerifierWorkflow.jsx'
+import VerifierLive from './pages/verifier/VerifierLive.jsx'
 import SharedTexts from './pages/sources/SharedTexts'
 import SourcesLibraryLive from './pages/sources/SourcesLibraryLive'
 import SharedTextsLive from './pages/sources/SharedTextsLive'
@@ -32,7 +33,7 @@ function App() {
         <Route path="/catalog" element={apiMode ? <CatalogLive /> : <Catalog />} />
         <Route path="/catalog/new" element={apiMode ? <PlantEditorLive /> : <PlantEditor key="new" newPlant />} />
         <Route path="/map" element={<Navigate to="/catalog" replace />} />
-        <Route path="/verification/*" element={<VerifierWorkflow />} />
+        <Route path="/verification/*" element={apiMode ? <VerifierLive /> : <VerifierWorkflow />} />
         <Route path="/verification/access" element={<Navigate to="/verification/access/sign-in" replace />} />
         <Route path="/verification/access/:step" element={<StaffAccess role="Verifier" base="/verification/access"
           account="bruce@example.test" workspace="/verification" headline={['Plant knowledge.', 'Thoughtfully verified.']} />} />
