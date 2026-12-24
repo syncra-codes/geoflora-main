@@ -120,6 +120,8 @@ function Review({ entry, onDecided, reload }) {
         {submitted && <p className="staff-caption">Submitted {when(submitted.createdAt)} · {submitted.reviewerName}</p>}
       </div>
       {notice && <Notice tone={notice[0]} title={notice[1]}>{notice[2]}</Notice>}
+      {['in_verifier_review', 'changes_requested'].includes(entry.status) &&
+        <div><Link to={`/admin/review/notification?target=${entry.id}`}>See the emails about this</Link></div>}
       {readOnly && <Notice tone="danger" title="Read-only access">Your account can view this review but not decide or comment.</Notice>}
       {actionable && missing.length > 0 && <Notice tone="warning" title="Not ready for the Verifier">{missing.join('. ')}. Return it with notes.</Notice>}
       <nav className="staff-panel workflow-jumps" aria-label="On this page">

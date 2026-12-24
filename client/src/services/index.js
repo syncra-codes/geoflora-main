@@ -2,6 +2,8 @@
 import { createApiClient } from './api.js'
 import { createAuth } from './auth.service.js'
 import { createGis } from './gis.service.js'
+import { createNotifications } from './notifications.service.js'
+import { createTriage } from './triage.service.js'
 import { createPlants } from './plants.service.js'
 import { createReviews } from './reviews.service.js'
 import { createSources } from './sources.service.js'
@@ -15,6 +17,8 @@ export const api = createApiClient()
 export const plants = createPlants(api)
 export const reviews = createReviews(api)
 export const gis = createGis(api)
+export const triage = createTriage(api)
+export const notifications = createNotifications(api)
 export const sources = createSources(api)
 export const warnings = createWarnings(api)
 
