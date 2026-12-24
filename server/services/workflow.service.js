@@ -73,7 +73,7 @@ const steps = {
 }
 
 const models = { plant: Plant, record: Record, sighting: Sighting }
-const labels = {
+export const labels = {
   plant: plant => plant.tagalogName || plant.englishName,
   record: record => `Record from ${record.sourceLabel ?? 'an unnamed source'}`,
   sighting: sighting => sighting.reportedPlantName,
@@ -86,7 +86,7 @@ const invalid = details => new AppError(400, 'VALIDATION_ERROR', 'Check the fiel
 
 const isId = value => /^[a-f\d]{24}$/i.test(value)
 
-function assertMay(actor, role) {
+export function assertMay(actor, role) {
   if (actor.role !== role) throw new AppError(403, 'FORBIDDEN', 'Your account cannot do this.')
   if (actor.accessLevel === 'read_only') {
     throw new AppError(403, 'READ_ONLY_ACCESS', 'Your account can view this but not change it.')
@@ -231,6 +231,21 @@ export async function undoDecision({ actor, reviewId, now = new Date() }) {
   })
   return { type: targetType, id: String(targetId), status: review.previousStatus }
 }
+
+// Items whose latest Verifier decision can still be taken back, so they are not published yet.
+export async function idsStillUndoable(type, now = new Date()) {
+  const ids = await Review.distinct('targetId',
+    { targetType: type, undoneAt: null, undoUntil: { $gte: new Date(now.getTime() - UNDO_SLACK_MS) } })
+  return new Set(ids.map(String))
+}
+
+// Called by releases. A publish shows approved items; a rollback sends changed ones back.
+export const markPublished = (type, ids) =>
+  models[type].updateMany({ _id: { $in: ids }, status: 'approved' }, { status: 'published' })
+
+export const returnToDraft = (type, ids, now = new Date()) =>
+  models[type].updateMany({ _id: { $in: ids }, status: 'published' },
+    { status: 'draft', ...(type === 'plant' && { stageEnteredAt: now }) })
 
 // Turns approved sightings into distribution records once the undo window has closed.
 // Releases (BE-05) call this before listing what is waiting to be published.
