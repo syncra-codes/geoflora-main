@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1, F2a, F2b and F3a–F3e built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3e`); the rest of F3, then F4–F5, planned
+> - **Status:** F1, F2a, F2b and F3a–F3f built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a` to `-f3f`); the rest of F3, then F4–F5, planned
 
 ---
 
@@ -187,6 +187,12 @@ F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GI
 - `/verification/record/:id` and `/verification/sightings` (queue, review, verified counts) are connected.
 - Record review shows the point on the Luzon outline, the source and any possible duplicates of the same plant.
 - A sighting is compared with its matched catalog entry. Approval needs three checks; keeping it unverified needs no reason; rejecting does.
+
+### F3f as built
+
+- `/verification/names`, `/reference`, `/history` and `/profile` are connected, so every Verifier screen now uses the server.
+- History exports a CSV of everything the filters match. The API client gained a blob download for it.
+- Changing a password takes up the new session the server returns; other devices are signed out.
 
 ---
 
