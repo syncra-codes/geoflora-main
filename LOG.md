@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect the sources and shared texts screens (BE-11 F2a)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f2a`
+* **Summary:** In API mode the Sources Library and Shared app texts now read and save through the server. The sources list can be sorted by recently added, title or year. Preview mode is unchanged apart from Fruit in the warning form.
+* **Files:** `client/src/`, `client/tests/`, `server/routes/portal/sources.routes.js`, `server/services/source.service.js`, `server/tests/smoke/portal-catalog.test.js`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 660 server tests on Node 22 and 24, 36 client tests, lint, web build and integrity check. In a browser against a throwaway database: add, sort, report a problem, delete, add a warning, and the preview's warning form.
+* **Scope:** The catalog list, plant editor and images are F2b.
+
 ### 2026-12-24 PHT — Complete the BE-10 automated tests
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
