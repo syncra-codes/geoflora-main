@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { liveAtlas, project } from '../app/atlas-data.ts'
+import { liveAtlas, project, recordedFor } from '../app/atlas-data.ts'
 
 const geometry = {
   accessed: '2026-01-01', outline: 'M0,0Z', coverage: { left: 0, top: 0, right: 1, bottom: 1 },
@@ -29,4 +29,17 @@ test('takes records, sources, plants and pins from the API and keeps no preview 
   assert.equal(atlas.pins[0].x, project(120.54, 14.68).x)
   assert.equal(atlas.pins[0].species, 'sambong')
   assert.match(atlas.pins[0].label, /Field sheet.*2024/)
+})
+test('picks out one plant’s provinces and points', () => {
+  const atlas = {
+    ...geometry,
+    provinces: [
+      { id: 'PH-BAN', records: [{ species: 'sambong', years: {} }] },
+      { id: 'PH-ABR', records: [{ species: 'lagundi', years: {} }] },
+    ],
+    pins: [{ species: 'sambong', x: 1 }, { species: 'lagundi', x: 2 }],
+  }
+  const found = recordedFor(atlas, 'sambong')
+  assert.deepEqual([...found.provinces], ['PH-BAN'])
+  assert.deepEqual(found.pins.map(pin => pin.x), [1])
 })

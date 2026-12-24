@@ -46,3 +46,12 @@ export function liveAtlas(geometry: Snapshot, summary: ApiSummary, pins: ApiPin[
     })),
   };
 }
+// What one plant's preview map marks.
+export function recordedFor(atlas: Atlas, plant: string) {
+  return {
+    provinces: new Set(atlas.provinces
+      .filter((province) => province.records.some((record) => record.species === plant))
+      .map((province) => province.id)),
+    pins: atlas.pins.filter((pin) => pin.species === plant),
+  };
+}

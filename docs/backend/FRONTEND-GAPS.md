@@ -78,6 +78,8 @@ Only the two built-in plants have their own page today (D11).
 | # | State |
 | :---: | --- |
 | L7, D11 | Done in API mode (BE-11 F5) |
+| P1, P3 | Done: the header and home page links open `/plants` and `/map` |
+| P2 | Done: each plant page has a small map that opens the full one |
 | D10 | `/plants`, `/plants/view` and `/map` read the API; the home page still shows its two illustrated plants |
 | D12 | Not changed |
 

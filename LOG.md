@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Public website: links to the catalog and map pages, plant preview map
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/public-catalog-map-pages`
+* **Summary:** The Map and Catalog links now open `/map` and `/plants` instead of scrolling the home page, and each plant page has a small map of where the plant is recorded.
+* **Files:** `public-site/`, `docs/backend/FRONTEND-GAPS.md`, `LOG.md`
+* **Validation:** 1 new test, lint, type check, web build and integrity check. In a browser with and without the API: the header and home links, the plant page map and its marked areas.
+* **Scope:** Public website only. Nothing is deployed.
+
 ### 2026-12-24 PHT — Public website reads the published catalog (BE-11 F5)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
