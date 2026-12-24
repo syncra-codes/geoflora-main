@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-09`
 > - **Dependencies:** §2 media: [PLAN-BE-01](PLAN-BE-01.md), [PLAN-BE-03](PLAN-BE-03.md). §3 email: [PLAN-BE-04](PLAN-BE-04.md)
 > - **Suggested Branches:** `feat/backend/media` (built before BE-05), then `feat/backend/email`
-> - **Status:** §2 media implemented; §3 partly implemented (account emails)
+> - **Status:** Implemented
 
 ---
 
@@ -60,11 +60,14 @@ Implement two supporting infrastructure services:
   - Minimal `notifications` / delivery log record: `{ id, type, recipientEmail, subject, status: 'queued' | 'sent' | 'failed', attempts, lastError, targetType, targetId, sentAt }`.
   - **Non-blocking rule:** Email failures must **never** roll back saved workflow decisions or account updates. Failed deliveries can be retried via `POST /api/portal/admin/notifications/:id/retry` without repeating the underlying review action.
 
-### As Built (§3, account emails)
+### As Built (§3)
 
 - `email.service.js` sends through SMTP when `SMTP_HOST` is set. Without it, development prints the message on the console and production marks it `failed`.
 - Built with BE-06: the invite, password reset, and credential request submitted and decided. Each is logged in `notifications` without its text.
-- Still to build: the review handoff emails, and the notification list and retry. A failed invite or reset is sent again by resetting the password, since the password is not kept.
+- Review emails: sending an entry or map record to review emails every Verifier who can make changes. A Verifier returning, rejecting or flagging one emails the Admin who sent it, or every Admin if that account can no longer make changes. Approvals send nothing, and neither do sightings or name decisions.
+- An email about a Verifier's decision waits as `queued` until the undo window has closed (about 13 s), and an undo deletes it. The server looks for due emails every 10 s and when it starts, so it arrives up to about 25 s after the decision.
+- The text is stored (never returned by the API) so a failed email can be retried: `GET /api/portal/admin/notifications` and `POST /:id/retry`, at most 10 retries a minute for each Admin. An invite or reset holds a password, so its text is not stored; reset the password again instead.
+- An email still `queued` with an attempt made, left by a server that stopped while sending, is not retried by itself.
 
 ## 4. Security & Edge Cases
 - Never store raw user filenames or accept SVG uploads (XSS vector).
