@@ -1,4 +1,5 @@
 // API services
+import { createAccounts } from './accounts.service.js'
 import { createApiClient } from './api.js'
 import { createAuth } from './auth.service.js'
 import { createGis } from './gis.service.js'
@@ -24,6 +25,7 @@ export const triage = createTriage(api)
 export const notifications = createNotifications(api)
 export const verification = createVerification(api)
 export const profile = createProfile(api)
+export const accounts = createAccounts(api)
 export const releases = createReleases(api)
 export const sources = createSources(api)
 export const warnings = createWarnings(api)

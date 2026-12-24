@@ -8,6 +8,8 @@ import Dashboard from './pages/Dashboard'
 import PlantEditor from './pages/plant-editor/PlantEditor.jsx'
 import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
 import AccountManagement from './pages/accounts/AccountManagement.jsx'
+import AccountsLive from './pages/accounts/AccountsLive.jsx'
+import DashboardLive from './pages/DashboardLive.jsx'
 import VerifierWorkflow from './pages/verifier/VerifierWorkflow.jsx'
 import VerifierLive from './pages/verifier/VerifierLive.jsx'
 import SharedTexts from './pages/sources/SharedTexts'
@@ -39,8 +41,8 @@ function App() {
         <Route path="/verification/access/:step" element={<StaffAccess role="Verifier" base="/verification/access"
           account="bruce@example.test" workspace="/verification" headline={['Plant knowledge.', 'Thoughtfully verified.']} />} />
         <Route path="/verifier/*" element={<Navigate to="/verification" replace />} />
-        <Route path="/admin/accounts/*" element={<AccountManagement />} />
-        <Route path="/admin" element={<Dashboard />} />
+        <Route path="/admin/accounts/*" element={apiMode ? <AccountsLive role="admin" /> : <AccountManagement />} />
+        <Route path="/admin" element={apiMode ? <DashboardLive /> : <Dashboard />} />
         <Route path="/admin/access" element={<Navigate to="/admin/access/sign-in" replace />} />
         <Route path="/admin/access/:step" element={<StaffAccess role="Admin" base="/admin/access"
           account="harry@example.test" workspace="/admin" headline={['A living catalog.', 'Carefully maintained.']} />} />
@@ -66,7 +68,7 @@ function App() {
         </>}
         <Route path="/admin/*" element={<AdminWorkflow />} />
         <Route path="/super-admin" element={<Navigate to="/super-admin/accounts" replace />} />
-        <Route path="/super-admin/accounts/*" element={<AdminOversight />} />
+        <Route path="/super-admin/accounts/*" element={apiMode ? <AccountsLive role="super_admin" /> : <AdminOversight />} />
         <Route path="*" element={<Navigate to="/catalog" replace />} />
       </Routes>
       </RequireAccess>
