@@ -117,7 +117,7 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 **Part 3 choices**
 - The account list shows Verifiers unless `role=super_admin` is asked for, which only the Super Admin may do.
 - A name is set once, when the account is made: `PATCH /accounts/:id` takes only `accessLevel` and `status`.
-- Nobody resets their own password here. A Super Admin who forgets theirs needs the seed script.
+- Nobody resets their own password here. A Super Admin who forgets theirs has no way back in yet: the seed script leaves an existing owner alone.
 - A credential request needs proof, a reason and at least one new value. One may wait at a time, and all working Admins are emailed.
 - A Verifier reads their latest request at `GET /api/portal/auth/credential-request`.
 - A name decision can be undone for ten seconds, like other decisions. "Cannot decide yet" is recorded and leaves the name open. No Admin route applies a name yet.
