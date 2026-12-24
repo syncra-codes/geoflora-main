@@ -18,7 +18,7 @@ const record = z.strictObject({
     type: z.literal('Point'),
     coordinates: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]),
   }),
-  coordinateUncertaintyM: z.number().min(0).max(1_000_000),
+  coordinateUncertaintyM: z.number().min(0).max(1_000_000).nullable(),
   municipality: short,
   barangay: short,
   namedPlace: short,
@@ -29,8 +29,8 @@ const record = z.strictObject({
   datasetUrl: long.max(1000),
   license: short,
   confidenceNote: long.max(500),
-  observationYear: z.number().int().min(1500).max(2100),
-  confidence: z.enum(['low', 'medium', 'high']),
+  observationYear: z.number().int().min(1500).max(2100).nullable(),
+  confidence: z.enum(['low', 'medium', 'high']).nullable(),
 }).partial()
 const newRecord = record.required({ plantId: true, location: true, sourceLabel: true })
 

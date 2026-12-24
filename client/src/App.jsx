@@ -16,6 +16,9 @@ import CatalogLive from './pages/CatalogLive'
 import PlantEditorLive from './pages/plant-editor/PlantEditorLive.jsx'
 import ReviewQueueLive from './pages/admin-workflow/ReviewQueueLive.jsx'
 import ReviewRecordLive from './pages/admin-workflow/ReviewRecordLive.jsx'
+import ReviewMapRecordLive from './pages/admin-workflow/ReviewMapRecordLive.jsx'
+import { GisPlantLive, GisPlantsLive } from './pages/admin-workflow/GisWorkspaceLive.jsx'
+import NotConnected from './components/NotConnected.jsx'
 import { apiMode } from './services/index.js'
 
 function App() {
@@ -46,6 +49,11 @@ function App() {
         {apiMode && <>
           <Route path="/admin/review" element={<ReviewQueueLive />} />
           <Route path="/admin/review/plant/:id" element={<ReviewRecordLive />} />
+          <Route path="/admin/review/record/:id" element={<ReviewMapRecordLive />} />
+          <Route path="/admin/gis" element={<GisPlantsLive />} />
+          <Route path="/admin/gis/:plantId" element={<GisPlantLive />} />
+          <Route path="/admin/gis/import" element={<NotConnected area="GIS" title="Import occurrence data" back="/admin/gis" />} />
+          <Route path="/admin/gis/import/excel" element={<NotConnected area="GIS" title="Excel bulk import" back="/admin/gis" />} />
         </>}
         <Route path="/admin/*" element={<AdminWorkflow />} />
         <Route path="/super-admin" element={<Navigate to="/super-admin/accounts" replace />} />

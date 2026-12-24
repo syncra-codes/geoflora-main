@@ -139,6 +139,11 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **services/sources.service.js**, **services/warnings.service.js** — The sources library and the shared warning texts, over the API
 - **services/plants.service.js** — Catalog entries over the API: the list, the editor's draft shape, readiness, saving, submitting, pictures and the wording of history steps
 - **services/reviews.service.js** — The Admin's review queue and decisions on catalog entries, over the API
+- **services/gis.service.js** — Plants on the map, their records and a record's way through review, over the API
+- **components/LuzonMap.jsx**, **utils/geo.js** — The province map with pins and click-to-set; its outlines in `assets/geo/` come from `scripts/build-luzon-outlines.mjs`
+- **pages/admin-workflow/GisWorkspaceLive.jsx**, **ReviewMapRecordLive.jsx** — `/admin/gis`, `/admin/gis/:plantId` and `/admin/review/record/:id` in API mode
+- **pages/admin-workflow/reviewParts.jsx**, **reviewText.js** — The decision, comments and notices both Admin review screens use
+- **components/NotConnected.jsx** — A screen API mode has not reached yet
 - **pages/admin-workflow/ReviewQueueLive.jsx**, **pages/admin-workflow/ReviewRecordLive.jsx** — `/admin/review` and `/admin/review/plant/:id` in API mode; `Review.jsx` stays the preview version
 - **utils/useLoad.js** — Loads a screen's data and gives its loading, error and reload states
 - **pages/sources/SourcesLibraryLive.jsx**, **pages/sources/SharedTextsLive.jsx** — `/admin/sources` and `/admin/texts` in API mode; `SourcesLibrary.jsx` and `SharedTexts.jsx` stay the preview versions, and `TemplateForm.jsx` is the dialog both use
