@@ -58,6 +58,8 @@ export function buildConfig(env) {
     importMaxBytes: 10 * 1024 * 1024,
     importMaxExpandedBytes: 100 * 1024 * 1024,
     importMaxRows: 5000,
+    // One run asks for about 90 seconds; plants it did not reach are listed for another run.
+    occurrence: { timeoutMs: 20_000, titleTimeoutMs: 5_000, budgetMs: 90_000, pauseMs: 1_000, maxRowsPerName: 600 },
     seedAdminEmail: env.SEED_ADMIN_EMAIL,
     seedAdminPassword: env.SEED_ADMIN_PASSWORD,
     seedAdminName: env.SEED_ADMIN_NAME,

@@ -1,6 +1,7 @@
 // What each accepted kind of file calls its columns. Only the columns named here are read, so an
 // observer's name or address in any other column is never kept.
 const SOURCE_TYPES = ['GBIF', 'iNaturalist']
+export const INATURALIST_OBSERVATION = 'https://www.inaturalist.org/observations/'
 
 const template = {
   label: 'Excel bulk import',
@@ -33,6 +34,9 @@ const gbif = {
     const key = cell('datasetkey')
     const title = cell('datasetname')
     const names = [cell('species'), cell('scientificname')].filter(Boolean)
+    // GBIF repeats iNaturalist observations: linking to the observation credits it, and marks the repeat.
+    const seenOn = cell('references')
+    const dataset = key && `https://www.gbif.org/dataset/${encodeURIComponent(key)}`
     return {
       plantName: names[0] ?? '',
       names,
@@ -48,7 +52,7 @@ const gbif = {
       year: cell('year'),
       datasetKey: key,
       datasetTitle: title,
-      datasetUrl: key && `https://www.gbif.org/dataset/${encodeURIComponent(key)}`,
+      datasetUrl: seenOn.startsWith(INATURALIST_OBSERVATION) ? seenOn : dataset,
       license: cell('license'),
       uncertainty: cell('coordinateuncertaintyinmeters'),
     }
@@ -77,7 +81,7 @@ const inaturalist = {
       year: cell('observed_on').replace(/^(\d{4})-.*$/, '$1'),
       datasetTitle: 'iNaturalist',
       // The observation page credits whoever made it, without their name being copied here.
-      datasetUrl: /^\d+$/.test(id) ? `https://www.inaturalist.org/observations/${id}` : '',
+      datasetUrl: /^\d+$/.test(id) ? `${INATURALIST_OBSERVATION}${id}` : '',
       license: cell('license'),
       uncertainty: cell('positional_accuracy'),
     }
@@ -86,13 +90,16 @@ const inaturalist = {
 
 const PROFILES = [gbif, inaturalist, template]
 
+// Cut short, so that thousands of long values still fit in one batch.
+const readWith = (profile, value) => profile.read(name => String(value(name) ?? '').slice(0, 300))
+
+// The services' own answers use the same names as their downloads.
+export const readGbif = record => readWith(gbif, name => record[name])
+export const readInaturalist = record => readWith(inaturalist, name => record[name])
+
 // The kind of file these headings belong to, with a reader for its rows. Nothing if none fits.
 export function columnsFor(header) {
   const at = new Map(header.map((name, index) => [name.toLowerCase(), index]))
   const profile = PROFILES.find(({ required }) => required.every(name => at.has(name)))
-  // Cut short, so that thousands of long cells still fit in one batch.
-  return profile && {
-    ...profile,
-    read: cells => profile.read(name => (cells[at.get(name)] ?? '').slice(0, 300)),
-  }
+  return profile && { ...profile, read: cells => readWith(profile, name => cells[at.get(name)]) }
 }

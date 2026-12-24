@@ -2,8 +2,9 @@
 import { AppError } from '../middleware/error.middleware.js'
 import { ImportBatch, Plant, Province, Record } from '../models/index.js'
 import { audit, findOr404, invalid } from './content.js'
-import { columnsFor } from './import-columns.js'
+import { columnsFor, INATURALIST_OBSERVATION } from './import-columns.js'
 import { askAboutName } from './name.service.js'
+import { findOccurrences } from './occurrence.service.js'
 import { readTable } from './spreadsheet.js'
 
 const CONFIDENCE = ['low', 'medium', 'high']
@@ -82,8 +83,7 @@ const compact = object =>
   Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined && value !== ''))
 
 // What the row says, with whatever stops it from becoming a record.
-function checkRow(read, find, province, point, profile, provinces) {
-  const match = read.plantName ? find(read.names) : { ids: [] }
+function checkRow({ read, match, looseProvince }, province, point, provinces) {
   const year = read.year ? Number(read.year) : undefined
   const confidence = read.confidence ? lower(read.confidence) : undefined
   const problem = [
@@ -104,7 +104,7 @@ function checkRow(read, find, province, point, profile, provinces) {
     const written = lower(read.provinceName)
     const is = ({ name, aliases = [] }) => [name, ...aliases].some(known => lower(known) === written)
     // An export's text only counts against the point if it clearly names another province.
-    if (!is(province) && (!profile.looseProvince || provinces.some(is))) {
+    if (!is(province) && (!looseProvince || provinces.some(is))) {
       warnings.push(`The file says ${read.provinceName}, but the point is in ${province.name}.`)
     }
   }
@@ -120,10 +120,9 @@ function checkRow(read, find, province, point, profile, provinces) {
   }
 }
 
-async function buildRows(table, profile) {
-  const [find, provinces] = await Promise.all([
-    plantFinder(), Province.find({}, 'name aliases').lean(),
-  ])
+// items: what each row says, and the plants it may mean.
+async function buildRows(items) {
+  const provinces = await Province.find({}, 'name aliases').lean()
   // Many rows share a spot.
   const looked = new Map()
   const provinceAt = coordinates => {
@@ -132,11 +131,11 @@ async function buildRows(table, profile) {
     return looked.get(key)
   }
 
-  return inChunks(table, async ({ rowNumber, cells }) => {
-    const read = profile.read(cells)
+  return inChunks(items, async item => {
+    const { read, rowNumber } = item
     const point = readPoint(read)
     const province = point.coordinates ? await provinceAt(point.coordinates) : null
-    const checked = checkRow(read, find, province, point, profile, provinces)
+    const checked = checkRow(item, province, point, provinces)
     return {
       ...checked,
       provinceId: province?._id,
@@ -167,19 +166,25 @@ const keyOf = ({ fields, provinceId, coordinates }) => dedupeKey({
   municipality: fields.municipality, sourceType: fields.sourceType, year: fields.year,
 })
 
+const observationKey = (plantId, url) =>
+  url?.startsWith(INATURALIST_OBSERVATION) ? [`${plantId}|${url}`] : []
+
 // Keys of what the map already holds for these plants, however it got there.
 async function keysOnMap(rows) {
   const plantIds = [...new Set(rows.map(row => row.fields.plantId).filter(Boolean))]
   const records = await Record.find({ plantId: { $in: plantIds }, removedAt: null },
-    'plantId provinceId municipality location sourceType observationYear').lean()
-  return new Set(records.map(record => dedupeKey({
-    plantId: record.plantId,
-    provinceId: record.provinceId,
-    municipality: record.municipality,
-    coordinates: record.location.coordinates,
-    sourceType: record.sourceType,
-    year: record.observationYear,
-  })))
+    'plantId provinceId municipality location sourceType observationYear datasetUrl').lean()
+  return new Set(records.flatMap(record => [
+    dedupeKey({
+      plantId: record.plantId,
+      provinceId: record.provinceId,
+      municipality: record.municipality,
+      coordinates: record.location.coordinates,
+      sourceType: record.sourceType,
+      year: record.observationYear,
+    }),
+    ...observationKey(record.plantId, record.datasetUrl),
+  ]))
 }
 
 async function flagged(rows) {
@@ -191,9 +196,10 @@ async function flagged(rows) {
     let reason = problem
     if (!problem) {
       fields.dedupeKey = keyOf(row)
-      const repeat = (onMap.has(fields.dedupeKey) && 'May already be on the map.')
-        || (inFile.has(fields.dedupeKey) && 'Appears earlier in this file.')
-      inFile.add(fields.dedupeKey)
+      const keys = [fields.dedupeKey, ...observationKey(fields.plantId, fields.datasetUrl)]
+      const repeat = (keys.some(key => onMap.has(key)) && 'May already be on the map.')
+        || (keys.some(key => inFile.has(key)) && 'Appears earlier in this import.')
+      for (const key of keys) inFile.add(key)
       flag = repeat ? 'duplicate' : warning ? 'closer' : 'ready'
       reason = [repeat, warning].filter(Boolean).join(' ')
     }
@@ -240,6 +246,7 @@ async function view(batch) {
     fileName: batch.fileName,
     status: batch.status,
     createdAt: batch.createdAt,
+    report: batch.report,
     counts,
     rows,
   }
@@ -254,7 +261,12 @@ export async function stageUpload(actor, file, settings) {
   if (!profile) throw invalid('file', 'The file needs Plant, Latitude and Longitude columns.')
   if (!table.length) throw invalid('file', 'The file has no rows under the headings.')
 
-  const built = await buildRows(table, profile)
+  const find = await plantFinder()
+  const built = await buildRows(table.map(({ rowNumber, cells }) => {
+    const read = profile.read(cells)
+    const match = read.plantName ? find(read.names) : { ids: [] }
+    return { rowNumber, read, match, looseProvince: profile.looseProvince }
+  }))
   const batch = await ImportBatch.create({
     origin: 'excel',
     sourceLabel: profile.label,
@@ -277,7 +289,43 @@ export async function stageUpload(actor, file, settings) {
   return view(batch)
 }
 
+// Fetches what GBIF and iNaturalist know about the chosen plants, and holds it like a spreadsheet's rows.
+export async function stageOccurrences(actor, { plantIds, sources }, settings) {
+  const ids = [...new Set(plantIds.map(id => id.toLowerCase()))]
+  const found = await Plant.find({ _id: { $in: ids } },
+    'englishName tagalogName scientificName scientificSynonyms').lean()
+  if (found.length !== ids.length) throw invalid('plantIds', 'A plant is not in the catalog.')
+  const byId = new Map(found.map(plant => [String(plant._id), plant]))
+
+  const { items, report } = await findOccurrences(ids.map(id => byId.get(id)), sources, settings)
+  const built = (await buildRows(items.map((item, index) => ({ ...item, rowNumber: index + 1, looseProvince: true }))))
+    // Only Luzon is kept: a point anywhere else is not the Admin's to fix.
+    .filter(row => !row.coordinates || row.provinceId)
+  const rows = await flagged(built)
+  for (const entry of report.sources) {
+    const theirs = rows.filter(row => row.fields.sourceType === entry.source)
+    entry.found = theirs.length
+    // Rows whose dataset could not be named: the Admin can fill it in on the record.
+    if (entry.source === 'GBIF') entry.untitled = theirs.filter(row => !row.fields.datasetTitle).length
+  }
+
+  const batch = await ImportBatch.create({
+    origin: 'occurrence_fetch',
+    sourceLabel: report.sources.map(entry => entry.source).join(' and '),
+    uploadedBy: actor._id,
+    // With nothing to decide, there is nothing to leave open.
+    status: rows.length ? 'staged' : 'closed',
+    report,
+    rows,
+  })
+  await audit(actor, 'stage', 'import', batch._id, `${batch.sourceLabel}: ${rows.length} rows held for review`,
+    { count: rows.length })
+  return view(batch)
+}
+
+// Spreadsheet rows become drafts; fetched occurrences go straight to the Admin's review queue.
 function recordFrom(batch, { fields, provinceId, location }) {
+  const now = new Date()
   const record = new Record({
     plantId: fields.plantId,
     location: { type: 'Point', coordinates: [...location.coordinates] },
@@ -296,6 +344,7 @@ function recordFrom(batch, { fields, provinceId, location }) {
     license: fields.license,
     importBatchId: batch._id,
     dedupeKey: fields.dedupeKey,
+    ...(batch.origin === 'occurrence_fetch' && { status: 'in_admin_review', submittedAt: now, stageEnteredAt: now }),
   })
   // Found from this point when the row was staged.
   record.$locals.province = { _id: provinceId }
@@ -336,6 +385,6 @@ export async function decideRows(actor, id, decision, rowIds) {
   await ImportBatch.updateOne({ _id: batch._id, 'rows.decision': { $ne: 'pending' } }, { status: 'closed' })
 
   await audit(actor, accepting ? 'accept' : 'reject', 'import', batch._id,
-    `${batch.fileName}: ${rows.length} rows ${decision}`, { count: rows.length })
+    `${batch.fileName ?? batch.sourceLabel}: ${rows.length} rows ${decision}`, { count: rows.length })
   return getImport(id)
 }
