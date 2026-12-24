@@ -7,6 +7,7 @@ import { config } from './config/index.js'
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js'
 import { mediaRoutes } from './routes/media.routes.js'
 import { portalRoutes } from './routes/portal/index.js'
+import { publicRoutes } from './routes/public.routes.js'
 
 export function createApp(settings) {
   const { corsOrigins, trustProxy } = settings
@@ -14,7 +15,7 @@ export function createApp(settings) {
   app.set('trust proxy', trustProxy)
 
   app.use(helmet())
-  app.use(cors({ origin: corsOrigins, credentials: true }))
+  app.use(cors({ origin: corsOrigins, credentials: true, exposedHeaders: ['X-GeoFlora-Release'] }))
   app.use(express.json({ limit: '1mb' }))
   app.use(cookieParser())
 
@@ -22,6 +23,7 @@ export function createApp(settings) {
     res.json({ status: 'ok', service: 'geoflora-api' })
   })
 
+  app.use('/api/public', publicRoutes(settings))
   app.use('/api/portal', portalRoutes(settings))
   app.use('/api/media', mediaRoutes(settings))
 
