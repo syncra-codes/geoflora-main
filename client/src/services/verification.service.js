@@ -3,7 +3,7 @@ import { toDraft } from './plants.service.js'
 import { sourceOption } from './sources.service.js'
 
 const PATH = '/portal/verifier'
-const KINDS = { entry: 'entries', record: 'records' }
+const KINDS = { entry: 'entries', record: 'records', sighting: 'sightings' }
 const DAY = 24 * 60 * 60 * 1000
 
 const date = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric' })
@@ -58,6 +58,30 @@ export function createVerification(api, { now = () => new Date() } = {}) {
       }
     },
     record: id => api.request(`${PATH}/records/${id}`),
+    async sightings({ q = '', page }) {
+      const params = new URLSearchParams()
+      if (q.trim()) params.set('q', q.trim())
+      params.set('status', 'in_verifier_review')
+      params.set('page', page)
+      params.set('limit', 10)
+      const { data, meta } = await api.request(`${PATH}/sightings?${params}`)
+      return {
+        rows: data.map(item => ({
+          id: item.id,
+          name: item.reportedPlantName,
+          matched: item.matchedPlant?.name ?? '',
+          province: item.province?.name ?? '',
+          submitter: item.submitter,
+          seen: item.dateSeen ? date.format(new Date(item.dateSeen)) : '—',
+        })),
+        total: meta.total,
+      }
+    },
+    sighting: id => api.request(`${PATH}/sightings/${id}`),
+    // The catalog entry a sighting is compared with.
+    referencePlant: id => api.request(`${PATH}/reference/plants/${id}`),
+    counts: async () => (await api.request(`${PATH}/sightings/counts`)).data,
+    plantCounts: plantId => api.request(`${PATH}/sightings/counts/${plantId}`),
     duplicates: async id => (await api.request(`${PATH}/records/${id}/duplicates`)).data,
     decide: (kind, id, decision, { checks, reason } = {}) => post(`${KINDS[kind]}/${id}/decision`,
       { decision, ...(checks && { checks }), ...(reason !== undefined && { reason: reason.trim() }) }),

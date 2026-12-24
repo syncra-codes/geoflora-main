@@ -5,6 +5,8 @@ import VerifierShell from './VerifierShell'
 import { VerifierDashboardLive, VerifierQueueLive } from './VerifierHomeLive'
 import VerifierEntryLive from './VerifierEntryLive'
 import VerifierOutcomeLive from './VerifierOutcomeLive'
+import VerifierRecordLive from './VerifierRecordLive'
+import { VerifierCountsLive, VerifierSightingLive, VerifierSightingsLive } from './VerifierSightingsLive'
 import '../admin-workflow/workflow.css'
 import './verifier.css'
 
@@ -23,8 +25,11 @@ export default function VerifierLive() {
         <Route path="queue/:view" element={<VerifierQueueLive />} />
         <Route path="entry/:id" element={<VerifierEntryLive />} />
         <Route path="outcome/:kind/:id" element={<VerifierOutcomeLive />} />
-        <Route path="record/*" element={<NotYet title="Map record review" />} />
-        <Route path="sightings/*" element={<NotYet title="Sightings" />} />
+        <Route path="record/:id/*" element={<VerifierRecordLive />} />
+        <Route path="sightings" element={<VerifierSightingsLive />} />
+        <Route path="sightings/review/:id" element={<VerifierSightingLive />} />
+        <Route path="sightings/counts" element={<VerifierCountsLive />} />
+        <Route path="sightings/counts/:plantId" element={<VerifierCountsLive />} />
         <Route path="names" element={<NotYet title="Names & Labels" />} />
         <Route path="reference/*" element={<NotYet title="Reference" />} />
         <Route path="history" element={<NotYet title="Review History" />} />
