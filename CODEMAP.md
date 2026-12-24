@@ -144,6 +144,8 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **pages/admin-workflow/GisWorkspaceLive.jsx**, **ReviewMapRecordLive.jsx** — `/admin/gis`, `/admin/gis/:plantId` and `/admin/review/record/:id` in API mode
 - **pages/admin-workflow/reviewParts.jsx**, **reviewText.js** — The decision, comments and notices both Admin review screens use
 - **components/NotConnected.jsx** — A screen API mode has not reached yet
+- **services/triage.service.js**, **notifications.service.js** — Crowd sightings and the email delivery log, over the API
+- **pages/admin-workflow/SightingList.jsx**, **ReviewSightingLive.jsx**, **DeliveryLogLive.jsx** — The queue's Sightings tab, `/admin/review/sighting/:id` and `/admin/review/notification`
 - **pages/admin-workflow/ReviewQueueLive.jsx**, **pages/admin-workflow/ReviewRecordLive.jsx** — `/admin/review` and `/admin/review/plant/:id` in API mode; `Review.jsx` stays the preview version
 - **utils/useLoad.js** — Loads a screen's data and gives its loading, error and reload states
 - **pages/sources/SourcesLibraryLive.jsx**, **pages/sources/SharedTextsLive.jsx** — `/admin/sources` and `/admin/texts` in API mode; `SourcesLibrary.jsx` and `SharedTexts.jsx` stay the preview versions, and `TemplateForm.jsx` is the dialog both use

@@ -53,7 +53,7 @@ The scan demo (`public-site/app/scan-engine.ts`) is an illustration of the app, 
 
 | # | Capability | Needed | Backend |
 | :---: | --- | --- | --- |
-| S1 | Admin triage of incoming sightings | A list; only one sample triage screen exists | BE-06 |
+| S1 | Admin triage of incoming sightings | Done in API mode (BE-11 F3c): the Sightings tab of the Review Queue | BE-06 |
 | S2 | A Verifier's name decision | A way to apply it to the catalog entry | BE-06 |
 | S3 | Marking a source `checked` | An action on the Sources screen | BE-06 |
 

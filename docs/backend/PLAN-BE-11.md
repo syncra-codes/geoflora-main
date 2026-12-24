@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-11`
 > - **Dependencies:** [PLAN-BE-01](PLAN-BE-01.md) through [PLAN-BE-09](PLAN-BE-09.md) (incremental per phase)
 > - **Suggested Branch:** `feat/web/backend-integration-<phase>`
-> - **Status:** F1, F2a, F2b, F3a and F3b built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a`, `-f3b`); the rest of F3, then F4–F5, planned
+> - **Status:** F1, F2a, F2b, F3a, F3b and F3c built (`feat/web/backend-integration-f1`, `-f2a`, `-f2b`, `-f3a`, `-f3b`, `-f3c`); the Verifier screens (rest of F3), then F4–F5, planned
 
 ---
 
@@ -113,7 +113,6 @@ These are integration edits to finished screens, not new design.
 
 ### 4.1 Capabilities With No Screen
 These stay API-only until someone asks for a screen:
-- A list of incoming sightings for Admin triage (only one sample triage screen exists).
 - Applying a Verifier's name decision to the catalog.
 - *(Entering latitude and longitude is now required; see [FRONTEND-GAPS](FRONTEND-GAPS.md) L1.)*
 - Marking a source `checked`.
@@ -169,6 +168,13 @@ F3 is split, and **F3a** is the Admin's review queue for catalog entries. The GI
 - `/admin/review/record/:id` is the Admin's review of a map record, and the queue's GIS tab opens it.
 - The record routes now take `null` to clear the year, the uncertainty or the confidence.
 - The two import screens say they are not connected yet, until F4b.
+
+### F3c as built
+
+- The Review Queue has a third tab, **Sightings**, listing what the app has sent by stage. Nothing listed them before.
+- `/admin/review/sighting/:id` is triage: the photo, the point on the map, the plant match, the duplicate check, the four checks, and send, return or reject. A returned sighting can only be returned again or rejected, as the server allows.
+- `/admin/review/notification` is the delivery log, with **Send again** on a failed email. A review screen links to the emails about its entry.
+- The matched-plant list holds the first 100 catalog plants.
 
 ---
 
