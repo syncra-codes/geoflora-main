@@ -8,6 +8,7 @@ import { PLANT_PARTS, WORKFLOW_STATUSES } from '../../models/shared.js'
 import { invalid } from '../../services/content.js'
 import { createPlant, findDuplicates, getPlant, listPlants, setPlantImage, updatePlant } from '../../services/plant.service.js'
 import { transition } from '../../services/workflow.service.js'
+import { postComment } from './comments.js'
 import { decisionFields, flag, long, objectId, paging, short } from './fields.js'
 
 const CARE_FIELDS = ['planting', 'light', 'water', 'soil', 'maintenance', 'pests', 'harvest', 'leaves', 'fruit']
@@ -80,6 +81,7 @@ export function plantRoutes(settings) {
   router.post('/:id/transitions', validate(step), handle(async (req, res) => {
     res.json(await transition({ type: 'plant', id: req.params.id, actor: req.auth.user, ...req.body }))
   }))
+  router.post('/:id/comments', postComment('plant', getPlant))
   router.post('/:id/image', receiveFile('image', settings), handle(async (req, res) => {
     const form = credit.safeParse(req.body ?? {})
     if (!req.file) throw invalid('image', 'Choose a picture.')

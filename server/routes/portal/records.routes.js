@@ -8,6 +8,7 @@ import {
   createRecord, getRecord, listRecords, mapPlants, provinceList, removeRecord, updateRecord,
 } from '../../services/record.service.js'
 import { transition } from '../../services/workflow.service.js'
+import { postComment } from './comments.js'
 import { decisionFields, long, objectId, paging, short } from './fields.js'
 
 // The province is not accepted: it always comes from the point. Neither is the verification mark.
@@ -67,6 +68,7 @@ export function recordRoutes() {
   router.post('/:id/transitions', validate(step), handle(async (req, res) => {
     res.json(await transition({ type: 'record', id: req.params.id, actor: req.auth.user, ...req.body }))
   }))
+  router.post('/:id/comments', postComment('record', getRecord))
 
   return router
 }

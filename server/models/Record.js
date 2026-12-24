@@ -30,6 +30,8 @@ const recordSchema = new mongoose.Schema(
     verificationFlag: { type: String, enum: ['verified', 'unverified'], default: 'unverified' },
     status: { type: String, enum: WORKFLOW_STATUSES, default: 'draft' },
     returnedByRole: { type: String, enum: STAFF_ROLES },
+    submittedAt: Date,
+    stageEnteredAt: Date,
     importBatchId: ref('ImportBatch'),
     dedupeKey: String,
   },

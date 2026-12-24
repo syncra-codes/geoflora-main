@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Add the BE-06 review routes
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/portal-review-api`
+* **Summary:** Staff routes for both dashboards and review queues, crowd sighting triage and decisions, verified sighting counts, decision history with CSV export, duplicate map records and comments.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 511 server tests on Node 22 and 24. A real server on a throwaway database took a sighting from triage to a public map pin with nothing about its sender.
+* **Scope:** The portal screens still use sample data (BE-11). Accounts, credential requests, notifications and the Verifier's Names and Reference screens are not built yet.
+
 ### 2026-12-24 PHT — Add the BE-06 catalog and map routes
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
