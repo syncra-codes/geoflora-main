@@ -1,12 +1,16 @@
 // API services
 import { createApiClient } from './api.js'
 import { createAuth } from './auth.service.js'
+import { createSources } from './sources.service.js'
+import { createWarnings } from './warnings.service.js'
 
 // Real sign-in only when asked for (`npm run dev:api`, or VITE_API_MODE=api).
 // The hosted preview has no API, so it keeps the sample sign-in.
 export const apiMode = import.meta.env.MODE === 'api' || import.meta.env.VITE_API_MODE === 'api'
 
 export const api = createApiClient()
+export const sources = createSources(api)
+export const warnings = createWarnings(api)
 
 export const auth = createAuth({
   api,
