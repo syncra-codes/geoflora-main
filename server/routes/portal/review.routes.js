@@ -6,6 +6,7 @@ import { validate } from '../../middleware/validate.middleware.js'
 import { notFound } from '../../services/content.js'
 import { getPlant } from '../../services/plant.service.js'
 import { duplicateRecords } from '../../services/queue.service.js'
+import { changedSections } from '../../services/sections.js'
 import { getRecord } from '../../services/record.service.js'
 import { transition } from '../../services/workflow.service.js'
 import { postComment } from './comments.js'
@@ -25,7 +26,8 @@ function reviewRoutes(type, read, decisions) {
   }
 
   router.get('/:id', handle(async (req, res) => {
-    res.json(await sent(req.params.id))
+    const item = await sent(req.params.id)
+    res.json(type === 'plant' ? { ...item, changedSections: await changedSections(item.id) } : item)
   }))
   router.post('/:id/decision', validate(body), handle(async (req, res) => {
     const { decision: action, ...rest } = req.body

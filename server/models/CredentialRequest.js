@@ -18,6 +18,8 @@ const credentialRequestSchema = new mongoose.Schema(
 )
 
 credentialRequestSchema.index({ userId: 1, status: 1 })
+// One request waiting at a time.
+credentialRequestSchema.index({ userId: 1 }, { unique: true, partialFilterExpression: { status: 'pending' } })
 
 export const CredentialRequest = mongoose.model('CredentialRequest', credentialRequestSchema)
 export default CredentialRequest

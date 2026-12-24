@@ -38,8 +38,24 @@ const listRow = record => ({
 
 const populated = query => query.populate('plantId', PLANT_NAMES).populate('provinceId', PROVINCE_NAMES)
 
-export async function listRecords({ plantId, provinceId, status, page, limit }) {
-  const filter = { ...current, ...(plantId && { plantId }), ...(provinceId && { provinceId }), ...(status && { status }) }
+// A search on the plant's names or the place.
+async function matching(q) {
+  const text = new RegExp(escapeRegex(q), 'i')
+  const plants = await Plant.find({ $or: [{ englishName: text }, { tagalogName: text }, { scientificName: text }] }, '_id')
+  return {
+    $or: [{ municipality: text }, { barangay: text }, { namedPlace: text },
+      { plantId: { $in: plants.map(plant => plant._id) } }],
+  }
+}
+
+export async function listRecords({ q, plantId, provinceId, status, page, limit }) {
+  const filter = {
+    ...current,
+    ...(plantId && { plantId }),
+    ...(provinceId && { provinceId }),
+    ...(status && { status }),
+    ...(q && await matching(q)),
+  }
   const [records, total] = await Promise.all([
     populated(Record.find(filter).sort({ updatedAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit)),
     Record.countDocuments(filter),
