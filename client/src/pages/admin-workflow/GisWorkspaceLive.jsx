@@ -24,6 +24,7 @@ function LoadState({ error, reload, what }) {
 }
 
 export function GisPlantsLive() {
+  const { user } = useAuth()
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
   const load = useCallback(() => gis.plants({ q, page }), [q, page])
@@ -33,6 +34,10 @@ export function GisPlantsLive() {
     <StaffShell area="GIS">
       <Breadcrumb area="Admin" to="/admin" current="GIS" />
       <PageTitle title="GIS · Plant locations" description="Review plant distribution records and recorded locations." />
+      {user?.accessLevel !== 'read_only' && <div className="staff-inline">
+        <Link className="staff-button" to={`${gisPath}/import`}>Import occurrence data</Link>
+        <Link className="staff-button staff-primary" to={`${gisPath}/import/excel`}>Excel bulk import</Link>
+      </div>}
       <Panel title="Coverage">
         <label className="staff-field">Search plants<input type="search" value={q} maxLength={200} autoComplete="off"
           onChange={event => { setQ(event.target.value); setPage(1) }} /></label>
@@ -106,7 +111,8 @@ export function GisPlantLive() {
           </div> : <p>No recorded locations for this plant yet. Add a record to start.</p>}
           <p className="staff-caption">Showing {current.rows.length} of {current.total} {current.total === 1 ? 'record' : 'records'}</p>
         </Panel>
-        <div><Link className="staff-button" to={gisPath}>Back to GIS</Link></div>
+        <div className="staff-inline"><Link className="staff-button" to={gisPath}>Back to GIS</Link>
+          {!readOnly && <Link className="staff-button" to={`${gisPath}/import?plant=${plantId}`}>Import for this plant</Link>}</div>
         {open && <RecordDialog id={open === 'new' ? null : open} plantId={plantId} plantName={name} readOnly={readOnly}
           onClose={changed => { setOpen(null); if (changed) reload() }} onDone={done} />}
       </>}
