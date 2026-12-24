@@ -3,30 +3,16 @@
 import { ArrowUpRight, ChevronDown, Compass, Minus, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { memo, useEffect, useId, useRef, useState, type PointerEvent } from "react";
-import { plants, supportedPlantCount } from "./landing-content";
+import { supportedPlantCount } from "./landing-content";
+import { apiMode } from "./public-api";
+import { loadAtlas } from "./atlas-load";
+import type { Atlas, Occurrences as OccurrenceSummary, Province, Snapshot } from "./atlas-data";
 import { DisclosurePanel } from "./disclosure";
 import { MorePlants } from "./more-plants";
-
-type OccurrenceSummary = {
-  species: (typeof plants)[number]["id"];
-  dataset: string;
-  license: string;
-  years: Record<string, number>;
-};
-
-type Province = { id: string; name: string; path: string; records: OccurrenceSummary[] };
-type Snapshot = {
-  accessed: string;
-  outline: string;
-  coverage: { left: number; top: number; right: number; bottom: number };
-  sources: Record<string, { title: string; url: string }>;
-  provinces: Province[];
-};
 
 const width = 640;
 const height = 560;
 const initialCamera = { zoom: 1, x: width / 2, y: height / 2 };
-const filters = [{ id: "all", name: "Both examples" }, ...plants];
 const iNaturalistDataset = "50c9509d-22c7-4a22-a47d-8c48425ef4a7";
 const sourceOptions = [
   { id: "all", name: "All sources" },
@@ -43,7 +29,7 @@ function recordsFor(province: Province, filter: string, sourceFilter: SourceFilt
   return province.records.filter((record) => {
     if (filter !== "all" && record.species !== filter) return false;
     if (sourceFilter === "all") return true;
-    const isObservation = record.dataset === iNaturalistDataset;
+    const isObservation = record.dataset === iNaturalistDataset || record.dataset === "iNaturalist";
     return sourceFilter === "observations" ? isObservation : !isObservation;
   });
 }
@@ -137,7 +123,7 @@ function ProvincePicker({ provinces, value, onChange }: {
 }
 
 function ProvinceDetails({ province, snapshot, filter, sourceFilter, profileLinks }: {
-  province: Province | undefined; snapshot: Snapshot; filter: string; sourceFilter: SourceFilter; profileLinks: boolean;
+  province: Province | undefined; snapshot: Atlas; filter: string; sourceFilter: SourceFilter; profileLinks: boolean;
 }) {
   const records = province ? recordsFor(province, filter, sourceFilter) : [];
   const count = province ? total(records) : snapshot.provinces.reduce((sum, area) => sum + total(recordsFor(area, filter, sourceFilter)), 0);
@@ -149,13 +135,13 @@ function ProvinceDetails({ province, snapshot, filter, sourceFilter, profileLink
     {!province ? <p className="atlas-help">{count ? "Select a province on the map or use the province index for source records." : "No records match these filters."}</p> :
     records.length ? <ul className="atlas-sources" data-lenis-prevent-wheel>{records.map((record) => {
       const source = snapshot.sources[record.dataset];
-      const plant = plants.find((item) => item.id === record.species);
+      const plant = snapshot.plants.find((item) => item.id === record.species);
       return <li key={record.species + record.dataset + record.license}>
-        <strong>{profileLinks && plant ? <Link href={`/plants/${plant.id}`}>{plant.name}</Link> : plant?.name}</strong>
-        <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} <ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>
-        <small>{Object.entries(record.years).map(([year, count]) => `${year} (${count})`).join(" · ")} · {record.license}</small>
+        <strong>{profileLinks && plant ? <Link href={apiMode ? `/plants/view?plant=${plant.id}` : `/plants/${plant.id}`}>{plant.name}</Link> : plant?.name}</strong>
+        {source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} <ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a> : <span>{source.title}</span>}
+        <small>{[Object.entries(record.years).map(([year, count]) => `${year === "undefined" ? "Year not given" : year} (${count})`).join(" · "), record.license].filter(Boolean).join(" · ")}</small>
       </li>;
-    })}</ul> : <p className="atlas-help">No sourced records for this selection in the preview.</p>}
+    })}</ul> : <p className="atlas-help">No sourced records for this selection.</p>}
   </div>;
 }
 
@@ -163,10 +149,10 @@ export function LuzonMap({ view }: { view?: { plant: string; province: string } 
   const container = useRef<HTMLElement>(null);
   const plane = useRef<SVGGElement>(null);
   const drag = useRef<{ id: number; startX: number; startY: number; x: number; y: number; scale: number; moved: boolean } | null>(null);
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [snapshot, setSnapshot] = useState<Atlas | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [filter, setFilter] = useState(() => filters.find(({ id }) => id === view?.plant)?.id ?? "all");
+  const [chosen, setFilter] = useState(view?.plant ?? "all");
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
   const [selection, setSelection] = useState(view?.province ?? "");
   const [camera, setCamera] = useState(initialCamera);
@@ -178,10 +164,8 @@ export function LuzonMap({ view }: { view?: { plant: string; province: string } 
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      fetch("/luzon-province-records.json", { signal: controller.signal })
-        .then(async (response) => {
-          if (!response.ok) throw new Error("Map data unavailable");
-          const data = await response.json() as Snapshot;
+      loadAtlas(controller.signal)
+        .then((data) => {
           setSnapshot(data);
           if (startsInLuzon) setCamera(focusLuzon(data.coverage));
         })
@@ -192,6 +176,10 @@ export function LuzonMap({ view }: { view?: { plant: string; province: string } 
   }, [attempt, startsInLuzon]);
 
   const province = snapshot?.provinces.find(({ id }) => id === selection);
+  const plants = snapshot?.plants ?? [];
+  const filters = [{ id: "all", name: apiMode ? "All plants" : "Both examples" }, ...plants];
+  // A plant named in the address that the map does not have shows everything.
+  const filter = filters.some(({ id }) => id === chosen) ? chosen : "all";
   const zoom = (by: number) => setCamera((value) => {
     if (by > 0 && value.zoom === 1 && snapshot) return focusLuzon(snapshot.coverage);
     return constrain({ ...value, zoom: Math.max(1, Math.min(4, value.zoom + by)) });
@@ -252,6 +240,10 @@ export function LuzonMap({ view }: { view?: { plant: string; province: string } 
               <g className="atlas-plane" ref={plane} style={{ transform }}>
                 <path className="atlas-context" d={snapshot.outline} fillRule="evenodd" vectorEffect="non-scaling-stroke" />
                 <ProvinceShapes provinces={snapshot.provinces} filter={filter} sourceFilter={sourceFilter} selection={selection} />
+                {snapshot.pins.filter((pin) => filter === "all" || pin.species === filter).map((pin, index) =>
+                  <circle key={index} className="atlas-pin" vectorEffect="non-scaling-stroke" data-province={pin.provinceCode} cx={pin.x} cy={pin.y} r={6 / camera.zoom}>
+                    <title>{pin.label}</title>
+                  </circle>)}
               </g>
               <g className="atlas-annotations">
                 <path d="M196 186h31l25-26" />
@@ -271,19 +263,26 @@ export function LuzonMap({ view }: { view?: { plant: string; province: string } 
         </div>
         <div className="atlas-panel">
           <div className="atlas-panel-intro">
-            <p className="atlas-panel-label">Map preview</p>
-            <p>{plants.length} of {supportedPlantCount} species featured</p>
+            <p className="atlas-panel-label">{apiMode ? "Published records" : "Map preview"}</p>
+            <p>{!apiMode ? `${plants.length} of ${supportedPlantCount} species featured`
+              : !snapshot ? "Loading…" : plants.length ? `${plants.length} ${plants.length === 1 ? "plant" : "plants"} published` : "Nothing is published yet."}</p>
           </div>
           <div className="atlas-filters" role="group" aria-label="Filter records by plant">
-            {filters.map(({ id, name }) => <button key={id} type="button" aria-pressed={filter === id}
-              disabled={!snapshot} onClick={() => setFilter(id)}>{name}</button>)}
-            <MorePlants context="map">
-              {startsInLuzon
-                ? <Link className="text-link" href="/plants">Browse the plant catalog <ArrowUpRight size={16} aria-hidden="true" /></Link>
-                : <a className="text-link" href="#plant-catalog">See the catalog preview <ArrowUpRight size={16} aria-hidden="true" /></a>}
-            </MorePlants>
+            {apiMode ? <label className="atlas-source-filter"><span>Plant</span>
+              <select value={filter} disabled={!snapshot} onChange={(event) => setFilter(event.target.value)}>
+                {filters.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label> : <>
+              {filters.map(({ id, name }) => <button key={id} type="button" aria-pressed={filter === id}
+                disabled={!snapshot} onClick={() => setFilter(id)}>{name}</button>)}
+              <MorePlants context="map">
+                {startsInLuzon
+                  ? <Link className="text-link" href="/plants">Browse the plant catalog <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                  : <a className="text-link" href="#plant-catalog">See the catalog preview <ArrowUpRight size={16} aria-hidden="true" /></a>}
+              </MorePlants>
+            </>}
           </div>
-          {startsInLuzon && <label className="atlas-source-filter"><span>Record source</span>
+          {startsInLuzon && !apiMode && <label className="atlas-source-filter"><span>Record source</span>
             <select value={sourceFilter} disabled={!snapshot} onChange={(event) => {
               const next = sourceOptions.find(({ id }) => id === event.target.value);
               if (next) setSourceFilter(next.id);
@@ -302,8 +301,8 @@ export function LuzonMap({ view }: { view?: { plant: string; province: string } 
           </div>
         </div>
       </div>
-      <figcaption><span>Luzon records for Lagundi and Tawa-tawa.</span><span>
-        <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF occurrence sources<span className="sr-only"> (opens in a new tab)</span></a> · <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/" target="_blank" rel="noopener noreferrer">Natural Earth boundaries<span className="sr-only"> (opens in a new tab)</span></a>
+      <figcaption><span>{apiMode ? "Luzon records from the published catalog." : "Luzon records for Lagundi and Tawa-tawa."}</span><span>
+        {!apiMode && <><a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF occurrence sources<span className="sr-only"> (opens in a new tab)</span></a> · </>}<a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/" target="_blank" rel="noopener noreferrer">Natural Earth boundaries<span className="sr-only"> (opens in a new tab)</span></a>
       </span></figcaption>
     </figure>
   );
