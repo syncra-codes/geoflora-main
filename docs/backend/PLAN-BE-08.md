@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-08`
 > - **Dependencies:** [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-06](PLAN-BE-06.md)
 > - **Suggested Branch:** `feat/backend/import-pipeline`
-> - **Status:** Planned
+> - **Status:** Spreadsheet import implemented (see §8); occurrence fetch next
 
 ---
 
@@ -71,8 +71,7 @@ Both paths require an exact point on every row (`provinceId` is derived from it)
 - Accepting an `error` row, or a row already decided, returns `409 CONFLICT`.
 
 ## 6. Open Decisions
-- Decision 14 (on-demand fetch) in [PLAN-BE-00 §6](PLAN-BE-00.md).
-- Which province boundary dataset to use (BE-02).
+- None. Decision 14 (on-demand fetch) was approved on `2026-12-24`; the province boundaries came with BE-02.
 
 ## 7. Acceptance Criteria & Verification
 - Staging a sample file or a recorded fetch adds rows to `importBatches` and **zero** documents to `records`.
@@ -80,3 +79,21 @@ Both paths require an exact point on every row (`provinceId` is derived from it)
 - Accepted rows keep `provinceId`, `location` and dataset attribution, with no observer names or emails.
 - Excel rows become `draft` records; occurrence rows become `in_admin_review` records.
 - Rejecting rows writes no records; deciding the same row twice returns `409`.
+
+## 8. As Built: spreadsheet import
+**Routes** (Admin with write access)
+- `POST /api/portal/admin/imports/excel` takes `multipart/form-data` with the file in `file`, and returns the staged batch.
+- `GET /imports/:id`, and `POST /imports/:id/accept` or `/reject` with `{ rowIds }`. Each returns the whole batch with `counts`.
+
+**Files**
+- `.xlsx` (first sheet) or `.csv` in UTF-8, up to 10 MB, 5,000 rows and 100 MB unpacked. Macro files are refused.
+- The kind is recognised from the headings: the GeoFlora template, a GBIF download (tab or comma separated) or an iNaturalist export. An iNaturalist `.csv` keeps a link to each observation, which credits the observer without storing their name.
+
+**Rows**
+- `error` rows carry a `reason` and cannot be accepted. A point outside Luzon is an error, not a warning; no separate Philippine bounding box is checked.
+- Template rows need `Source` or `Source type`. A `Source type` of `GBIF` or `iNaturalist` sets the record's source type; anything else is `Excel`.
+- A name two plants share is an error. A name no plant has raises one question for the Verifier.
+- `duplicate` compares plant, province, town (or the point, to about 100 m), source type and year with the map and with earlier rows.
+- Accepted rows become `draft` records, all or none.
+
+**Not built:** a list of earlier batches, so the screen must keep the id of the one it staged. Cells starting like formulas are stored as written; the CSV export already neutralises them.
