@@ -49,6 +49,17 @@ describe('map records', () => {
     expect(res.body.checks.every(check => check.passed)).toBe(true)
   })
 
+  test('can have a year, an uncertainty or a confidence taken out again', async () => {
+    const record = await makeRecord({ observationYear: 2024, coordinateUncertaintyM: 50, confidence: 'high' })
+
+    const res = await admin('patch', `/records/${record._id}`,
+      { observationYear: null, coordinateUncertaintyM: null, confidence: null })
+
+    expect(res.status).toBe(200)
+    const saved = await Record.findById(record._id).lean()
+    expect([saved.observationYear, saved.coordinateUncertaintyM, saved.confidence]).toEqual([undefined, undefined, undefined])
+  })
+
   test.each([
     ['no point', { location: undefined }],
     ['a point outside Luzon', { location: SEA }],

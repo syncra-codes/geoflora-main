@@ -15,6 +15,9 @@ const PLANT_NAMES = 'englishName tagalogName scientificName status'
 const PROVINCE_NAMES = 'code name'
 const current = { removedAt: null }
 
+// null takes a value out again.
+const emptied = fields => Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value ?? undefined]))
+
 const plantView = plant => plant && {
   id: String(plant._id),
   englishName: plant.englishName,
@@ -95,7 +98,7 @@ async function assertLinks({ plantId, sourceId }) {
 
 export async function createRecord(actor, fields) {
   await assertLinks(fields)
-  const record = new Record({ ...fields, sourceId: fields.sourceId ?? undefined, sourceType: 'Manual' })
+  const record = new Record({ ...emptied(fields), sourceType: 'Manual' })
   await checkDocument(record)
   await record.save()
   await audit(actor, 'create', 'record', record._id, `${labels.record(record)}: created`)
@@ -105,7 +108,7 @@ export async function createRecord(actor, fields) {
 export async function updateRecord(actor, id, fields) {
   const record = await findOr404(Record, id, current)
   await assertLinks(fields)
-  const apply = target => target.set({ ...fields, ...(fields.sourceId === null && { sourceId: undefined }) })
+  const apply = target => target.set(emptied(fields))
   if (await saveEdit('record', record, actor, apply)) {
     await audit(actor, 'update', 'record', record._id, `${labels.record(record)}: edited`,
       { fields: Object.keys(fields) })
