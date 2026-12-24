@@ -137,8 +137,11 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **services/auth.service.js** — Signed-in state: restore, sign-in, first-time password, sign-out and session expiry
 - **services/access.js** — Which role may open each screen, and which access screen explains a failure
 - **services/sources.service.js**, **services/warnings.service.js** — The sources library and the shared warning texts, over the API
+- **services/plants.service.js** — Catalog entries over the API: the list, the editor's draft shape, readiness, saving, submitting and pictures
 - **utils/useLoad.js** — Loads a screen's data and gives its loading, error and reload states
 - **pages/sources/SourcesLibraryLive.jsx**, **pages/sources/SharedTextsLive.jsx** — `/admin/sources` and `/admin/texts` in API mode; `SourcesLibrary.jsx` and `SharedTexts.jsx` stay the preview versions, and `TemplateForm.jsx` is the dialog both use
+- **pages/CatalogLive.jsx**, **pages/plant-editor/PlantEditorLive.jsx**, **pages/plant-editor/SourcePickerLive.jsx** — `/catalog`, `/catalog/new` and `/catalog/:id/edit` in API mode
+- **pages/plant-editor/editorParts.jsx**, **pages/plant-editor/editorShared.js** — The sections, preview column and hooks that both plant editors use
 - **auth/RequireAccess.jsx**, **auth/useAuth.js** — Route guard and the signed-in person's name; both do nothing in preview mode
 - **utils/index.js** — Date formatting helper
 
