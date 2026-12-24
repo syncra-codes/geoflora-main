@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — List of open items for Kyle
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Documentation
+* **Branch / Commit Ref:** `docs/all/kyle-open-items`
+* **Summary:** One list of the decisions, actions and gaps waiting on Kyle, covering the backend and the whole system, including where `PROJECT-SPECS.md` no longer matches the build.
+* **Files:** `docs/OPEN-ITEMS-KYLE.md`, `CODEMAP.md`, `LOG.md`
+* **Validation:** Items checked against the plans, the project specs and the code. `npm run check:pr` passed. No code changed.
+* **Scope:** Documentation only.
+
 ### 2026-12-24 PHT — Plan for automated backend checks
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
