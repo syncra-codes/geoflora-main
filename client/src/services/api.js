@@ -8,6 +8,12 @@ export class ApiError extends Error {
   }
 }
 
+// The server's words, naming the field when it names one.
+export function errorText(error) {
+  const first = error.details?.[0]
+  return first?.message ? `${first.field}: ${first.message}` : error.message
+}
+
 const unreachable = status => new ApiError(status, 'UNAVAILABLE', 'The server cannot be reached.')
 
 export function createApiClient({ base = '/api', fetch = (...args) => globalThis.fetch(...args) } = {}) {

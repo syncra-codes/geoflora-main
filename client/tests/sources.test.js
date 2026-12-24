@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createApiClient } from '../src/services/api.js'
-import { createSources, errorText } from '../src/services/sources.service.js'
+import { createApiClient, errorText } from '../src/services/api.js'
+import { createSources } from '../src/services/sources.service.js'
 
 const source = (changes = {}) => ({
   id: 's1', title: 'Field guide', author: 'R. Santos', year: 2020, type: 'Book', geographicOnly: false,
@@ -83,6 +83,20 @@ test('reports a problem, reads where a source is used, and deletes it', async ()
   const deleting = setup(null, 204)
   await deleting.sources.remove('s1')
   assert.deepEqual([deleting.calls[0].method, deleting.calls[0].url], ['DELETE', '/api/portal/admin/sources/s1'])
+})
+
+test('offers sources to link, marking the ones that cannot be used', async () => {
+  const { sources, calls } = setup({
+    data: [source(), source({ id: 's2', year: undefined, geographicOnly: true }), source({ id: 's3', checkStatus: 'problem_found' })],
+    meta: { total: 60 },
+  })
+
+  const { rows, total } = await sources.options({ q: ' guide ', type: '' })
+
+  assert.equal(calls[0].url, '/api/portal/admin/sources?q=guide&sort=title&page=1&limit=50')
+  assert.equal(total, 60)
+  assert.deepEqual(rows.map(row => [row.id, row.year, row.blocked]),
+    [['s1', '2020', undefined], ['s2', '', 'GIS only'], ['s3', '2020', 'Problem found']])
 })
 
 test('explains a refusal with the field message when there is one', async () => {
