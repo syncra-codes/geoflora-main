@@ -2,7 +2,7 @@
 
 > - **Module:** Testing and CI for `server/`
 > - **Suggested Branches:** one per step, see §5
-> - **Status:** Approved by Kyle `2026-12-24`. C2 and C3 built. C1 is a repository setting for Kyle. §§2–3 describe the state before this work.
+> - **Status:** Approved by Kyle `2026-12-24`. C2, C3 and C4 built. C1 is a repository setting for Kyle. §§2–3 describe the state before this work.
 
 ## 1. Goal
 

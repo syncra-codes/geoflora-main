@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Test that the screens call routes the server has (BE-12 C4)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Test
+* **Branch / Commit Ref:** `test/backend/client-contract`
+* **Summary:** Every call the staff portal's services and the public website make is checked against the routes read from Express. A new service file or function that is not listed in the test fails it.
+* **Files:** `server/tests/rules/client-contract.test.js`, `CODEMAP.md`, `docs/backend/PLAN-BE-12.md`, `LOG.md`
+* **Validation:** 108 tests passed. A renamed server route, a wrong public path and an unlisted function each failed it, and were then undone. All current calls match.
+* **Scope:** Method and path only, not the shape of the data. No app code changed.
+
 ### 2026-12-24 PHT — Lint the server and add one command for backend checks (BE-12 C2, C3)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
