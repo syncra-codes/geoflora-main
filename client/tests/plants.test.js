@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { catalogReadiness } from '../../server/services/readiness.js'
 import { createApiClient } from '../src/services/api.js'
-import { blankDraft, createPlants, readiness, toBody, toDraft } from '../src/services/plants.service.js'
+import { blankDraft, createPlants, decisionLabel, readiness, toBody, toDraft } from '../src/services/plants.service.js'
 
 const stored = (changes = {}) => ({
   id: 'p1', slug: 'lagundi', englishName: 'Five-leaved chaste tree', tagalogName: 'Lagundi', scientificName: 'Vitex negundo',
@@ -113,6 +113,15 @@ test('checks what is missing the way the server does', () => {
     assert.deepEqual(readiness(draft, sources).map(([done, , , field]) => [field, done]),
       server.map(check => [check.field, check.passed]))
   }
+})
+
+test('names the steps in an entry history, telling the Admin hand-off from the Verifier approval', () => {
+  const name = (decision, reviewerRole) => decisionLabel({ decision, reviewerRole })
+
+  assert.equal(name('approved', 'super_admin'), 'Sent to the Verifier')
+  assert.equal(name('approved', 'admin'), 'Approved')
+  assert.equal(name('changes_requested', 'super_admin'), 'Changes requested')
+  assert.equal(name('something_new', 'admin'), 'something_new')
 })
 
 test('saves a new plant, edits it, and sends it for review', async () => {

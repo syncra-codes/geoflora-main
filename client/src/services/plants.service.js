@@ -14,6 +14,15 @@ export const STATUS = {
   published: 'Published',
 }
 
+const DECISIONS = {
+  submitted: 'Submitted', approved: 'Approved', changes_requested: 'Changes requested', rejected: 'Rejected',
+  reopened: 'Reopened for editing',
+}
+
+// The server records the Admin's hand-off as an approval too (the screens' Admin is super_admin).
+export const decisionLabel = ({ decision, reviewerRole }) =>
+  decision === 'approved' && reviewerRole === 'super_admin' ? 'Sent to the Verifier' : DECISIONS[decision] ?? decision
+
 // Editor name, server name.
 const TEXT = [
   ['english', 'englishName'], ['tagalog', 'tagalogName'], ['scientific', 'scientificName'], ['family', 'family'],

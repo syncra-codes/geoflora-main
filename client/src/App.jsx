@@ -14,6 +14,8 @@ import SourcesLibraryLive from './pages/sources/SourcesLibraryLive'
 import SharedTextsLive from './pages/sources/SharedTextsLive'
 import CatalogLive from './pages/CatalogLive'
 import PlantEditorLive from './pages/plant-editor/PlantEditorLive.jsx'
+import ReviewQueueLive from './pages/admin-workflow/ReviewQueueLive.jsx'
+import ReviewRecordLive from './pages/admin-workflow/ReviewRecordLive.jsx'
 import { apiMode } from './services/index.js'
 
 function App() {
@@ -41,6 +43,10 @@ function App() {
         </>}
         <Route path="/admin/sources" element={apiMode ? <SourcesLibraryLive /> : <SourcesLibrary />} />
         <Route path="/admin/texts" element={apiMode ? <SharedTextsLive /> : <SharedTexts />} />
+        {apiMode && <>
+          <Route path="/admin/review" element={<ReviewQueueLive />} />
+          <Route path="/admin/review/plant/:id" element={<ReviewRecordLive />} />
+        </>}
         <Route path="/admin/*" element={<AdminWorkflow />} />
         <Route path="/super-admin" element={<Navigate to="/super-admin/accounts" replace />} />
         <Route path="/super-admin/accounts/*" element={<AdminOversight />} />

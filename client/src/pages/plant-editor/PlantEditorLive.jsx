@@ -14,7 +14,7 @@ import {
 import { useAuth } from '../../auth/useAuth.js'
 import { plants, warnings } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
-import { blankDraft, readiness, STATUS } from '../../services/plants.service.js'
+import { blankDraft, decisionLabel, readiness, STATUS } from '../../services/plants.service.js'
 import { useLoad } from '../../utils/useLoad.js'
 import arrow from '../../assets/staff/editor-icon-chevron-right.svg'
 import info from '../../assets/staff/editor-icon-info.svg'
@@ -23,10 +23,6 @@ const imageTypes = ['image/jpeg', 'image/png', 'image/webp']
 // The server's limits.
 const limits = {
   english: 200, tagalog: 200, scientific: 200, family: 200, season: 200, summary: 160, imageCredit: 200, imageLicense: 200,
-}
-const decisions = {
-  submitted: 'Submitted', approved: 'Approved', changes_requested: 'Changes requested', rejected: 'Rejected',
-  reopened: 'Reopened for editing',
 }
 const when = value => new Date(value).toLocaleString()
 
@@ -271,6 +267,7 @@ function EditorForm({ initial }) {
         {message && <p role="status" className="staff-notice staff-neutral">{message}</p>}
         {readOnlyAccount && <Notice tone="danger" title="Read-only access">Your account can view this entry but not change it.</Notice>}
         {notice && <Notice tone={notice.tone} title={notice.title}>{notice.text}</Notice>}
+        {status === 'in_admin_review' && <div><Link className="staff-button" to={`/admin/review/plant/${record.id}`} onClick={goBack}>Open in the Review Queue</Link></div>}
         {duplicates.length > 0 && <Notice tone="warning" title="Possible existing plant">
           {duplicates.map(plant => <Link key={plant.id} className="staff-button" to={`/catalog/${plant.id}/edit`} onClick={goBack}>Open {plant.name}</Link>)}
         </Notice>}
@@ -351,7 +348,7 @@ function EditorForm({ initial }) {
               expanded={openSections.notes} onToggle={toggleSection('notes')}>
               {!noteCount && <p>No review notes yet.</p>}
               {record?.reviews.map(review => <div key={review.id}>
-                <p><strong>{decisions[review.decision] ?? review.decision}</strong> · {review.reviewerName} · {when(review.createdAt)}{review.undoneAt && ' · Taken back'}</p>
+                <p><strong>{decisionLabel(review)}</strong> · {review.reviewerName} · {when(review.createdAt)}{review.undoneAt && ' · Taken back'}</p>
                 {review.reason && <p>{review.reason}</p>}
               </div>)}
               {record?.comments.map(comment => <div key={comment.id}>
