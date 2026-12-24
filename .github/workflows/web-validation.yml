@@ -48,8 +48,19 @@ jobs:
         run: npm ci --prefix server --workspaces=false
       - name: Lint server
         run: npm run lint --prefix server
-      - name: Test server
-        run: npm test --prefix server
+      - name: Test server with its coverage floor
+        run: npm run test:coverage --prefix server
+
+  # Not a required check: a new advisory should not block unrelated work.
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Audit the server's runtime packages
+        run: npm audit --prefix server --workspaces=false --omit=dev --audit-level=high
 
   build-and-lint:
     runs-on: ubuntu-latest

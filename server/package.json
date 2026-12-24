@@ -9,6 +9,7 @@
     "dev": "node --watch server.js",
     "lint": "eslint . --max-warnings=0",
     "test": "cross-env NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "test:coverage": "npm test -- --coverage",
     "test:smoke": "npm test -- tests/smoke",
     "test:rules": "npm test -- tests/rules",
     "seed": "node scripts/seed.js",
@@ -19,7 +20,23 @@
   "jest": {
     "testEnvironment": "node",
     "testTimeout": 30000,
-    "transform": {}
+    "transform": {},
+    "coverageProvider": "v8",
+    "collectCoverageFrom": [
+      "app.js",
+      "{config,controllers,data,middleware,models,routes,services}/**/*.js"
+    ],
+    "coverageReporters": [
+      "text-summary"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 98,
+        "branches": 96,
+        "functions": 99,
+        "lines": 98
+      }
+    }
   },
   "keywords": [],
   "author": "",

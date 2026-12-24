@@ -188,6 +188,12 @@ if (touchedShared.length > 0) {
   )
 }
 
+// 7. Server code changed with no test (non-blocking)
+const SERVER_CODE_RE = /^server\/(?!tests\/|eslint\.config\.js$).+\.js$/
+if (changedFiles.some(file => SERVER_CODE_RE.test(file)) && !changedFiles.some(file => file.startsWith('server/tests/'))) {
+  warnings.push('Server code changed but no server test did. Add or change a test in `server/tests/`, or say in the PR why none is needed.')
+}
+
 if (ctx.headSha) {
   const behindRaw = git(['rev-list', '--count', `${ctx.headSha}..origin/${ctx.baseRef}`], { allowFailure: true })
   if (typeof behindRaw === 'string' && /^\d+$/.test(behindRaw.trim())) {

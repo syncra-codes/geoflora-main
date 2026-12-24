@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Coverage floor, missing-test warning and dependency audit (BE-12 C5–C7)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Tooling
+* **Branch / Commit Ref:** `chore/ci/coverage-and-audit`
+* **Summary:** `server-tests` now fails if coverage drops below today's level. The guardrails warn when server code changes with no server test. A new `dependency-audit` job reports high advisories.
+* **Files:** `server/package.json`, `package.json`, `.github/workflows/web-validation.yml`, `scripts/ci-guardrails.mjs`, `INSTRUCTIONS.md`, `docs/backend/PLAN-BE-12.md`, `docs/OPEN-ITEMS-KYLE.md`, `LOG.md`
+* **Validation:** Measured with all 772 server tests: statements 98.99%, branches 96.32%, functions 99.14%, lines 98.99%; the floor is each rounded down. An untested file made the run fail. The warning appeared for a server-only change and not for a test or config change. The audit found nothing in `server/` and failed on a known-vulnerable version.
+* **Scope:** `server.js` and `server/scripts/` run as separate processes in the tests and are not counted. Checks on `main` (C8) wait for the next release.
+
 ### 2026-12-24 PHT — Test that the screens call routes the server has (BE-12 C4)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
