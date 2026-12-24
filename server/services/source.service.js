@@ -44,7 +44,15 @@ async function withUsage(source) {
   return { ...sourceView(source), usage: usageOf(source._id) }
 }
 
-export async function listSources({ q, type, checkStatus, page, limit }) {
+// Entries with no year come last.
+const SORTS = {
+  updated: { updatedAt: -1, _id: -1 },
+  added: { createdAt: -1, _id: -1 },
+  title: { title: 1, _id: 1 },
+  year: { year: -1, _id: -1 },
+}
+
+export async function listSources({ q, type, checkStatus, sort, page, limit }) {
   const text = q && new RegExp(escapeRegex(q), 'i')
   const filter = {
     ...(text && { $or: [{ title: text }, { author: text }] }),
@@ -52,7 +60,8 @@ export async function listSources({ q, type, checkStatus, page, limit }) {
     ...(checkStatus && { checkStatus }),
   }
   const [sources, total] = await Promise.all([
-    Source.find(filter).sort({ updatedAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit),
+    // The collation puts “a” and “A” together.
+    Source.find(filter).collation({ locale: 'en' }).sort(SORTS[sort]).skip((page - 1) * limit).limit(limit),
     Source.countDocuments(filter),
   ])
   const usageOf = await usageCounts(sources.map(source => source._id))

@@ -278,6 +278,22 @@ describe('the sources library', () => {
     expect(listed.body.data.map(row => row.id)).toEqual([made.body.id])
   })
 
+  test('lists sources in the order asked for', async () => {
+    const ids = []
+    for (const [title, year] of [['Order b', 2001], ['order a', undefined], ['Order c', 2020]]) {
+      ids.push((await post('/sources', { title, type: 'Other', ...(year && { year }) })).body.id)
+    }
+    const [b, a, c] = ids
+    await patch(`/sources/${b}`, { author: 'Edited last' })
+    const listed = async sort => (await get(`/sources?q=order&${sort}`)).body.data.map(row => row.id)
+
+    expect(await listed('')).toEqual([b, c, a])
+    expect(await listed('sort=added')).toEqual([c, a, b])
+    expect(await listed('sort=title')).toEqual([a, b, c])
+    expect(await listed('sort=year')).toEqual([c, b, a])
+    expect((await get('/sources?sort=size')).status).toBe(400)
+  })
+
   test.each([
     ['no title', { type: 'Book' }],
     ['an unknown type', { title: 'x', type: 'Blog' }],

@@ -27,6 +27,7 @@ const list = z.strictObject({
   q: short.optional(),
   type: type.optional(),
   checkStatus: z.enum(['unchecked', 'checked', 'problem_found']).optional(),
+  sort: z.enum(['updated', 'added', 'title', 'year']).default('updated'),
   ...paging,
 })
 
