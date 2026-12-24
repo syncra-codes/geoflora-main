@@ -2,7 +2,9 @@
 import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
-import { ActionDialog, Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } from './workflowUi'
+import { Badge, Breadcrumb, Evidence, Notice, PageTitle, Panel } from './workflowUi'
+import { AdminDecisions } from './reviewParts'
+import { statusNotice, when } from './reviewText.js'
 import { ReviewStage } from './ReviewQueueLive'
 import { sections } from '../plant-editor/oleander'
 import { useAuth } from '../../auth/useAuth.js'
@@ -19,7 +21,6 @@ const care = [
   ['maintenance', 'Care and maintenance'], ['pests', 'Pests and problems'], ['harvest', 'Harvest and handling'],
   ['leaves', 'Caring for the leaf'], ['fruit', 'When it bears fruit'],
 ]
-const when = value => new Date(value).toLocaleString()
 
 function Field({ label, children }) {
   return <div className="workflow-read-field"><strong>{label}</strong><p className="workflow-note">{children || 'Not given'}</p></div>
@@ -98,59 +99,18 @@ function jump(event, id) {
   section.scrollIntoView({ block: 'start' })
 }
 
-const notices = {
-  draft: ['info', 'Draft', 'It has not been submitted for review.'],
-  changes_requested: ['warning', 'Returned with notes', 'It comes back here when it is resubmitted.'],
-  in_verifier_review: ['info', 'With the Verifier', 'It cannot be changed until the Verifier decides.'],
-  approved: ['success', 'Verifier approved', 'It waits for the next release.'],
-  published: ['success', 'Published', 'It is part of the live release.'],
-}
-
 function Review({ entry, onDecided, reload }) {
   const { user } = useAuth()
-  const [checks, setChecks] = useState(() => adminChecks.map(() => false))
-  const [modal, setModal] = useState(null)
-  const [reason, setReason] = useState('')
-  const [comment, setComment] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
   const { draft, status } = entry
   const name = draft.tagalog || draft.english
   const readOnly = user?.accessLevel === 'read_only'
   const actionable = status === 'in_admin_review' && !readOnly
-  const ticked = checks.filter(Boolean).length
   const missing = readiness(draft, entry.sources).filter(([passed]) => !passed).map(([, , text]) => text)
   const problem = entry.sources.some(source => source.blocked === 'Problem found' &&
     Object.values(draft.evidence).some(links => source.id in links))
   if (problem) missing.push('A linked source has a reported problem')
   const submitted = entry.reviews.filter(review => review.decision === 'submitted' && !review.undoneAt).at(-1)
-  const notice = notices[status]
-
-  async function run(task) {
-    setBusy(true)
-    setError('')
-    try {
-      await task()
-      return true
-    } catch (caught) {
-      setError(errorText(caught))
-      return false
-    } finally {
-      setBusy(false)
-    }
-  }
-  function open(type) {
-    setError('')
-    setReason('')
-    setModal(type)
-  }
-  async function decide(task, done) {
-    if (!await run(task)) return
-    setModal(null)
-    onDecided(done)
-  }
-  const close = () => { setError(''); setModal(null) }
+  const notice = statusNotice(status)
 
   return (
     <>
@@ -170,59 +130,13 @@ function Review({ entry, onDecided, reload }) {
       </nav>
       <div className="workflow-columns workflow-review-columns">
         <EntrySections entry={entry} />
-        <aside className="workflow-stack" aria-label="Review decisions and comments">
-          {actionable && <>
-            <Panel title="Admin review checks" id="review-checks">
-              <p>All required checks must pass before sending.</p>
-              <div className="workflow-stack workflow-check-group">{adminChecks.map((label, index) => (
-                <label className="staff-part" key={label}><input type="checkbox" checked={checks[index]}
-                  onChange={event => setChecks(before => before.map((value, at) => at === index ? event.target.checked : value))} />{label}</label>
-              ))}</div>
-              <Badge tone={ticked === checks.length ? 'success' : 'warning'}>{ticked} of {checks.length} checked</Badge>
-            </Panel>
-            <Panel title="Decision">
-              <div><button type="button" className="staff-button staff-primary" disabled={ticked !== checks.length || missing.length > 0}
-                onClick={() => open('send')}>Approve and send to verifier</button></div>
-              <div><button type="button" className="staff-button" onClick={() => open('return')}>Return with notes</button></div>
-              <p className="staff-caption">The Verifier decision is required before {name} can reach Publish.</p>
-            </Panel>
-          </>}
-          <Panel title="Comments" id={actionable ? 'comments' : 'review-checks'}>
-            {entry.comments.length === 0 && <p>No comments yet.</p>}
-            {entry.comments.map(item => <div className="workflow-inset" key={item.id}>
-              <strong>{item.authorName}</strong><p className="staff-caption">{when(item.createdAt)}</p><p className="workflow-note">{item.body}</p>
-            </div>)}
-            {!readOnly && <form className="workflow-stack" onSubmit={async event => {
-              event.preventDefault()
-              if (!comment.trim() || busy) return
-              if (await run(() => reviews.comment(entry.id, comment))) {
-                setComment('')
-                reload()
-              }
-            }}>
-              <label className="staff-field">Add comment<textarea name="comment" autoComplete="off" placeholder="Write a comment"
-                value={comment} maxLength={500} onChange={event => setComment(event.target.value)} /></label>
-              <div className="staff-evidence-row"><span className="staff-caption">{comment.length} / 500</span>
-                <button className="staff-button staff-primary" type="submit" disabled={busy || !comment.trim()}>Add comment</button></div>
-              {!modal && error && <p role="alert" className="staff-danger-text">{error}</p>}
-            </form>}
-          </Panel>
-        </aside>
+        <AdminDecisions name={name} actionable={actionable} readOnly={readOnly} checkLabels={adminChecks}
+          ready={missing.length === 0} footnote={`The Verifier decision is required before ${name} can reach Publish.`}
+          comments={entry.comments} reload={reload} onDecided={onDecided}
+          onSend={checks => reviews.sendToVerifier(entry.id, checks)}
+          onReturn={reason => reviews.returnWithNotes(entry.id, reason)}
+          onComment={body => reviews.comment(entry.id, body)} />
       </div>
-      {modal === 'send' && <ActionDialog title={`Send ${name} to the Verifier?`} confirm="Send to Verifier" onClose={close}
-        error={error} disabled={busy}
-        onConfirm={() => decide(() => reviews.sendToVerifier(entry.id, checks), 'Sent to the Verifier.')}>
-        <p>The entry is locked until the Verifier decides.</p>
-      </ActionDialog>}
-      {modal === 'return' && <ActionDialog title={`Return ${name} with notes`} confirm="Return with notes" onClose={close}
-        error={error} disabled={busy || reason.trim().length < 10}
-        onConfirm={() => decide(() => reviews.returnWithNotes(entry.id, reason), 'Returned with notes.')}>
-        <p>The notes show in the editor until it is resubmitted.</p>
-        <label className="staff-field">Notes *<textarea name="return-note" autoComplete="off" data-initial-focus
-          placeholder="Say what needs to change." value={reason} onChange={event => setReason(event.target.value)}
-          maxLength={500} required aria-describedby="return-minimum" /></label>
-        <p id="return-minimum" className="staff-caption">At least 10 characters required.</p>
-      </ActionDialog>}
     </>
   )
 }

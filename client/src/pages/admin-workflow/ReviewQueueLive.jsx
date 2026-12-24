@@ -96,9 +96,8 @@ export default function ReviewQueueLive() {
               <td data-label={headings[1]}>{gis ? row.place || '—' : row.submitted}</td>
               <td data-label="Stage"><ReviewStage stage={row.stage} /></td>
               <td data-label={headings[3]}>{gis ? [row.sourceType, row.submitted].filter(Boolean).join(' · ') : row.waiting}</td>
-              <td data-label="Action">{gis
-                ? <button type="button" className="staff-button" disabled aria-label={`Open ${row.name} (record review is not connected yet)`}>Open</button>
-                : <Link to={`/admin/review/plant/${row.id}`} className="staff-button" aria-label={`Open ${row.name}`}>Open</Link>}</td>
+              <td data-label="Action"><Link to={`/admin/review/${gis ? 'record' : 'plant'}/${row.id}`} className="staff-button"
+                aria-label={`Open ${row.name}`}>Open</Link></td>
             </tr>)}
             {message && <tr className="queue-message"><td colSpan="5"><div className="queue-state">
               <h2 className="staff-panel-title" role={error ? 'alert' : 'status'}>{message[0]}</h2>
@@ -116,7 +115,6 @@ export default function ReviewQueueLive() {
           </div>
         </div>
       </section>
-      {gis && <p className="staff-caption">Reviewing a map record is connected with the GIS workspace.</p>}
     </StaffShell>
   )
 }

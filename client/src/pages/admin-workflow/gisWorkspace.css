@@ -13,5 +13,7 @@
   .gis-table-head-wide { display: none; }
   .gis-table-row-wide { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 6px; padding: 12px 0; }
 }
+.gis-record-dialog .luzon-map { height: min(300px, 45vh); }
+.gis-fields { display: grid; gap: 0; min-width: 0; margin: 0; padding: 0; border: 0; }
 .gis-record-dialog .staff-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .gis-record-dialog .staff-field:first-of-type { margin-top: 16px; }

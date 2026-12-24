@@ -1,0 +1,7 @@
+.luzon-map { display: block; width: 100%; height: min(460px, 70vh); background: #f2f2eb; border-radius: 8px; }
+.luzon-map path { fill: #fff; stroke: var(--staff-line, #c9ccc2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.luzon-map circle { fill: #2f6b3a; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.luzon-map-pick { cursor: crosshair; }
+.luzon-map-frame { position: relative; }
+.luzon-map-zoom { position: absolute; top: 8px; right: 8px; display: grid; gap: 4px; }
+.luzon-map-zoom .staff-button { min-width: 36px; justify-content: center; }
