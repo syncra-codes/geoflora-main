@@ -18,7 +18,7 @@ async function recentActivity() {
 
 export async function adminDashboard() {
   const current = { removedAt: null }
-  const [statuses, gis, sightings, records, mapped, approvedRecords, returnedRecords, reportedSources, live, recent] =
+  const [statuses, gis, sightings, locatedIds, plantIds, approvedRecords, returnedRecords, reportedSources, live, recent] =
     await Promise.all([
       Plant.aggregate([{ $group: { _id: '$status', total: { $sum: 1 } } }]),
       Record.countDocuments({ ...current, status: 'in_admin_review' }),
@@ -33,16 +33,16 @@ export async function adminDashboard() {
     ])
   const counted = new Map(statuses.map(row => [row._id, row.total]))
   const byStatus = Object.fromEntries(WORKFLOW_STATUSES.map(status => [status, counted.get(status) ?? 0]))
-  const located = new Set(records.map(String))
+  const located = new Set(locatedIds.map(String))
 
   return {
-    plants: { total: mapped.length, byStatus },
+    plants: { total: plantIds.length, byStatus },
     awaitingReview: { catalog: byStatus.in_admin_review, gis, sightings },
     approvedUnpublished: byStatus.approved + approvedRecords,
     live,
     attention: {
       changesRequested: byStatus.changes_requested + returnedRecords,
-      plantsWithoutLocation: mapped.filter(id => !located.has(String(id))).length,
+      plantsWithoutLocation: plantIds.filter(id => !located.has(String(id))).length,
       reportedSources,
     },
     recentActivity: recent,
