@@ -2,10 +2,8 @@
 import { User } from '../models/index.js'
 import { STAFF_ROLES } from '../models/shared.js'
 import { canSignIn, findSession } from '../services/sessions.js'
-import { readToken } from '../services/tokens.js'
+import { MEDIA_COOKIE, readToken } from '../services/tokens.js'
 import { AppError } from './error.middleware.js'
-
-export const MEDIA_COOKIE = 'gf_media'
 
 export const unauthenticated = () => new AppError(401, 'UNAUTHENTICATED', 'Sign in to continue.')
 

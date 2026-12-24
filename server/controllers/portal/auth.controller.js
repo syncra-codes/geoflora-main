@@ -1,5 +1,5 @@
 // /api/portal/auth: sign-in, sessions and passwords for staff.
-import { MEDIA_COOKIE, bearerToken, unauthenticated } from '../../middleware/auth.middleware.js'
+import { bearerToken, unauthenticated } from '../../middleware/auth.middleware.js'
 import { AppError, handle } from '../../middleware/error.middleware.js'
 import { User } from '../../models/index.js'
 import { STAFF_ROLES } from '../../models/shared.js'
@@ -7,7 +7,9 @@ import { hashPassword, passwordMatches } from '../../services/passwords.js'
 import {
   listSessions, revokeById, revokeByToken, revokeSessions, rotateSession, startSession,
 } from '../../services/sessions.js'
-import { readToken, signAccessToken, signMediaToken, signSetupToken } from '../../services/tokens.js'
+import {
+  MEDIA_COOKIE, readToken, signAccessToken, signMediaToken, signSetupToken,
+} from '../../services/tokens.js'
 
 const COOKIE = 'gf_refresh'
 

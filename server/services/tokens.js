@@ -18,6 +18,8 @@ export const signAccessToken = (user, sessionId, settings) =>
 export const signSetupToken = (user, settings) =>
   sign({ tv: user.tokenVersion }, user._id, 'portal-setup', SETUP_TTL_SECONDS, settings)
 
+export const MEDIA_COOKIE = 'gf_media'
+
 // For <img> requests, which carry no header. It only reads files and ends with the session.
 export const signMediaToken = (user, sessionId, expiresAt, settings) =>
   sign({ tv: user.tokenVersion, sid: String(sessionId) }, user._id, 'media',
