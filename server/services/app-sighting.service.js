@@ -1,12 +1,9 @@
 // Sightings as their sender sees them: their own, with the outcome and nothing staff wrote for each other.
 import mongoose from 'mongoose'
-import { NameIssue, Plant, Sighting, User } from '../models/index.js'
+import { Plant, Sighting, User } from '../models/index.js'
 import { checkDocument, invalid, mediaUrl } from './content.js'
 import { deleteImage, saveImage } from './media.service.js'
-
-const NAME_FIELDS = ['englishName', 'tagalogName', 'scientificName', 'localNames', 'scientificSynonyms']
-// Compares names without minding capital letters.
-const ANY_CASE = { locale: 'en', strength: 2 }
+import { askAboutName } from './name.service.js'
 
 // Kept as unverified, returned to the queue and waiting all read as still pending.
 const STATUS = { approved: 'approved', rejected: 'not_accepted' }
@@ -48,13 +45,6 @@ async function pseudonym(userId) {
     { _id: 'submitter' }, { $inc: { value: 1 } }, { upsert: true, returnDocument: 'after' })
   await User.updateOne({ _id: userId, submitterCode: null }, { submitterCode: `User ${String(value).padStart(4, '0')}` })
   return (await User.findById(userId, 'submitterCode')).submitterCode
-}
-
-// A name the catalog does not have becomes a question for the Verifier, once.
-async function askAboutName(label) {
-  const known = await Plant.exists({ $or: NAME_FIELDS.map(field => ({ [field]: label })) }).collation(ANY_CASE)
-  if (known || await NameIssue.exists({ label }).collation(ANY_CASE)) return
-  await NameIssue.create({ label, question: 'A sighting used this name, which no catalog entry has. Which plant is it?' })
 }
 
 export async function submitSighting(user, fields, photo, gps) {
@@ -99,7 +89,8 @@ export async function submitSighting(user, fields, photo, gps) {
   }
 
   // The sighting is saved; failing here must not make the phone send it again.
-  await askAboutName(sighting.reportedPlantName)
+  await askAboutName(sighting.reportedPlantName,
+    'A sighting used this name, which no catalog entry has. Which plant is it?')
     .catch(error => console.error(`Name question not raised: ${error.message}`))
 
   await sighting.populate('provinceId', 'code name')

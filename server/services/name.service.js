@@ -1,10 +1,20 @@
 // Plant names the catalog does not know. The Verifier records a decision; the Admin applies it.
 import { AppError } from '../middleware/error.middleware.js'
-import { NameIssue, Review, User } from '../models/index.js'
+import { NameIssue, Plant, Review, User } from '../models/index.js'
 import { audit, findOr404, invalid } from './content.js'
 import { UNDO_WINDOW_MS } from './workflow.service.js'
 
 const NEEDS_NAME = ['different_species', 'corrected_spelling']
+const NAME_FIELDS = ['englishName', 'tagalogName', 'scientificName', 'localNames', 'scientificSynonyms']
+// Compares names without minding capital letters.
+const ANY_CASE = { locale: 'en', strength: 2 }
+
+// A name the catalog does not have becomes a question for the Verifier, once.
+export async function askAboutName(label, question, extra) {
+  const known = await Plant.exists({ $or: NAME_FIELDS.map(field => ({ [field]: label })) }).collation(ANY_CASE)
+  if (known || await NameIssue.exists({ label }).collation(ANY_CASE)) return
+  await NameIssue.create({ ...extra, label, question })
+}
 const conflict = () => new AppError(409, 'CONFLICT', 'Someone else changed this. Reload and try again.')
 
 // reviewers: display names by id.
