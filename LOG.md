@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Add the BE-07 mobile API
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/mobile-api`
+* **Summary:** Routes for the phone app: its own accounts and tokens, an offline copy of the published catalog, saved plants, and photo sightings with exact location.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 577 server tests on Node 22 and 24. A real server on a throwaway database, with the real province boundaries, took a sign-up to a published sighting pin that names nobody.
+* **Scope:** No app calls these yet, and no phone was used. Password change and recovery, and account deletion, are not built.
+
 ### 2026-12-24 PHT — Add BE-09 review emails and the delivery log
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

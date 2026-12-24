@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-07`
 > - **Dependencies:** [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-03](PLAN-BE-03.md), [PLAN-BE-05](PLAN-BE-05.md)
 > - **Suggested Branch:** `feat/backend/mobile-api`
-> - **Status:** Planned
+> - **Status:** Implemented (see §7)
 
 ---
 
@@ -69,3 +69,23 @@ Synced per `mobile_user` account across devices:
 - Once approved and published in a release, the sighting pin appears in `/api/public/map/pins` and `/api/mobile/catalog/sync` with exact coordinates and zero uploader identity fields.
 - Rate limiter returns `429` after repeated sighting submissions inside the configured window.
 - Unauthenticated `POST /api/mobile/sightings` returns `401`.
+
+## 7. As Built
+**Accounts**
+- Passwords follow the staff rule (10–72 characters, a letter and a number). The email is not verified.
+- Access tokens last 30 minutes and refresh tokens 30 days from sign-in. They are sent in the response body and `Authorization` header, never cookies. A portal token is refused here with `401`; an app token is refused on the portal with `403`.
+- Staff accounts cannot sign in to the app.
+- A refresh token works once. If the phone loses the reply and retries more than 10 seconds later, the session ends and the person signs in again.
+
+**Catalog**
+- Every newer version is sent whole (no deltas). Send `sinceVersion`, or the `ETag` as `If-None-Match`.
+- Each plant has an `id`, used for saved plants and `matchedPlantId`.
+
+**Sightings** (`multipart/form-data`, photo in `photo`)
+- `reportedPlantName` and `dateSeen` are required, with `lat` and `lng` or a geotagged photo.
+- `clientRef` (optional, 8–64 letters, digits, `_` or `-`) is made by the phone, ideally a UUID. Sending it again returns the first sighting with `200`.
+- Limits: 10 saved sightings an hour for each account and 60 tries for each address.
+- Status is `pending_review`, `approved` or `not_accepted`. A sighting kept as unverified reads as `pending_review`.
+- `thumbUrl` and `imageUrl` need the app's `Authorization` header until the photo is published.
+
+**Not built:** changing or recovering a password, deleting an account, and any staff screen or route that manages app accounts.
