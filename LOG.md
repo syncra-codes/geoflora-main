@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Connect the Verifier's map record and sighting review (BE-11 F3e)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/backend-integration-f3e`
+* **Summary:** In API mode the Verifier reviews map records and crowd sightings and reads the verified counts.
+* **Files:** `client/src/`, `client/tests/verification.test.js`, `docs/backend/`, `LOG.md`
+* **Validation:** 64 client tests, lint, web build and integrity check. In a browser against a throwaway database: flag a record and undo, approve a sighting, and read the counts.
+* **Scope:** No server change.
+
 ### 2026-12-24 PHT — Connect the Verifier dashboard, queues and entry review (BE-11 F3d)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
