@@ -59,6 +59,7 @@ geoflora-web-backend/
 │   └── package.json        # Server dependencies
 │
 ├── docs/                   # Planning documents & screenshots
+│   ├── OPEN-ITEMS-KYLE.md  # Decisions, actions and gaps waiting on Kyle
 │   ├── backend/
 │   │   ├── PLAN-B-00.md    # Legacy empty placeholder (retained)
 │   │   ├── PLAN-BE-00.md   # Master backend plan, role matrix, open decisions & module index
