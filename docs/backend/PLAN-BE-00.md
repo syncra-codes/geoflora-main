@@ -128,6 +128,7 @@ Work through one module per branch (`feat/backend/<module-slug>` or `chore/backe
 | 10 | [PLAN-BE-09](PLAN-BE-09.md) §3 | Email notifications | `nodemailer` transport, `notifications` log and retry | BE-04 | `feat/backend/email` | Implemented |
 | 11 | [PLAN-BE-10](PLAN-BE-10.md) | Automated Testing, QA & Integration Runbook | Jest + Supertest harness, route-group smoke tests, workflow/release/RBAC/anonymity/GridFS rule tests, local multi-client QA runbook | BE-01..09 | `test/backend/api-test-suite` | Tests implemented; runbook through the screens waits for BE-11 |
 | 12 | [PLAN-BE-11](PLAN-BE-11.md) | Frontend Integration (`client/` & `public-site/`) | Phased cutover of the finished screens from `geoflora:*` browser storage and static JSON to live APIs, HTTP client, `ProtectedRoute`, dynamic routes | BE-01..09 (phased) | `feat/web/backend-integration-<phase>` | F1 to F5 built |
+| 13 | [PLAN-BE-12](PLAN-BE-12.md) | Automated Backend Checks | Required server tests, server lint, screens-match-server test, coverage floor, audit, checks on `main` | BE-10 | see the plan §5 | Proposed, not started |
 
 *(Note: the email half of `PLAN-BE-09` can be built in parallel with `PLAN-BE-07` or `PLAN-BE-08` once `BE-04` is merged. Baseline Jest/Supertest setup can start in `BE-01` and expand with each module, with `BE-10` closing the full rule coverage and multi-client runbook.)*
 

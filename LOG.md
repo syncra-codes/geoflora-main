@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Plan for automated backend checks
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Documentation
+* **Branch / Commit Ref:** `docs/backend/automated-checks-plan`
+* **Summary:** New plan listing the backend checks that already run, what they miss and what to add. Notably, `server-tests` runs on pull requests but is not required to merge. Nothing in the plan is built.
+* **Files:** `docs/backend/PLAN-BE-12.md`, `docs/backend/PLAN-BE-00.md`, `CODEMAP.md`, `LOG.md`
+* **Validation:** Read the workflow, the guardrail script and the GitHub branch rules. `npm audit --omit=dev` found 0 advisories for `server/`, `client/` and `public-site/`. `npm run check:pr` passed. No code changed.
+* **Scope:** Plan only, for review.
+
 ### 2026-12-24 PHT — One command to try the web app locally
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
