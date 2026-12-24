@@ -7,6 +7,7 @@ import { createTriage } from './triage.service.js'
 import { createVerification } from './verification.service.js'
 import { createPlants } from './plants.service.js'
 import { createProfile } from './profile.service.js'
+import { createReleases } from './releases.service.js'
 import { createReviews } from './reviews.service.js'
 import { createSources } from './sources.service.js'
 import { createWarnings } from './warnings.service.js'
@@ -23,6 +24,7 @@ export const triage = createTriage(api)
 export const notifications = createNotifications(api)
 export const verification = createVerification(api)
 export const profile = createProfile(api)
+export const releases = createReleases(api)
 export const sources = createSources(api)
 export const warnings = createWarnings(api)
 
