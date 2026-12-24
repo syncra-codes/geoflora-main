@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-06`
 > - **Dependencies:** [PLAN-BE-03](PLAN-BE-03.md), [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-05](PLAN-BE-05.md), [PLAN-BE-09](PLAN-BE-09.md) §2 (media)
 > - **Suggested Branch:** `feat/backend/portal-api`
-> - **Status:** Planned
+> - **Status:** Partly implemented: the catalog and map routes (see §8)
 
 ---
 
@@ -89,3 +89,15 @@ Expose all authenticated staff portal endpoints powering the existing React Admi
 - Trying to delete a source linked to a plant/record returns `409 SOURCE_IN_USE`.
 - Admin editing a plant currently in `in_verifier_review` returns `409`.
 - Full end-to-end flow succeeds via API: Admin creates draft → submits → sends to Verifier → Verifier approves → Admin publishes release → Public API serves it.
+
+## 8. As Built
+**Part 1, catalog and map:** §2.2, §2.3, §2.4 without sightings, and from §3 `entries/:id`, `records/:id` and their `decision` routes. Releases (§2.6) came with BE-05 and the audit log with BE-04.
+
+**Still to build:** the Admin dashboard, review queue, sighting triage, accounts, credential requests and notifications; and the rest of §3, including `changedSections[]` and comments.
+
+- Editing an approved or published plant or record sends it back to draft. Saving with nothing changed does not.
+- A source cannot be deleted once an entry, a record or any published version uses it.
+- A reported source problem needs a note of 10 to 500 characters. Marking the source checked or unchecked clears it.
+- A plant's web name is set when it is created and does not change when it is renamed.
+- Records made here are `Manual`. The province comes from the point, and `verificationFlag` cannot be set.
+- A correction to a source alone does not appear under pending changes. It goes out with the next version.
