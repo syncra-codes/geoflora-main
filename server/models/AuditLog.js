@@ -2,7 +2,7 @@
 import mongoose from 'mongoose'
 import { ROLES, containsKey, ref } from './shared.js'
 
-const SECRET_KEYS = new Set([
+export const SECRET_KEYS = new Set([
   'password', 'passwordHash', 'temporaryPassword', 'token', 'accessToken', 'refreshToken', 'refreshTokenHash',
 ])
 

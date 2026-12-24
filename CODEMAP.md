@@ -141,10 +141,10 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 
 ### Server (Backend)
 - **config/** — Environment settings, database connection and shutdown
-- **middleware/** — Shared error format, Bearer sign-in, role and read-only checks, body validation, rate limits; `upload` takes one file into memory and `exif` reads where a photo was taken
+- **middleware/** — Shared error format, Bearer sign-in, role and read-only checks, body and query validation, rate limits; `upload` takes one file into memory and `exif` reads where a photo was taken
 - **routes/media.routes.js** — `GET /api/media/:fileId`; published files are public, the rest need a signed-in person
-- **routes/portal/** and **controllers/portal/** — `/api/portal/auth/*`; every `/api/portal/admin/*` route needs `super_admin` and every `/api/portal/verifier/*` route needs `admin`
-- **services/** — `sessions` (one per device, rotating refresh token), `tokens`, `passwords`, and `accountGuards` for the account routes in BE-06; `media` stores images and evidence files in MongoDB GridFS
+- **routes/portal/** and **controllers/portal/** — `/api/portal/auth/*`; every `/api/portal/admin/*` route needs `super_admin` and every `/api/portal/verifier/*` route needs `admin`; `admin/audit-logs` lists the activity log and `verifier/decisions/:reviewId/undo` takes back a decision
+- **services/** — `sessions` (one per device, rotating refresh token), `tokens`, `passwords`, and `accountGuards` for the account routes in BE-06; `workflow` is the only code that changes a review status, `readiness` lists what an item still needs, `audit` writes the append-only log, and `media` stores images and evidence files in MongoDB GridFS
 - **scripts/seed-test-accounts.js** — Local accounts for trying the sign-in; refuses anything but a local database
 - **models/** — Accounts (`User`, `Session`, `CredentialRequest`, `SavedPlant`), catalog (`Plant`, `Source`, `AppSetting`, `NameIssue`), geography (`Province`, `Record`, `Sighting`, `ImportBatch`), workflow (`Review`, `Comment`, `AuditLog`, `Notification`) and releases (`Release`, `ReleaseItem`)
 - **models/location.js** — Requires an exact point and takes the province from it
