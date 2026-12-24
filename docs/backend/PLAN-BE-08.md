@@ -4,7 +4,7 @@
 > - **Module ID:** `BE-08`
 > - **Dependencies:** [PLAN-BE-02](PLAN-BE-02.md), [PLAN-BE-04](PLAN-BE-04.md), [PLAN-BE-06](PLAN-BE-06.md)
 > - **Suggested Branch:** `feat/backend/import-pipeline`
-> - **Status:** Spreadsheet import implemented (see §8); occurrence fetch next
+> - **Status:** Implemented (see §8 and §9)
 
 ---
 
@@ -97,3 +97,23 @@ Both paths require an exact point on every row (`provinceId` is derived from it)
 - Accepted rows become `draft` records, all or none.
 
 **Not built:** a list of earlier batches, so the screen must keep the id of the one it staged. Cells starting like formulas are stored as written; the CSV export already neutralises them.
+
+## 9. As Built: occurrence fetch
+**Route** (Admin with write access): `POST /api/portal/admin/imports/occurrences` with `{ plantIds, sources }`, 1–100 plants and `GBIF` and/or `iNaturalist`. It returns a batch like the spreadsheet one, with a `report`; accept and reject are the same routes.
+
+**What is asked**
+- Each plant's scientific name and synonyms, without the author. Plants with neither are listed in `report.noScientificName`.
+- GBIF: only an exact species-level match, so an unknown name never searches its genus. Cultivated and fossil specimens are left out.
+- iNaturalist: research-grade observations only, at about one request a second.
+- Only the box around the Luzon provinces, then only points inside a province. The client is named `plant-occurrence-import/1.0`.
+
+**Rows**
+- Kept: point, uncertainty, year, place text, dataset key, title, URL and licence. Observer names are not stored; an iNaturalist row links to the observation, which credits its observer.
+- An observation GBIF repeats from iNaturalist appears once, and is found again as a duplicate in later runs.
+- Accepted rows become `in_admin_review` records. They have no confidence level, and some have no year: the Admin sets both before sending a record to the Verifier.
+
+**Limits**
+- A run stops asking after about 90 seconds; plants not reached are listed in `notChecked`.
+- Up to 600 rows a name and 5,000 a run; `more` says rows were left behind.
+- A service that fails is listed in `failed` and the rest continues. If nothing answers, the route returns `502` and stages nothing.
+- GBIF dataset titles come from a second GBIF service. When it is down, rows are kept without a title and counted in `untitled`.

@@ -23,6 +23,8 @@ const importBatchSchema = new mongoose.Schema(
     fileName: String,
     uploadedBy: ref('User', { required: true }),
     status: { type: String, enum: ['staged', 'closed'], default: 'staged' },
+    // How each service did, for an occurrence fetch.
+    report: mongoose.Schema.Types.Mixed,
     rows: [rowSchema],
   },
   { timestamps: true }
