@@ -10,7 +10,8 @@ export function locatedInProvince(schema) {
     const coordinates = this.location?.coordinates
     if (!isLngLat(coordinates)) return // The field rules report it.
 
-    const province = await mongoose.model('Province').findByPoint([...coordinates])
+    // Code that has just derived it from this same point may hand it over, to save looking twice.
+    const province = this.$locals.province ?? await mongoose.model('Province').findByPoint([...coordinates])
     if (!province) return this.invalidate('location', 'The point is not in a Luzon province.')
 
     const chosen = this.isNew || this.isModified('provinceId') ? this.provinceId : null

@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-24 PHT — Add the BE-08 spreadsheet import
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Backend
+* **Branch / Commit Ref:** `feat/backend/import-pipeline`
+* **Summary:** An Admin can upload an .xlsx or .csv of plant occurrences, see each row checked, and accept or reject rows. Accepted rows become draft records. Adds the `read-excel-file` and `csv-parse` packages.
+* **Files:** `server/`, `docs/backend/`, `CODEMAP.md`, `LOG.md`
+* **Validation:** 621 server tests on Node 22 and 24. A file saved by Excel was staged, accepted and recognised as a duplicate on a real server; 5,000 rows staged in 5 s and were accepted in 7 s.
+* **Scope:** The import screens still show sample data. The GBIF and iNaturalist fetch is the next pull request; no real download from either was tried.
+
 ### 2026-12-24 PHT — Add the BE-07 mobile API
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

@@ -8,6 +8,7 @@ import { accountRoutes, credentialRequestRoutes } from './accounts.routes.js'
 import { auditRoutes } from './audit.routes.js'
 import { authRoutes } from './auth.routes.js'
 import { decisionRoutes } from './decisions.routes.js'
+import { importRoutes } from './imports.routes.js'
 import { adminOverviewRoutes, verifierOverviewRoutes } from './overview.routes.js'
 import { plantRoutes } from './plants.routes.js'
 import { mapRoutes, recordRoutes } from './records.routes.js'
@@ -37,6 +38,7 @@ export function portalRoutes(settings) {
   admin.use('/records', recordRoutes(announce))
   admin.use('/releases', releaseRoutes())
   admin.use('/sightings', adminSightingRoutes())
+  admin.use('/imports', importRoutes(settings))
   admin.use(mapRoutes())
   admin.use(adminOverviewRoutes())
   verifier.use('/entries', entryReviewRoutes(announce))

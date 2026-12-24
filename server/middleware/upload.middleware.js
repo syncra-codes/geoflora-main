@@ -2,10 +2,10 @@
 import multer from 'multer'
 import { AppError } from './error.middleware.js'
 
-export function receiveFile(field, settings) {
+export function receiveFile(field, settings, maxBytes = settings.mediaMaxBytes) {
   const single = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: settings.mediaMaxBytes, files: 1, fields: 30, fieldSize: 100_000, parts: 40 },
+    limits: { fileSize: maxBytes, files: 1, fields: 30, fieldSize: 100_000, parts: 40 },
   }).single(field)
 
   return (req, res, next) => single(req, res, error => {
