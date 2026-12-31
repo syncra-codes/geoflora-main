@@ -69,7 +69,9 @@ geoflora-web-backend/
 │   │   ├── BE-REAUDIT-2026-12-23.md # Plan re-audit against the completed frontend: fixed defects and open decisions
 │   │   ├── FRONTEND-GAPS.md # What the web screens still lack for the backend
 │   │   └── PLAN-BE-01..12.md # Modular backend plans (foundation, models, auth, workflow, releases, portal, mobile, imports, media/email, testing, frontend integration, automated checks)
-│   └── frontend/PLAN-F-00.md
+│   └── frontend/
+│       ├── PLAN-F-00.md
+│       └── PLAN-FE-01.md   # Client-side security hardening, optimization & consistency plan
 │
 ├── CODEMAP.md              # This file — codebase structure index
 ├── GUIDE.md                # Developer guide and PR workflow quick reference
