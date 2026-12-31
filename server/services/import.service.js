@@ -1,6 +1,6 @@
 // Imports are staged: rows are checked and held in a batch, and become records only when an Admin accepts them.
 import { AppError } from '../middleware/error.middleware.js'
-import { ImportBatch, Plant, Province, Record } from '../models/index.js'
+import { ImportBatch, NameIssue, Plant, Province, Record } from '../models/index.js'
 import { audit, findOr404, invalid } from './content.js'
 import { columnsFor, INATURALIST_OBSERVATION } from './import-columns.js'
 import { askAboutName } from './name.service.js'
@@ -31,26 +31,34 @@ async function inChunks(items, work) {
 
 // Finds the catalog plants a written name may mean.
 async function plantFinder() {
-  const plants = await Plant.find({}, 'englishName tagalogName scientificName localNames scientificSynonyms').lean()
+  const [plants, appliedNames] = await Promise.all([
+    Plant.find({}, 'englishName tagalogName scientificName localNames scientificSynonyms').lean(),
+    NameIssue.find({ status: 'decided', 'applied.plantId': { $ne: null } }, 'label applied.plantId').lean(),
+  ])
+  const knownPlants = new Set(plants.map(plant => String(plant._id)))
   const names = new Map()
   const synonyms = new Map()
-  const add = (index, name, plant) => {
+  const add = (index, name, plantId) => {
     if (!name) return
     if (!index.has(name)) index.set(name, new Set())
-    index.get(name).add(String(plant._id))
+    index.get(name).add(String(plantId))
   }
   for (const plant of plants) {
     for (const name of [plant.englishName, plant.tagalogName, ...(plant.localNames ?? [])]) {
-      if (name) add(names, lower(name), plant)
+      if (name) add(names, lower(name), plant._id)
     }
     if (plant.scientificName) {
-      add(names, lower(plant.scientificName), plant)
-      add(names, binomial(plant.scientificName), plant)
+      add(names, lower(plant.scientificName), plant._id)
+      add(names, binomial(plant.scientificName), plant._id)
     }
     for (const name of plant.scientificSynonyms ?? []) {
-      add(synonyms, lower(name), plant)
-      add(synonyms, binomial(name), plant)
+      add(synonyms, lower(name), plant._id)
+      add(synonyms, binomial(name), plant._id)
     }
+  }
+  for (const issue of appliedNames) {
+    const id = String(issue.applied.plantId)
+    if (knownPlants.has(id)) add(names, lower(issue.label), id)
   }
   return candidates => {
     for (const [index, synonym] of [[names, false], [synonyms, true]]) {
@@ -249,6 +257,35 @@ async function view(batch) {
     report: batch.report,
     counts,
     rows,
+  }
+}
+
+function countsOf(rows = []) {
+  const counts = { total: rows.length, ready: 0, duplicate: 0, closer: 0, error: 0, accepted: 0, rejected: 0 }
+  for (const row of rows) {
+    counts[row.flag] += 1
+    if (row.decision !== 'pending') counts[row.decision] += 1
+  }
+  return counts
+}
+
+export async function listImports({ page, limit }) {
+  const [batches, total] = await Promise.all([
+    ImportBatch.find({}, 'origin sourceLabel fileName status createdAt rows.flag rows.decision')
+      .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    ImportBatch.countDocuments(),
+  ])
+  return {
+    data: batches.map(batch => ({
+      id: String(batch._id),
+      origin: batch.origin,
+      sourceLabel: batch.sourceLabel,
+      fileName: batch.fileName,
+      status: batch.status,
+      createdAt: batch.createdAt,
+      counts: countsOf(batch.rows),
+    })),
+    meta: { page, limit, total },
   }
 }
 

@@ -51,6 +51,7 @@ export function createSources(api) {
     },
     create: source => send('', 'POST', fields(source)),
     update: (id, source) => send(`/${id}`, 'PATCH', fields(source)),
+    markChecked: id => send(`/${id}`, 'PATCH', { checkStatus: 'checked' }),
     report: (id, note) => send(`/${id}/report-problem`, 'POST', { note }),
     usage: id => api.request(`${PATH}/${id}/usage`),
     remove: id => send(`/${id}`, 'DELETE'),

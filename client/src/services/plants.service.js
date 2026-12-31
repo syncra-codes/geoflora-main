@@ -32,7 +32,7 @@ const TEXT = [
 ]
 
 export const blankDraft = () => ({
-  ...Object.fromEntries([...TEXT.map(([name]) => name), ...CARE, 'localNames'].map(name => [name, ''])),
+  ...Object.fromEntries([...TEXT.map(([name]) => name), ...CARE, 'localNames', 'scientificSynonyms'].map(name => [name, ''])),
   plantParts: [],
   toxic: null,
   toxicParts: [],
@@ -49,6 +49,7 @@ export function toDraft(plant) {
     ...Object.fromEntries(TEXT.map(([name, stored]) => [name, plant[stored] ?? ''])),
     ...Object.fromEntries(CARE.map(name => [name, plant.cultivation?.[name] ?? ''])),
     localNames: (plant.localNames ?? []).join(', '),
+    scientificSynonyms: (plant.scientificSynonyms ?? []).join(', '),
     plantParts: plant.partsUsed ?? [],
     toxic: plant.isToxic ?? null,
     toxicParts: plant.toxicParts ?? [],
@@ -62,6 +63,7 @@ export function toBody(draft) {
     // The server refuses preparation notes on a toxic plant.
     preparationNotes: draft.toxic ? '' : draft.preparationNotes,
     localNames: draft.localNames.split(',').map(name => name.trim()).filter(Boolean),
+    scientificSynonyms: draft.scientificSynonyms.split(',').map(name => name.trim()).filter(Boolean),
     partsUsed: draft.plantParts,
     cultivation: Object.fromEntries(CARE.map(name => [name, draft[name]])),
     isToxic: draft.toxic,
@@ -151,6 +153,8 @@ export function createPlants(api) {
       form.append('imageLicense', imageLicense)
       return send(`/${id}/image`, 'POST', form)
     },
+    removeImage: id => send(`/${id}/image`, 'DELETE'),
+    comment: (id, body) => api.request(`${PATH}/${id}/comments`, { method: 'POST', body: { body: body.trim() } }),
     async duplicates({ english, scientific }) {
       const params = new URLSearchParams()
       if (english.trim()) params.set('english', english.trim())

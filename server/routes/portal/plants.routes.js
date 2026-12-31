@@ -6,7 +6,7 @@ import { receiveFile } from '../../middleware/upload.middleware.js'
 import { validate, validateQuery } from '../../middleware/validate.middleware.js'
 import { PLANT_PARTS, WORKFLOW_STATUSES } from '../../models/shared.js'
 import { invalid } from '../../services/content.js'
-import { createPlant, findDuplicates, getPlant, listPlants, setPlantImage, updatePlant } from '../../services/plant.service.js'
+import { createPlant, findDuplicates, getPlant, listPlants, removePlantImage, setPlantImage, updatePlant } from '../../services/plant.service.js'
 import { transition } from '../../services/workflow.service.js'
 import { postComment } from './comments.js'
 import { decisionFields, flag, long, objectId, paging, short } from './fields.js'
@@ -89,6 +89,9 @@ export function plantRoutes(settings, announce) {
     if (!req.file) throw invalid('image', 'Choose a picture.')
     if (!form.success) throw invalid('imageCredit', 'Keep the credit and licence under 200 characters.')
     res.json(await setPlantImage(req.auth.user, req.params.id, req.file.buffer, form.data))
+  }))
+  router.delete('/:id/image', handle(async (req, res) => {
+    res.json(await removePlantImage(req.auth.user, req.params.id))
   }))
 
   return router

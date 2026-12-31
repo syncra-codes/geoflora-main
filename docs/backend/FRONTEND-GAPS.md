@@ -22,7 +22,7 @@ Wiring screens to existing endpoints is covered in [PLAN-BE-11](PLAN-BE-11.md). 
 | L2 | The dialog offers 4 provinces written into the code | Same dialog | All Luzon provinces from the API, filled in from the chosen point | `provinces` (BE-06) |
 | L3 | The GIS map is a static picture | `GisWorkspace.jsx` (`luzon-map.svg`) | A real map with a pin per record. No map library is installed yet | `records` (BE-06) |
 | L4 | The Excel template has no coordinate columns | `admin-workflow/OccurrenceImport.jsx` | Add `Latitude` and `Longitude`, show each row's point, and explain rows refused for missing or hidden coordinates | BE-08 |
-| L5 | Three screens say coordinates are not stored or shown | `GisReview.jsx`, `verifier/VerifierWorkflow.jsx`, `OccurrenceImport.jsx` | New wording that says exact location is stored and published | BE-05 |
+| L5 | Three screens say coordinates are not stored or shown | `GisReview.jsx`, `verifier/VerifierWorkflow.jsx`, `OccurrenceImport.jsx` | Done for `GisReview.jsx` and `VerifierWorkflow.jsx` (and API mode `ImportLive.jsx`) | BE-05 |
 | L6 | Review screens show only a place name, and View on map is disabled | `GisReview.jsx`, `ReviewFollowup.jsx` (triage), `VerifierWorkflow.jsx` (record review), `verifier/VerifierSightings.jsx` | Show the point on a map with its coordinates, so reviewers can judge whether it is plausible | BE-06 |
 | L7 | The public map only shades provinces from a static file | `public-site/app/luzon-map.tsx`, `app/(explore)/map/` | Exact pins from `/api/public/map/pins`, with no uploader identity | BE-05 |
 
@@ -35,7 +35,7 @@ Wiring screens to existing endpoints is covered in [PLAN-BE-11](PLAN-BE-11.md). 
 | D1 | Only one plant can be edited or revised | `client/src/App.jsx` routes `/catalog/oleander/edit` and `/revise` | `/catalog/:id/edit` and `/catalog/:id/revise` | `plants` (BE-06) |
 | D2 | The editor starts from a built-in Oleander draft, and keeps one new plant at a time | `plant-editor/PlantEditor.jsx`, `oleander.js` | Load any plant by id; start a new one blank; save any number of drafts | BE-06 |
 | D3 | The catalog list is made of sample rows | `pages/Catalog.jsx` | List from the API | BE-06 |
-| D4 | No field for other scientific names | Plant editor | A synonyms field, so imports can match older names | `plants.scientificSynonyms` (BE-02, BE-08) |
+| D4 | No field for other scientific names | Plant editor | Done in API mode (`PlantEditorLive.jsx`) | `plants.scientificSynonyms` (BE-02, BE-08) |
 | D5 | Review, publishing and version history describe Oleander and Oregano | `admin-workflow/workflowState.js`, `Review.jsx`, `GisReview.jsx`, `Publishing.jsx` | Take the item, names and history from the API | BE-04, BE-05 |
 | D6 | The GIS workspace knows two plants | `admin-workflow/gisWorkspaceData.js` | All catalog plants with their record counts | BE-06 |
 | D7 | Verifier queues, names, reference, sightings and history are sample rows | `verifier/verifierData.js`, `verifierModulesData.js` | API lists | BE-06 |
@@ -54,8 +54,8 @@ The scan demo (`public-site/app/scan-engine.ts`) is an illustration of the app, 
 | # | Capability | Needed | Backend |
 | :---: | --- | --- | --- |
 | S1 | Admin triage of incoming sightings | Done in API mode (BE-11 F3c): the Sightings tab of the Review Queue | BE-06 |
-| S2 | A Verifier's name decision | A way to apply it to the catalog entry | BE-06 |
-| S3 | Marking a source `checked` | An action on the Sources screen | BE-06 |
+| S2 | A Verifier's name decision | Done in API mode: **Names** tab on the Review Queue + Apply dialog | BE-06 |
+| S3 | Marking a source `checked` | Done in API mode: **Mark as checked** in Source details | BE-06 |
 
 ---
 

@@ -3,9 +3,9 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { handle } from '../../middleware/error.middleware.js'
 import { receiveFile } from '../../middleware/upload.middleware.js'
-import { validate } from '../../middleware/validate.middleware.js'
-import { decideRows, getImport, stageOccurrences, stageUpload } from '../../services/import.service.js'
-import { objectId } from './fields.js'
+import { validate, validateQuery } from '../../middleware/validate.middleware.js'
+import { decideRows, getImport, listImports, stageOccurrences, stageUpload } from '../../services/import.service.js'
+import { objectId, paging } from './fields.js'
 
 export function importRoutes(settings) {
   const router = Router()
@@ -15,6 +15,9 @@ export function importRoutes(settings) {
     sources: z.array(z.enum(['GBIF', 'iNaturalist'])).min(1).max(2),
   })
 
+  router.get('/', validateQuery(z.strictObject(paging)), handle(async (req, res) => {
+    res.json(await listImports(req.filters))
+  }))
   router.post('/excel', receiveFile('file', settings, settings.importMaxBytes), handle(async (req, res) => {
     res.status(201).json(await stageUpload(req.auth.user, req.file, settings))
   }))

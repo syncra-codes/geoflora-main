@@ -13,7 +13,7 @@ import { adminOverviewRoutes, verifierOverviewRoutes } from './overview.routes.j
 import { plantRoutes } from './plants.routes.js'
 import { mapRoutes, recordRoutes } from './records.routes.js'
 import { notificationRoutes } from './notifications.routes.js'
-import { nameRoutes, referenceRoutes } from './reference.routes.js'
+import { adminNameRoutes, nameRoutes, referenceRoutes } from './reference.routes.js'
 import { releaseRoutes } from './releases.routes.js'
 import { entryReviewRoutes, recordReviewRoutes } from './review.routes.js'
 import { adminSightingRoutes, verifierSightingRoutes } from './sightings.routes.js'
@@ -39,6 +39,7 @@ export function portalRoutes(settings) {
   admin.use('/releases', releaseRoutes())
   admin.use('/sightings', adminSightingRoutes())
   admin.use('/imports', importRoutes(settings))
+  admin.use('/names', adminNameRoutes())
   admin.use(mapRoutes())
   admin.use(adminOverviewRoutes())
   verifier.use('/entries', entryReviewRoutes(announce))
