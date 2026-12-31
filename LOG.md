@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-31 PHT — Add PLAN-BE-15 automated verification, E2E smoke & regression fix plan
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Docs
+* **Branch / Commit Ref:** `docs/ci/automated-verification-plan`
+* **Summary:** Added `docs/backend/PLAN-BE-15.md` based on the fresh full E2E audit (`dev` @ `f6eb6d8`, 38 route checks) and automated verification audit. Covers fixing `E2E-01` (unstyled sign-in pages after `React.lazy()` code splitting), 12 CI/verification gaps (`V1`–`V12`), and a proposed Playwright E2E smoke suite. No app or CI code changed.
+* **Files:** `docs/backend/PLAN-BE-15.md`, `CODEMAP.md`, `LOG.md`
+* **Validation:** `npm run check:pr` passed. Docs-only change; no build or app tests affected.
+* **Scope:** Plan only. Untracked `docs/audits/` report stays local.
+
 ### 2026-12-31 PHT — Execute PLAN-FE-01 client security hardening, optimization & consistency
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
