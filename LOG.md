@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-31 PHT — Add local database sample data reference
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Docs
+* **Branch / Commit Ref:** `docs/docs/local-sample-data`
+* **Summary:** Added `docs/LOCAL-SAMPLE-DATA.md` documenting all sample records seeded into the local MongoDB database by `npm run local` and `server/scripts/*.js` (6 test accounts, Luzon provinces, 2 sources, 6 plants, 7 records, `v1.0.0` release, 3 crowd sightings, 1 name issue, 1 failed notification, 1 pending credential request, and the sample bulk import CSV).
+* **Files:** `docs/LOCAL-SAMPLE-DATA.md`, `CODEMAP.md`, `LOG.md`
+* **Validation:** `npm run check:pr` passed. Docs-only change; no code or tests affected.
+* **Scope:** Reference documentation only. No real passwords or `.env` values included.
+
 ### 2026-12-31 PHT — Execute PLAN-BE-15 zero-skip verification, optimization gates & E2E smoke
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
