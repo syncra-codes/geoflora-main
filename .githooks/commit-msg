@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+
+msg_file="$1"
+subject=$(head -n 1 "$msg_file" | tr -d '\r')
+body=$(cat "$msg_file")
+
+# Allow merge commits
+case "$subject" in
+  Merge\ *)
+    exit 0
+    ;;
+esac
+
+if ! echo "$subject" | grep -Eq '^(feat|fix|update|style|refactor|test|docs|chore)(\([a-z0-9._/-]+\))?!?: .{5,}$'; then
+  echo "BLOCKED by .githooks/commit-msg: subject must follow Conventional Commits (<type>[scope]: <summary >= 5 chars>)." >&2
+  exit 1
+fi
+
+if echo "$body" | grep -Eiq '^Co-Authored-By:.*(claude|anthropic|copilot|openai|codex|chatgpt|gemini|cursor|antigravity)|Generated with.*(Claude|Codex|ChatGPT|Gemini)'; then
+  echo "BLOCKED by .githooks/commit-msg: disallowed AI attribution trailer or footer." >&2
+  exit 1
+fi

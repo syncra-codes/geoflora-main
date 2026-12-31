@@ -4,7 +4,15 @@ import fs from 'node:fs'
 const BRANCH_RE = /^(feat|fix|update|style|refactor|test|docs|chore)\/(web|backend|mobile|ci|all|docs)\/[a-z0-9][a-z0-9._-]*$/
 const COMMIT_RE = /^(feat|fix|update|style|refactor|test|docs|chore)(\([a-z0-9._/-]+\))?!?: .{5,}$/
 const AI_TRAILER_RE = /^Co-Authored-By:.*(claude|anthropic|copilot|openai|codex|chatgpt|gemini|cursor|antigravity)/im
-const AI_FOOTER_RE = /Generated with.*(Claude|Codex|ChatGPT)/i
+const AI_FOOTER_RE = /Generated with.*(Claude|Codex|ChatGPT|Gemini)/i
+
+const SECRET_PATTERNS = [
+  { label: 'MongoDB Atlas URI', re: /mongodb\+srv:\/\/[^\s'"]+/i },
+  { label: 'Private key block', re: /-----BEGIN (RSA |OPENSSH |EC |)?PRIVATE KEY-----/ },
+  { label: 'GitHub personal token', re: /\bghp_[A-Za-z0-9]{20,}\b/ },
+  { label: 'Google API key', re: /\bAIza[0-9A-Za-z_-]{20,}\b/ },
+  { label: 'OpenAI/Anthropic-style key', re: /\bsk-[A-Za-z0-9_-]{20,}\b/ },
+]
 
 const REQUIRED_PR_HEADINGS = [
   '## Description',
@@ -22,6 +30,8 @@ const FORBIDDEN_FILE_RULES = [
   { label: 'node_modules artifact', re: /(^|\/)node_modules\// },
   { label: 'build output (dist-web/)', re: /^dist-web\// },
   { label: 'local upload artifact (server/uploads/)', re: /^server\/uploads\// },
+  { label: 'local audit report (docs/audits/)', re: /^docs\/audits\// },
+  { label: 'local test database (.local-test/)', re: /^\.local-test\// },
 ]
 
 const HIGH_COLLISION_FILES = [
@@ -51,6 +61,14 @@ function git(args, { allowFailure = false } = {}) {
     }
     throw error
   }
+}
+
+function sectionBody(markdown, heading) {
+  const index = markdown.indexOf(heading)
+  if (index < 0) return ''
+  const after = markdown.slice(index + heading.length)
+  const nextHeading = after.search(/\r?\n## /)
+  return (nextHeading < 0 ? after : after.slice(0, nextHeading)).trim()
 }
 
 function loadContext() {
@@ -87,11 +105,14 @@ const failures = []
 const warnings = []
 const notes = []
 const ctx = loadContext()
+const isReleasePR = ctx.baseRef === 'main' && ctx.branch === 'dev'
 
 notes.push(`Mode: ${ctx.isPR ? 'GitHub Pull Request' : 'Local check'} | Branch: \`${ctx.branch || '(detached)'}\` | Base: \`${ctx.baseRef}\``)
 
-// 1. Branch name format
-if (!ctx.isPR && (ctx.branch === 'dev' || ctx.branch === 'main')) {
+// 1. Branch name format (release PRs from dev -> main are allowed)
+if (isReleasePR) {
+  notes.push('Release PR (`dev` -> `main`): branch naming check satisfied.')
+} else if (!ctx.isPR && (ctx.branch === 'dev' || ctx.branch === 'main')) {
   notes.push(`Branch check skipped on \`${ctx.branch}\` in local mode.`)
 } else if (!BRANCH_RE.test(ctx.branch)) {
   failures.push(
@@ -102,9 +123,11 @@ if (!ctx.isPR && (ctx.branch === 'dev' || ctx.branch === 'main')) {
 }
 
 // 2. Commit message checks (non-merge commits in baseSha..headSha)
+let hasCommits = false
 if (ctx.baseSha && ctx.headSha) {
   const rawLog = git(['log', '--no-merges', '--format=%H%x1f%s%x1f%b%x1e', `${ctx.baseSha}..${ctx.headSha}`], { allowFailure: true })
   if (typeof rawLog === 'string' && rawLog.trim()) {
+    hasCommits = true
     const entries = rawLog.split('\x1e').map(chunk => chunk.trim()).filter(Boolean)
     for (const entry of entries) {
       const [sha = '', subject = '', body = ''] = entry.split('\x1f')
@@ -112,8 +135,8 @@ if (ctx.baseSha && ctx.headSha) {
       if (!COMMIT_RE.test(subject)) {
         failures.push(`Commit ${shortSha} subject "${subject}" must follow Conventional Commits (<type>[optional scope]: <summary >= 5 chars>).`)
       }
-      if (AI_TRAILER_RE.test(body)) {
-        failures.push(`Commit ${shortSha} contains a disallowed AI Co-Authored-By trailer.`)
+      if (AI_TRAILER_RE.test(body) || AI_FOOTER_RE.test(subject) || AI_FOOTER_RE.test(body)) {
+        failures.push(`Commit ${shortSha} contains a disallowed AI attribution trailer or footer.`)
       }
     }
     notes.push(`Checked ${entries.length} non-merge commit(s).`)
@@ -122,11 +145,19 @@ if (ctx.baseSha && ctx.headSha) {
   }
 }
 
-// 3. PR template completeness (CI PR events only)
+// 3. PR template completeness & checklist (CI PR events only)
 if (ctx.isPR) {
   const missingHeadings = REQUIRED_PR_HEADINGS.filter(heading => !ctx.body.includes(heading))
   if (missingHeadings.length > 0) {
     failures.push(`PR description is missing required Syncra template heading(s): ${missingHeadings.join(', ')}.`)
+  }
+  const testedBody = sectionBody(ctx.body, '## How is it tested?')
+  if (ctx.body.includes('## How is it tested?') && testedBody.length < 10) {
+    failures.push('PR section "## How is it tested?" must explain how the change was verified (>= 10 characters).')
+  }
+  const checklistBody = sectionBody(ctx.body, '## Checklist')
+  if (ctx.body.includes('## Checklist') && /^-\s*\[\s\]/m.test(checklistBody)) {
+    failures.push('PR section "## Checklist" still has unchecked item(s) (`- [ ]`). Complete all checks before merging.')
   }
   if (AI_TRAILER_RE.test(ctx.body) || AI_FOOTER_RE.test(ctx.body)) {
     failures.push('PR description contains a disallowed AI attribution trailer or footer.')
@@ -153,7 +184,7 @@ for (const file of changedFiles) {
   }
 }
 
-// 5. Conflict markers & whitespace check
+// 5. Conflict markers, whitespace, secret content scan & LOG.md attribution check
 if (ctx.baseSha && ctx.headSha) {
   const wsCheck = git(['diff', '--check', `${ctx.baseSha}..${ctx.headSha}`], { allowFailure: true })
   if (wsCheck && typeof wsCheck === 'object' && wsCheck.failed) {
@@ -175,23 +206,48 @@ if (ctx.baseSha && ctx.headSha) {
         if (content.startsWith(CONFLICT_START) || content === CONFLICT_MID || content.startsWith(CONFLICT_END)) {
           failures.push(`Unresolved merge conflict marker found in "${currentFile}": ${content}`)
         }
+        if (currentFile === 'LOG.md' && (AI_TRAILER_RE.test(content) || AI_FOOTER_RE.test(content))) {
+          failures.push(`Disallowed AI attribution found in LOG.md: ${content}`)
+        }
+        if (!currentFile.endsWith('.md')) {
+          for (const rule of SECRET_PATTERNS) {
+            if (rule.re.test(content)) {
+              failures.push(`Possible secret detected in "${currentFile}" (${rule.label}). Remove it immediately and rotate if real.`)
+            }
+          }
+        }
       }
     }
   }
 }
 
-// 6. High-collision shared-file & stale-branch advisory (non-blocking)
+// 6. Zero-skip blocking rules: missing tests and missing LOG.md on code changes
+if (!isReleasePR && (ctx.isPR || hasCommits)) {
+  const SERVER_CODE_RE = /^server\/(?!tests\/|eslint\.config\.js$).+\.js$/
+  const CLIENT_CODE_RE = /^client\/src\/.+\.(js|jsx)$/
+  const PUBLIC_CODE_RE = /^public-site\/app\/.+\.(ts|tsx)$/
+  const ANY_CODE_RE = /^(server|client|public-site|scripts|\.github)\//
+
+  if (changedFiles.some(file => SERVER_CODE_RE.test(file)) && !changedFiles.some(file => file.startsWith('server/tests/'))) {
+    failures.push('Server code changed with no test change in `server/tests/`. Add or update a server test before merging.')
+  }
+  if (changedFiles.some(file => CLIENT_CODE_RE.test(file)) && !changedFiles.some(file => file.startsWith('client/tests/'))) {
+    failures.push('Client code changed with no test change in `client/tests/`. Add or update a client test before merging.')
+  }
+  if (changedFiles.some(file => PUBLIC_CODE_RE.test(file)) && !changedFiles.some(file => file.startsWith('public-site/tests/'))) {
+    failures.push('Public site code changed with no test change in `public-site/tests/`. Add or update a public-site test before merging.')
+  }
+  if (changedFiles.some(file => ANY_CODE_RE.test(file)) && !changedFiles.includes('LOG.md')) {
+    failures.push('Code, scripts, or CI changed without updating `LOG.md`. Add an entry under "## Changelog Entries".')
+  }
+}
+
+// 7. High-collision shared-file & stale-branch advisory (non-blocking)
 const touchedShared = changedFiles.filter(file => HIGH_COLLISION_FILES.includes(file))
 if (touchedShared.length > 0) {
   warnings.push(
     `Touches high-collision shared file(s): ${touchedShared.map(f => `\`${f}\``).join(', ')}. Double-check shared routes/links, \`AccountMenu\`, and merge sync with \`dev\`.`,
   )
-}
-
-// 7. Server code changed with no test (non-blocking)
-const SERVER_CODE_RE = /^server\/(?!tests\/|eslint\.config\.js$).+\.js$/
-if (changedFiles.some(file => SERVER_CODE_RE.test(file)) && !changedFiles.some(file => file.startsWith('server/tests/'))) {
-  warnings.push('Server code changed but no server test did. Add or change a test in `server/tests/`, or say in the PR why none is needed.')
 }
 
 if (ctx.headSha) {

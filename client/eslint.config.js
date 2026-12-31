@@ -17,5 +17,14 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      'no-console': 'error',
+    },
+  },
+  {
+    files: ['src/**/*Live.jsx', 'src/services/**/*.js', 'src/utils/**/*.js'],
+    rules: {
+      'no-alert': 'error',
+    },
   },
 ])

@@ -1,0 +1,30 @@
+#!/bin/sh
+set -e
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -z "$staged" ]; then
+  exit 0
+fi
+
+# Block forbidden paths (secrets, audits, local test DBs, build outputs)
+bad=$(echo "$staged" | grep -E '^(docs/audits/|\.local-test/|dist-web/|server/uploads/)|(^|/)\.env($|\.(?!example$))|\.(pem|key|p12|pfx)$|(^|/)id_rsa' || true)
+if [ -n "$bad" ]; then
+  echo "BLOCKED by .githooks/pre-commit: forbidden file(s) staged:" >&2
+  echo "$bad" >&2
+  exit 1
+fi
+
+# Check staged scripts/*.mjs syntax
+for file in $staged; do
+  case "$file" in
+    scripts/*.mjs)
+      node --check "$file"
+      ;;
+  esac
+done
+
+# Block unresolved conflict markers
+if git diff --cached -U0 | grep -E '^\+(<{7} |={7}$|>{7} )' >/dev/null 2>&1; then
+  echo "BLOCKED by .githooks/pre-commit: unresolved merge conflict markers detected." >&2
+  exit 1
+fi

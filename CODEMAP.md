@@ -16,7 +16,10 @@ AD-8/8.1/8.2 GIS workspace: `/admin/gis` lists plant distribution coverage; `/ad
 geoflora-web-backend/
 ├── .github/
 │   ├── PULL_REQUEST_TEMPLATE.md  # Required Syncra pull request template
-│   └── workflows/web-validation.yml # Server tests, PR guardrails, strict lint, typecheck, build & integrity checks
+│   └── workflows/web-validation.yml # Server tests, PR guardrails, strict lint, coverage, audit, build, integrity & Playwright E2E smoke
+├── .githooks/              # Local Git hooks (pre-commit, commit-msg, pre-push) enabled by `prepare`
+├── tests/e2e/              # Playwright E2E smoke suite (`smoke.spec.mjs`)
+├── playwright.config.mjs   # Playwright configuration for `dist-web/` preview
 ├── public-site/            # Public Next.js landing and browsing pages, static export
 ├── scripts/
 │   ├── assemble-web.mjs    # Combine public HTML and staff bundle
@@ -37,7 +40,7 @@ geoflora-web-backend/
 │   │   ├── App.jsx         # Application shell with lazy-loaded routing
 │   │   ├── index.css       # Global styles
 │   │   └── main.jsx        # React entry point
-│   ├── tests/              # Node test runner: API client, sign-in, role rules
+│   ├── tests/              # Node test runner: API client, sign-in, role rules, security & optimization rules (`rules.test.js`)
 │   ├── README.md           # Client workspace setup and preview notes
 │   ├── index.html          # Vite HTML template
 │   ├── package.json        # Client dependencies

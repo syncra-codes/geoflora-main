@@ -11,12 +11,6 @@ import library from '../assets/staff/editor-icon-library-big.svg'
 import review from '../assets/staff/editor-icon-list-checks.svg'
 import publish from '../assets/staff/editor-icon-upload-cloud.svg'
 import users from '../assets/staff/editor-icon-users-round.svg'
-import '@fontsource/manrope/latin-500.css'
-import '@fontsource/manrope/latin-700.css'
-import '@fontsource/poppins/latin-400-italic.css'
-import '@fontsource/poppins/latin-600.css'
-import '@fontsource/poppins/latin-700.css'
-import './staff.css'
 
 const navigation = [
   ['Dashboard', dashboard, '/admin'],

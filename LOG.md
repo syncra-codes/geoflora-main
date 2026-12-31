@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-31 PHT — Execute PLAN-BE-15 zero-skip verification, optimization gates & E2E smoke
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** CI / Tooling
+* **Branch / Commit Ref:** `chore/ci/zero-skip-verification-and-e2e`
+* **Summary:** Fixed `E2E-01` (moved `staff.css` and `@fontsource/*` imports to `client/src/main.jsx` so lazy-loaded sign-in screens stay styled) and wired `useDebouncedValue` into `SharedTextsLive.jsx`. Added zero-skip blocking checks across `.githooks/`, `scripts/ci-guardrails.mjs`, `scripts/verify-web-integrity.mjs` (350 kB JS / 35 kB CSS budgets, `vercel.json` headers, unused `public-site` deps), `client/tests/rules.test.js`, `public-site/tests/rules.test.mjs`, Node 22 coverage floors in `client/` and `public-site/`, strict `no-console`/`no-alert` ESLint rules, root `check:scripts`/`check:web:all`/`check:all` scripts, multi-workspace `dependency-audit`, `push: [dev]` + `workflow_dispatch` triggers, and a Playwright `e2e-smoke` CI job (`tests/e2e/smoke.spec.mjs`).
+* **Files:** `client/src/main.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/sources/SharedTextsLive.jsx`, `client/eslint.config.js`, `public-site/eslint.config.mjs`, `client/package.json`, `public-site/package.json`, `client/tests/rules.test.js`, `public-site/tests/rules.test.mjs`, `.githooks/{pre-commit,commit-msg,pre-push}`, `scripts/ci-guardrails.mjs`, `scripts/verify-web-integrity.mjs`, `.github/workflows/web-validation.yml`, `playwright.config.mjs`, `tests/e2e/smoke.spec.mjs`, `package.json`, `package-lock.json`, `INSTRUCTIONS.md`, `CODEMAP.md`, `LOG.md`.
+* **Validation:** `npm run check:web:all` and `npm run check:pr` run under Node 22. GitHub CI runs `repo-guardrails`, `server-tests`, `dependency-audit`, `build-and-lint`, and `e2e-smoke`.
+* **Scope:** GitHub ruleset updates (`dev-2` required checks for `server-tests` & `e2e-smoke`, and `main` checks at next release) remain a repository setting for Kyle.
+
 ### 2026-12-31 PHT — Add PLAN-BE-15 zero-skip automated verification & optimization plan
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

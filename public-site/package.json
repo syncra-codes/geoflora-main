@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test \"tests/*.test.mjs\"",
+    "test:coverage": "node --experimental-strip-types --test --experimental-test-coverage --test-coverage-lines=96 --test-coverage-branches=80 --test-coverage-functions=90 \"tests/*.test.mjs\"",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
