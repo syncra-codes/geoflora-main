@@ -262,6 +262,43 @@ describe('the plant picture', () => {
     expect((await upload(plant._id, await gif(), 'leaf.gif')).body.error.code).toBe('INVALID_IMAGE')
     expect((await post(`/plants/${plant._id}/image`, {})).status).toBe(400)
   })
+
+  test('can be removed, returning an approved or published plant to draft', async () => {
+    const plant = await makePlant({ status: 'approved' })
+    const old = (await upload(plant._id, await jpeg())).body.imageUrl.split('/').at(-1)
+    await Plant.updateOne({ _id: plant._id }, { status: 'published' })
+
+    const res = await request(app).delete(`/api/portal/admin/plants/${plant._id}/image`).set(bearer(tokens.admin))
+
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ status: 'draft' })
+    expect(res.body.imageUrl).toBeUndefined()
+    expect(res.body.imageCredit).toBeUndefined()
+    expect(await findFile(old)).toBeNull()
+    expect(await AuditLog.countDocuments({ action: 'plant.image_remove', targetId: plant._id })).toBe(1)
+  })
+
+  test('keeps the GridFS file when removing an image still held by a release', async () => {
+    const plant = await makePlant({ status: 'approved' })
+    const old = (await upload(plant._id, await jpeg())).body.imageUrl.split('/').at(-1)
+    await ReleaseItem.create({
+      releaseId: newId(), itemType: 'plant', sourceEntityId: plant._id, snapshot: { imageFileId: old },
+    })
+
+    const res = await request(app).delete(`/api/portal/admin/plants/${plant._id}/image`).set(bearer(tokens.admin))
+
+    expect(res.status).toBe(200)
+    expect(res.body.imageUrl).toBeUndefined()
+    expect(await findFile(old)).not.toBeNull()
+  })
+
+  test('cannot be removed while with the Verifier or by unauthorized roles', async () => {
+    const plant = await makePlant({ status: 'in_verifier_review' })
+    const del = who => request(app).delete(`/api/portal/admin/plants/${plant._id}/image`).set(bearer(tokens[who]))
+
+    expect((await del('admin')).status).toBe(409)
+    expect((await del('verifier')).status).toBe(403)
+  })
 })
 
 describe('the sources library', () => {

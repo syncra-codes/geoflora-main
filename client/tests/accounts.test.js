@@ -33,12 +33,12 @@ test('decides a credential request and reads the activity log and dashboard', as
 
   await accounts.decide('q1', 'return', ' The document is unreadable. ')
   await accounts.decide('q1', 'approve')
-  await accounts.activity({ dateFrom: '2026-12-01', dateTo: '', targetType: 'user', page: 2 })
+  await accounts.activity({ dateFrom: '2026-12-01', dateTo: '', targetType: 'user', actorId: 'u1', page: 2 })
   await accounts.dashboard()
 
   assert.deepEqual(calls[0].body, { decision: 'return', note: 'The document is unreadable.' })
   assert.deepEqual(calls[1].body, { decision: 'approve' })
-  assert.equal(calls[2].url, '/api/portal/admin/audit-logs?dateFrom=2026-12-01&targetType=user&page=2&limit=20')
+  assert.equal(calls[2].url, '/api/portal/admin/audit-logs?dateFrom=2026-12-01&targetType=user&actorId=u1&page=2&limit=20')
   assert.equal(calls[3].url, '/api/portal/admin/dashboard')
 })
 

@@ -266,8 +266,10 @@ const targets = {
 
 function ActivityLog({ role }) {
   const area = AREAS[role]
-  const [filters, setFilters] = useState({ dateFrom: '', dateTo: '', targetType: '' })
+  const [filters, setFilters] = useState({ dateFrom: '', dateTo: '', targetType: '', actorId: '' })
   const [page, setPage] = useState(1)
+  const loadPeople = useCallback(() => accounts.list({ page: 1 }), [])
+  const people = useLoad(loadPeople).data?.rows ?? []
   const load = useCallback(() => accounts.activity({ ...filters, page }), [filters, page])
   const { data, error, reload } = useLoad(load)
   const set = event => { setFilters(before => ({ ...before, [event.target.name]: event.target.value })); setPage(1) }
@@ -283,6 +285,10 @@ function ActivityLog({ role }) {
           <label className="staff-field">About<select name="targetType" value={filters.targetType} onChange={set}>
             <option value="">Everything</option>
             {Object.entries(targets).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select></label>
+          <label className="staff-field">Person<select name="actorId" value={filters.actorId} onChange={set}>
+            <option value="">Everyone</option>
+            {people.map(person => <option key={person.id} value={person.id}>{person.displayName}</option>)}
           </select></label>
         </div>
         {!data ? <Loading what="The activity log" error={error} reload={reload} /> : <>

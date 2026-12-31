@@ -52,7 +52,6 @@ geoflora-web-backend/
 │   ├── models/             # Mongoose schemas, one per collection, with shared rules
 │   ├── scripts/            # seed.js, seed-test-accounts.js, reset-dev.js, build-province-boundaries.js
 │   ├── data/               # Luzon province boundaries (Natural Earth, public domain)
-│   ├── tests/              # Jest + Supertest: smoke/, rules/, setup/
 │   ├── app.js              # Express app (no listen)
 │   ├── server.js           # Connects MongoDB and listens (port 5050)
 │   ├── eslint.config.js    # Server lint rules (`npm run lint --prefix server`)
@@ -67,7 +66,7 @@ geoflora-web-backend/
 │   │   ├── CV-INTEGRATION-SPEC.md # Authoritative v1 MobileNetV4 Leaf-ID handover spec for the CV engineer
 │   │   ├── BE-REAUDIT-2026-12-23.md # Plan re-audit against the completed frontend: fixed defects and open decisions
 │   │   ├── FRONTEND-GAPS.md # What the web screens still lack for the backend
-│   │   └── PLAN-BE-01..12.md # Modular backend plans (foundation, models, auth, workflow, releases, portal, mobile, imports, media/email, testing, frontend integration, automated checks)
+│   │   └── PLAN-BE-01..13.md # Modular backend plans (foundation, models, auth, workflow, releases, portal, mobile, imports, media/email, testing, frontend integration, automated checks, missing actions)
 │   └── frontend/PLAN-F-00.md
 │
 ├── CODEMAP.md              # This file — codebase structure index
@@ -89,14 +88,12 @@ geoflora-web-backend/
 SourcesLibrary.jsx and library.css render recovery controls. The loadLibrary function in pages/sources/library.js distinguishes an unavailable collection from an empty one and prevents overwriting unreadable records.
 
 App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and dashboard.css, using shared workflow links and components.
-- **components/AppShell.jsx** — Original portal scaffold retained as reference
 - **components/StaffAccess.jsx**, **components/access.css** — Admin access preview at `/admin/access/:step` with in-memory validation and sign-out confirmation.
 - **components/useSignOutDialog.jsx** — Shared sign-out confirmation dialog state, reused by `StaffSignOut` and `AccountMenu`.
 - **components/AccountMenu.jsx** — AD/VR Account menu: chevron-triggered popover anchored above the rail identity, with name/role, a divider, optional **My account** / **My profile** navigation link, and a Sign out item that opens the shared sign-out confirmation. Dismisses on outside click or Escape. Used by `StaffShell.jsx` and `pages/verifier/VerifierShell.jsx`.
 - **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
 - **client/src/pages/plant-editor/PlantEditor.jsx, oleander.js, editorStates.css and components/staff.css** — Preview loading, retry, published draft editing, read-only access and saving on the existing Oleander editor.
 - **pages/Dashboard.jsx**, **pages/dashboard.css** — Admin summary cards, attention items, publication shortcuts and query-driven loading, empty, retry and no-results states at `/admin`.
-- **pages/VerificationQueue.jsx** — Unrouted submission review scaffold
 - **pages/Catalog.jsx**, **pages/catalog.css** — AD-2.1 sample Plant Data list, filters, empty and retry states at `/catalog`. Oleander opens the existing editor.
 - **pages/Catalog.jsx** — The Plant Data loading preview at `/catalog?preview=loading` preserves active filters and returns to the list after 800 ms.
 - **pages/plant-editor/PlantEditor.jsx** — Oleander sample editor at `/catalog/oleander/edit`, with field-driven section status, independent section and support-card toggles, and a bounded preview/checks column with a custom scroll progress rail
@@ -118,9 +115,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **components/StaffAccess.jsx**, **components/access.css** — Verifier access preview at `/verification/access/:step` with in-memory validation and sign-out confirmation.
 - **pages/verifier/VerifierShell.jsx**, **pages/verifier/verifier.css** — Verifier navigation and responsive Harry Light layout, separate from Admin navigation; reuses shared staff tokens and workflow UI primitives, with the account anchored at the rail bottom
 - **pages/verifier/verifierData.js**, **assets/verifier/** — Illustrative B1 records/checks and exact Figma navigation assets
-- **pages/MapView.jsx** — Unrouted geospatial scaffold
 - **pages/accounts/AccountManagement.jsx**, **pages/accounts/accountsData.js**, **pages/accounts/accounts.css** — AD-7 Account Management preview at `/admin/accounts/*` (staff directory with loading/empty/error/no-results states, create verifier dialog, manage verifier access, disable/reset dialogs, credential change request review, my account password and signed-in devices, staff activity log with decision details, and confirmation outcomes; persisted under `geoflora:ad7-accounts-preview:v1`)
-- **pages/AdminPanel.jsx** — Unrouted account-management scaffold
 - **pages/verifier/VerifierProfile.jsx**, **pages/verifier/verifierProfile.css** — VR-7 Verifier profile and security preview at `/verification/profile`, `/verification/profile/devices`, and `/verification/profile/credential-change` (change password, signed-in devices, credential change request, and confirmation dialogs).
 - **pages/verifier/VerifierNames.jsx** — VR-5 Names and Labels preview at `/verification/names` (dataset name queue, search/issue filter, name-decision dialog with 4 decision options, saved and remains-open popups with a ten-second Undo, loading/empty/error/no-results); persisted under `geoflora:vr5-names-preview:v1`.
 - **pages/verifier/VerifierReference.jsx** — VR-6 Reference preview at `/verification/reference` (Plants/Locations/Sources segmented tabs), `/verification/reference/plant/:id/:section` (read-only plant detail sub-tabs, distribution records and source-details dialogs). Read-only; the Admin maintains the underlying records.
@@ -151,7 +146,8 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **services/releases.service.js**, **pages/admin-workflow/PublishingLive.jsx** — `/admin/publish` and version history in API mode
 - **services/accounts.service.js**, **pages/accounts/AccountsLive.jsx**, **pages/DashboardLive.jsx** — Accounts, activity log and the Admin dashboard in API mode
 - **components/AccountSecurity.jsx** — Password and signed-in devices for both roles
-- **services/imports.service.js**, **pages/admin-workflow/ImportLive.jsx** — Spreadsheet and GBIF/iNaturalist imports in API mode
+- **services/imports.service.js**, **pages/admin-workflow/ImportLive.jsx** — Spreadsheet and GBIF/iNaturalist imports (with recent batch list) in API mode
+- **services/names.service.js**, **pages/admin-workflow/NameListLive.jsx** — Applying Verifier name decisions on the Review Queue's Names tab in API mode
 - **scripts/local-test.mjs**, **server/scripts/sample-data.js** — `npm run local`: the whole web app on a local test database ([guide](docs/backend/LOCAL-TEST.md))
 - **public-site/app/public-api.ts**, **atlas-load.ts**, **atlas-data.ts** — The public website's API mode (`NEXT_PUBLIC_API_URL`): catalog, plant page and map points
 - **pages/verifier/VerifierLive.jsx** and the other `*Live.jsx` there — `/verification/*` in API mode; `verifierParts.jsx` is their decision column

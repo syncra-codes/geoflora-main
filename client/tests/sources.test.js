@@ -61,11 +61,13 @@ test('creates a new source and edits an existing one with the fields the form ha
 
   await sources.create(form)
   await sources.update('s1', form)
+  await sources.markChecked('s1')
 
   const body = { title: 'Field guide', author: 'R. Santos', year: 2020, type: 'Book' }
   assert.deepEqual(calls, [
     { method: 'POST', url: '/api/portal/admin/sources', body },
     { method: 'PATCH', url: '/api/portal/admin/sources/s1', body },
+    { method: 'PATCH', url: '/api/portal/admin/sources/s1', body: { checkStatus: 'checked' } },
   ])
 })
 

@@ -50,6 +50,43 @@ function ReadOnly() {
   return <Notice tone="danger" title="Read-only access">Your account cannot import records.</Notice>
 }
 
+function RecentImports({ onOpen }) {
+  const [page, setPage] = useState(1)
+  const load = useCallback(() => imports.list(page), [page])
+  const { data, error, reload } = useLoad(load)
+
+  if (!data) return <Loading what="Recent imports" error={error} reload={reload} />
+  if (data.rows.length === 0) return null
+
+  return (
+    <Panel title="Recent imports">
+      {data.rows.map(batch => (
+        <div className="workflow-inset workflow-release-item" key={batch.id}>
+          <div>
+            <strong>{batch.fileName ?? batch.sourceLabel}</strong>
+            <p className="staff-caption">
+              {[batch.sourceLabel, count(batch.counts.total, 'row'), `${batch.counts.accepted} accepted`,
+                `${batch.counts.rejected} rejected`, new Date(batch.createdAt).toLocaleString()].join(' · ')}
+            </p>
+          </div>
+          <div className="staff-inline">
+            <Badge tone={batch.status === 'closed' ? 'neutral' : 'warning'}>{batch.status === 'closed' ? 'Closed' : 'Open'}</Badge>
+            <button type="button" className="staff-button" onClick={() => onOpen(batch.id)}>Open</button>
+          </div>
+        </div>
+      ))}
+      <div className="staff-evidence-row workflow-page-count">
+        <p className="staff-caption" role="status">Showing {data.rows.length} of {data.total}</p>
+        <div className="staff-inline">
+          <button type="button" className="staff-button" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+          <b aria-label={`Page ${page}`}>{page}</b>
+          <button type="button" className="staff-button" disabled={page * 10 >= data.total} onClick={() => setPage(page + 1)}>Next</button>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
 // What the services could not do for the plants asked about.
 function Report({ report }) {
   if (!report) return null
@@ -220,8 +257,8 @@ export function ExcelImportLive() {
 
   return (
     <Page title="Excel bulk import" description="Upload a spreadsheet of occurrence records for Luzon plants.">
-      {batch ? <Review id={batch} onLeave={() => setParams({})} />
-        : user?.accessLevel === 'read_only' ? <ReadOnly /> : <Panel title="Upload">
+      {batch ? <Review id={batch} onLeave={() => setParams({})} /> : <>
+        {user?.accessLevel === 'read_only' ? <ReadOnly /> : <Panel title="Upload">
           <form className="staff-fields" onSubmit={upload}>
             <label className="staff-field">Spreadsheet file (.xlsx or .csv)
               <input type="file" name="file" accept=".xlsx,.csv" onChange={event => { setFile(event.target.files?.[0] ?? null); setError('') }} /></label>
@@ -233,6 +270,8 @@ export function ExcelImportLive() {
             </div>
           </form>
         </Panel>}
+        <RecentImports onOpen={id => setParams({ batch: id })} />
+      </>}
     </Page>
   )
 }
@@ -311,9 +350,11 @@ export function OccurrenceImportLive() {
 
   return (
     <Page title="Import occurrence data" description="Source data stays limited to Luzon.">
-      {batch ? <Review id={batch} onLeave={() => setParams({})} />
-        : user?.accessLevel === 'read_only' ? <ReadOnly />
+      {batch ? <Review id={batch} onLeave={() => setParams({})} /> : <>
+        {user?.accessLevel === 'read_only' ? <ReadOnly />
           : <Choose preset={params.get('plant')} onStaged={staged => setParams({ batch: staged.id })} />}
+        <RecentImports onOpen={id => setParams({ batch: id })} />
+      </>}
     </Page>
   )
 }

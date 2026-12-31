@@ -67,7 +67,26 @@
 * **Summary:** Executed Tracks 1–3 of `PLAN-FE-01`: encoded URL path params across 8 API services, added `safeHref` for external links, fixed all `npm audit` findings in `client/` and `public-site/`, added cross-tab sign-out sync, added client upload pre-validation matching server limits (5 MB media / 10 MB import), added safe non-CSP security headers to `vercel.json`, added `React.lazy()` route code splitting, removed unused `@turf/turf` and `react-map-gl` plus unused/duplicate assets and dead files, added `AbortSignal` support and 250 ms search debounce across live search screens, fixed duplicate `details[0]` error text in `why()`, aligned `SharedTextsLive.jsx` pagination to 1-based, and parsed structured error envelopes in `public-site`.
 * **Files:** `vercel.json`, `client/package.json`, `client/package-lock.json`, `public-site/package.json`, `public-site/package-lock.json`, `client/src/App.jsx`, `client/src/utils/{safeHref.js,upload.js,useDebouncedValue.js,useLoad.js}`, `client/src/services/{api.js,auth.service.js,index.js,accounts.service.js,gis.service.js,notifications.service.js,plants.service.js,reviews.service.js,sources.service.js,triage.service.js,verification.service.js}`, updated live screens, deleted unused assets/`App.css`/`theme.js`/`PageHeader.jsx`/`ProtectedRoute.jsx`, `public-site/app/{public-api.ts,(explore)/plants/view/live-plant.tsx}`, new/updated tests in `client/tests/` and `public-site/tests/`, `CODEMAP.md`, `LOG.md`.
 * **Validation:** All `client` and `public-site` tests, ESLint (`--max-warnings=0`), `public-site` typecheck, `build:web`, `check:web -- --require-dist`, and `check:pr` run under Node 22.
-* **Scope:** Track 4 (strict CSP, fail-closed `apiMode`, retiring prototype screens) stays held until backend hosting. `names.service.js` and `NameListLive.jsx` follow up after PR #85 merges.
+* **Scope:** Track 4 (strict CSP, fail-closed `apiMode`, retiring prototype screens) stays held until backend hosting. `names.service.js` and `NameListLive.jsx` also updated with `seg()` and `safeHref()` after merging PR #85.
+
+### 2026-12-31 PHT — Execute PLAN-BE-13 & PLAN-BE-14 in one hybrid pass
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/all/missing-actions-and-cleanup`
+* **Summary:** Built both `PLAN-BE-13` (Mark source checked, Apply Verifier name decisions) and `PLAN-BE-14` (updated M3 coordinate wording, removed 4 unused legacy scaffolds, added plant editor `scientificSynonyms`/remove image/post comment, recent imports list, and activity log `actorId` filter) in a single test-first pass.
+* **Files:** `server/models/NameIssue.js`, `server/services/{name,plant,import}.service.js`, `server/routes/portal/{index,reference,plants,imports}.routes.js`, `server/tests/smoke/{portal-names-apply,portal-catalog,portal-imports}.test.js`, `server/tests/rules/client-contract.test.js`, `client/src/services/{index,sources,names,plants,imports}.service.js`, `client/src/pages/{sources/SourcesLibraryLive,admin-workflow/ReviewQueueLive,admin-workflow/NameListLive,admin-workflow/ImportLive,admin-workflow/GisReview,plant-editor/PlantEditorLive,verifier/VerifierNamesLive,verifier/VerifierWorkflow,accounts/AccountsLive}.jsx`, `client/src/{components,pages}/index.js` (removed unused `AppShell`, `AdminPanel`, `MapView`, `VerificationQueue`), `client/tests/{names,sources,plants,imports,accounts}.test.js`, `CODEMAP.md`, `LOG.md`, `docs/OPEN-ITEMS-KYLE.md`, `docs/backend/FRONTEND-GAPS.md`
+* **Validation:** Test-first run failed (11 new assertions) before implementation, then passed (105 tests across the 3 smoke suites). Full `npm run check:backend` (ESLint + Jest + coverage floor), client tests, client & public-site lint, public-site typecheck, `build:web`, `check:web`, and `check:pr` run before PR.
+* **Scope:** Manual browser walkthrough via `npm run local` not yet executed in this session. Home page `M4` (`"40 species"`) stays out pending `P3`.
+
+### 2026-12-31 PHT — Plan the two missing actions (BE-13)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Documentation
+* **Branch / Commit Ref:** `docs/backend/missing-actions-plan`
+* **Summary:** Plan for marking a source as checked and for applying a Verifier's name decision. No code. The index row for PLAN-BE-12 now says what was merged.
+* **Files:** `docs/backend/PLAN-BE-13.md`, `docs/backend/PLAN-BE-00.md`, `CODEMAP.md`, `LOG.md`
+* **Validation:** Server routes, models and screens named in the plan were read.
 
 ### 2026-12-24 PHT — Coverage floor, missing-test warning and dependency audit (BE-12 C5–C7)
 

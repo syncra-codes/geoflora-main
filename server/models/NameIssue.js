@@ -16,6 +16,15 @@ const decisionSchema = new mongoose.Schema(
   { _id: false }
 )
 
+const appliedSchema = new mongoose.Schema(
+  {
+    plantId: ref('Plant', { required: true }),
+    by: ref('User', { required: true }),
+    at: { type: Date, default: Date.now },
+  },
+  { _id: false }
+)
+
 const nameIssueSchema = new mongoose.Schema(
   {
     datasetRow: Number,
@@ -24,11 +33,13 @@ const nameIssueSchema = new mongoose.Schema(
     question: { type: String, required: true, trim: true },
     status: { type: String, enum: ['open', 'decided'], default: 'open' },
     decision: decisionSchema,
+    applied: appliedSchema,
   },
   { timestamps: true }
 )
 
 nameIssueSchema.index({ status: 1, datasetRow: 1 })
+nameIssueSchema.index({ status: 1, 'applied.plantId': 1 })
 
 nameIssueSchema.pre('validate', function () {
   if (this.status === 'decided' && !DECIDING.includes(this.decision?.option)) {

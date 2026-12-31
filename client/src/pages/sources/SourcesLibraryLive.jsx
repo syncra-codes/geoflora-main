@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
 import ListLoading from '../../components/ListLoading'
 import { ActionDialog, Badge, Breadcrumb, Notice, PageTitle, Panel } from '../admin-workflow/workflowUi'
+import { useAuth } from '../../auth/useAuth.js'
 import { sources } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { useLoad } from '../../utils/useLoad.js'
@@ -18,13 +19,14 @@ const tones = { 'Problem found': 'warning', Checked: 'success', Unchecked: 'neut
 const outcomes = {
   saved: { title: 'Source saved', text: 'The source is in the shared library.' },
   reported: { title: 'Source problem found', text: 'Entries that cite it are blocked from publication.', tone: 'warning' },
+  checked: { title: 'Source marked checked', text: 'The source status is now Checked.', tone: 'info' },
   deleted: { title: 'Source deleted', text: 'It is no longer in the library.' },
 }
 
-function SourceDetails({ record, onClose, onEdit, onReport, onDeleted }) {
+function SourceDetails({ record, readOnly, onClose, onEdit, onReport, onChecked, onDeleted }) {
   const load = useCallback(() => sources.usage(record.id), [record.id])
   const { data: usage, error: loadError } = useLoad(load)
-  const [confirming, setConfirming] = useState(false)
+  const [confirming, setConfirming] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const unused = usage && !usage.plants.length && !usage.records.length && !usage.published
@@ -41,10 +43,28 @@ function SourceDetails({ record, onClose, onEdit, onReport, onDeleted }) {
     }
   }
 
-  if (confirming) return <ActionDialog title="Delete this source?" className="library-dialog" error={error}
-    onClose={() => setConfirming(false)} confirm="Delete source" destructive disabled={busy} onConfirm={remove}>
+  async function markChecked() {
+    setBusy(true)
+    setError('')
+    try {
+      await sources.markChecked(record.id)
+      onChecked()
+    } catch (caught) {
+      setError(errorText(caught))
+      setBusy(false)
+    }
+  }
+
+  if (confirming === 'delete') return <ActionDialog title="Delete this source?" className="library-dialog" error={error}
+    onClose={() => setConfirming('')} confirm="Delete source" destructive disabled={busy} onConfirm={remove}>
     <p>{record.title}</p>
     <p>Nothing uses it. This cannot be undone.</p>
+  </ActionDialog>
+
+  if (confirming === 'check') return <ActionDialog title="Mark this source as checked?" className="library-dialog" error={error}
+    onClose={() => setConfirming('')} confirm="Mark as checked" disabled={busy} onConfirm={markChecked}>
+    <p>{record.title}</p>
+    <p>This also clears the reported problem, and entries citing it can be published again.</p>
   </ActionDialog>
 
   return <ActionDialog title="Source details" className="library-dialog library-usage" onClose={onClose}
@@ -65,13 +85,18 @@ function SourceDetails({ record, onClose, onEdit, onReport, onDeleted }) {
     </section>
     <div className="library-inset">
       {usage && <p>{unused ? 'An unused source can be deleted.' : 'A source in use cannot be deleted.'}</p>}
+      {!readOnly && record.status !== 'Checked' && <button type="button" className="staff-button" disabled={busy}
+        onClick={() => record.status === 'Problem found' ? setConfirming('check') : markChecked()}>Mark as checked</button>}
+      {error && <p role="alert" className="staff-danger-text">{error}</p>}
       <button type="button" className="staff-button workflow-destructive" onClick={onReport}>Report problem</button>
-      {unused && <button type="button" className="staff-button workflow-destructive" onClick={() => setConfirming(true)}>Delete source</button>}
+      {unused && <button type="button" className="staff-button workflow-destructive" onClick={() => setConfirming('delete')}>Delete source</button>}
     </div>
   </ActionDialog>
 }
 
 export default function SourcesLibraryLive() {
+  const { user } = useAuth()
+  const readOnly = user?.accessLevel === 'read_only'
   const [query, setQuery] = useState('')
   const debouncedQuery = useDebouncedValue(query)
   const [type, setType] = useState('')
@@ -163,8 +188,8 @@ export default function SourcesLibraryLive() {
             <button className="staff-button" disabled={page * pageSize >= data.total} onClick={() => setPage(page + 1)}>Next</button></div></footer>
       </>}
     </Panel>}
-    {mode === 'details' && <SourceDetails record={selected} onClose={() => setMode('')} onEdit={() => open('edit')}
-      onReport={() => open('report')} onDeleted={() => done(outcomes.deleted)} />}
+    {mode === 'details' && <SourceDetails record={selected} readOnly={readOnly} onClose={() => setMode('')} onEdit={() => open('edit')}
+      onReport={() => open('report')} onChecked={() => done(outcomes.checked)} onDeleted={() => done(outcomes.deleted)} />}
     {mode && mode !== 'details' && <SourceDialog key={mode} live busy={busy} mode={mode} record={selected} onMode={setMode}
       onSave={save} error={error} onClose={() => setMode('')} />}
   </StaffShell>

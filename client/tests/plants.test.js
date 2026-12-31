@@ -73,16 +73,16 @@ test('fills the editor from a stored plant', async () => {
 })
 
 test('writes the editor back in the shape the server takes', () => {
-  const body = toBody(toDraft(stored()))
+  const body = toBody(toDraft(stored({ scientificSynonyms: ['Vitex paniculata', 'Vitex trifolia'] })))
 
   assert.deepEqual(body.localNames, ['Dangla', 'Limo-limo'])
+  assert.deepEqual(body.scientificSynonyms, ['Vitex paniculata', 'Vitex trifolia'])
   assert.equal(body.cultivation.water, 'Often.')
   assert.equal(body.cultivation.light, '')
   assert.equal(body.isToxic, false)
   assert.deepEqual(body.sourceLinks, [
     { section: 'basic', sourceId: 's1', locator: 'p. 4' }, { section: 'overview', sourceId: 's1' },
   ])
-  assert.equal('scientificSynonyms' in body, false)
 })
 
 test('drops the preparation notes of a toxic plant, which the server refuses', () => {
@@ -147,10 +147,14 @@ test('uploads a picture with its credit', async () => {
   const { plants, calls } = setup()
 
   await plants.uploadImage('p1', new Blob(['x'], { type: 'image/png' }), { imageCredit: 'R. Santos', imageLicense: 'CC BY' })
+  await plants.removeImage('p1')
+  await plants.comment('p1', ' Note for review. ')
 
   assert.equal(calls[0].url, '/api/portal/admin/plants/p1/image')
   assert.deepEqual([calls[0].body.imageCredit, calls[0].body.imageLicense], ['R. Santos', 'CC BY'])
   assert.equal(calls[0].body.image.size, 1)
+  assert.deepEqual([calls[1].method, calls[1].url], ['DELETE', '/api/portal/admin/plants/p1/image'])
+  assert.deepEqual(calls[2], { method: 'POST', url: '/api/portal/admin/plants/p1/comments', body: { body: 'Note for review.' } })
 })
 
 test('looks for plants that already use a name, only when there is a name', async () => {

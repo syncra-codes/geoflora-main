@@ -354,4 +354,20 @@ describe('deciding rows', () => {
     expect((await upload(sheet(row()), 'a.xlsx', tokens[who])).status).toBe(status)
     expect(await Record.countDocuments()).toBe(0)
   })
+
+  test('lists recent batches newest first with counts and without row payloads', async () => {
+    const second = (await upload(sheet(row({ Municipality: 'Pilar' })), 'second.xlsx')).body
+
+    const res = await request(app).get('/api/portal/admin/imports?page=1&limit=10').set(bearer(tokens.admin))
+
+    expect(res.status).toBe(200)
+    expect(res.body.meta).toEqual({ page: 1, limit: 10, total: 2 })
+    expect(res.body.data.map(item => item.id)).toEqual([second.id, batch.id])
+    expect(res.body.data[0]).toMatchObject({
+      origin: 'excel', fileName: 'second.xlsx', status: 'staged', counts: { total: 1, ready: 1 },
+    })
+    expect(res.body.data[0].rows).toBeUndefined()
+    expect((await request(app).get('/api/portal/admin/imports').set(bearer(tokens.verifier))).status).toBe(403)
+    expect((await request(app).get('/api/portal/admin/imports')).status).toBe(401)
+  })
 })

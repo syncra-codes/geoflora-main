@@ -65,9 +65,9 @@ These are work for later. None is started.
 
 | # | Gap | Needed |
 | :---: | --- | --- |
-| M1 | Marking a source as checked | A button on the Sources screen; the server is ready |
-| M2 | Applying a Verifier's name decision to the catalog | A way for an Admin to see the decision and apply it: server and screen |
-| M3 | Two preview screens still say exact coordinates are not stored (`GisReview.jsx`, `VerifierWorkflow.jsx`), including on the live site | New wording |
+| M1 | Marking a source as checked | Done (`feat/all/missing-actions-and-cleanup`): button in Source details with confirmation when clearing a reported problem |
+| M2 | Applying a Verifier's name decision to the catalog | Done (`feat/all/missing-actions-and-cleanup`): Admin routes + **Names** tab on Review Queue + applied plant shown to Verifier |
+| M3 | Two preview screens still say exact coordinates are not stored (`GisReview.jsx`, `VerifierWorkflow.jsx`) | Done (`feat/all/missing-actions-and-cleanup`): updated wording |
 | M4 | The website says "40 plant species" and shows two illustrated plants on the home page | Depends on P3 ([FRONTEND-GAPS](backend/FRONTEND-GAPS.md), D10 and D12) |
 
 For the other screen-by-screen details, see [FRONTEND-GAPS](backend/FRONTEND-GAPS.md).

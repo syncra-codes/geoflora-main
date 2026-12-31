@@ -66,6 +66,8 @@ function EditorForm({ initial }) {
   const [imageError, setImageError] = useState('')
   const [submitError, setSubmitError] = useState('')
   const [confirmSubmit, setConfirmSubmit] = useState(false)
+  const [confirmRemoveImage, setConfirmRemoveImage] = useState(false)
+  const [commentText, setCommentText] = useState('')
   const [leaveTo, setLeaveTo] = useState('')
   const [picker, setPicker] = useState(null)
   const [duplicates, setDuplicates] = useState([])
@@ -211,6 +213,38 @@ function EditorForm({ initial }) {
     }
   }
 
+  async function removePicture() {
+    setBusy('removing-image')
+    setImageError('')
+    setError('')
+    try {
+      apply(await plants.removeImage(record.id))
+      setConfirmRemoveImage(false)
+      setMessage('Picture removed.')
+    } catch (caught) {
+      setImageError(errorText(caught))
+      setConfirmRemoveImage(false)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function postComment() {
+    if (!commentText.trim() || readOnly || busy || isNew) return
+    setBusy('commenting')
+    setError('')
+    try {
+      await plants.comment(record.id, commentText)
+      setCommentText('')
+      apply(await plants.get(record.id))
+      setMessage('Comment posted.')
+    } catch (caught) {
+      setError(errorText(caught))
+    } finally {
+      setBusy('')
+    }
+  }
+
   function field(name, label, options = {}) {
     const { multiline, ...props } = options
     const Control = multiline ? 'textarea' : 'input'
@@ -287,9 +321,12 @@ function EditorForm({ initial }) {
             <EditorSection id="basic" title="Basic Information" status={sectionStatus.basic} description="Names, taxonomy, relevant plant parts and the profile image."
               expanded={openSections.basic} onToggle={toggleSection('basic')}>
               <NameFields field={field} draft={draft} update={update} />
+              {field('scientificSynonyms', 'Other scientific names', { placeholder: 'Comma-separated synonyms' })}
               <h3>Plant image</h3>
               {isNew ? <p className="staff-caption">Save the draft first, then add its picture.</p> : <>
                 {record.imageUrl && <img className="staff-profile-image" src={record.imageUrl} alt={title} />}
+                {record.imageUrl && !readOnly && <button type="button" className="staff-button workflow-destructive"
+                  disabled={Boolean(busy)} onClick={() => setConfirmRemoveImage(true)}>Remove picture</button>}
                 <ImageDrop onFile={chooseImage} accept={imageTypes.join(',')} hint="JPG, PNG or WebP · Up to 5 MB" />
                 {imageError && <p role="alert" className="staff-danger-text">{imageError}</p>}
                 <div className="staff-fields staff-fields-two">
@@ -361,6 +398,13 @@ function EditorForm({ initial }) {
               {record?.comments.map(comment => <div key={comment.id}>
                 <p><strong>{comment.authorName}</strong> · {when(comment.createdAt)}</p><p>{comment.body}</p>
               </div>)}
+              {!isNew && !readOnly && <div className="staff-fields">
+                <label className="staff-field">Post a comment
+                  <textarea value={commentText} maxLength={2000} placeholder="Write a note for reviewers"
+                    onChange={event => setCommentText(event.target.value)} /></label>
+                <div><button type="button" className="staff-button" disabled={Boolean(busy) || !commentText.trim()}
+                  onClick={postComment}>Post comment</button></div>
+              </div>}
             </EditorSection>
             <div className="staff-evidence-row staff-editor-footer">
               <Link className="staff-button" to="/catalog" onClick={goBack}>Back to Plant Data</Link>
@@ -371,6 +415,10 @@ function EditorForm({ initial }) {
             image={record?.imageUrl} mode={preview} onMode={setPreview} checks={checks}
             openPanels={openPanels} onToggle={id => setOpenPanels(current => ({ ...current, [id]: !current[id] }))} />
         </div>
+        {confirmRemoveImage && <ActionDialog title="Remove this picture?" confirm="Remove picture" destructive
+          disabled={Boolean(busy)} onClose={() => setConfirmRemoveImage(false)} onConfirm={removePicture}>
+          <p>The image, credit, and license will be cleared from this entry. An approved or published entry returns to draft for review.</p>
+        </ActionDialog>}
         {confirmSubmit && <ActionDialog title="Submit this plant for review?" confirm={submitLabel} error={submitError}
           disabled={Boolean(busy)} onClose={() => setConfirmSubmit(false)} onConfirm={submit}>
           <p>It goes to review. Nothing is published by this action.</p>

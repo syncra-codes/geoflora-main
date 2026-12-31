@@ -5,6 +5,7 @@ import { createAccounts } from '../../../client/src/services/accounts.service.js
 import { createAuth } from '../../../client/src/services/auth.service.js'
 import { blankRecord, createGis } from '../../../client/src/services/gis.service.js'
 import { createImports } from '../../../client/src/services/imports.service.js'
+import { createNames } from '../../../client/src/services/names.service.js'
 import { createNotifications } from '../../../client/src/services/notifications.service.js'
 import { blankDraft, createPlants } from '../../../client/src/services/plants.service.js'
 import { createProfile } from '../../../client/src/services/profile.service.js'
@@ -85,11 +86,16 @@ const services = {
     comment: [[ID, 'note']],
   }],
   imports: [createImports, {
+    list: [[1]],
     upload: [[file]],
     fetch: [[[ID], ['gbif']]],
     get: [[ID]],
     accept: [[ID, [ID]]],
     reject: [[ID, [ID]]],
+  }],
+  names: [createNames, {
+    list: [[{ applied: false, page: 1 }]],
+    apply: [[ID, { plantId: ID, listAsLocalName: false }]],
   }],
   notifications: [createNotifications, { list: [[page]], retry: [[ID]] }],
   plants: [createPlants, {
@@ -99,6 +105,8 @@ const services = {
     update: [[ID, blankDraft()]],
     submit: [[ID, 'draft']],
     uploadImage: [[ID, file, { imageCredit: '', imageLicense: '' }]],
+    removeImage: [[ID]],
+    comment: [[ID, 'note']],
     duplicates: [[{ english: 'a', scientific: '' }]],
   }],
   profile: [createProfile, {
@@ -125,6 +133,7 @@ const services = {
     options: [[{}]],
     create: [[{ title: 'Title' }]],
     update: [[ID, { title: 'Title' }]],
+    markChecked: [[ID]],
     report: [[ID, 'note']],
     usage: [[ID]],
     remove: [[ID]],
