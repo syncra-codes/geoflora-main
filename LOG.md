@@ -69,6 +69,16 @@
 * **Validation:** All `client` and `public-site` tests, ESLint (`--max-warnings=0`), `public-site` typecheck, `build:web`, `check:web -- --require-dist`, and `check:pr` run under Node 22.
 * **Scope:** Track 4 (strict CSP, fail-closed `apiMode`, retiring prototype screens) stays held until backend hosting. `names.service.js` and `NameListLive.jsx` also updated with `seg()` and `safeHref()` after merging PR #85.
 
+### 2026-12-31 PHT — Add PLAN-FE-01 frontend hardening, optimization & consistency plan
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Docs
+* **Branch / Commit Ref:** `docs/web/fe-hardening-optimization-plan`
+* **Summary:** Added `docs/frontend/PLAN-FE-01.md` turning the client-side audit findings into a 4-track execution plan covering security hardening, bundle/search optimization, consistency fixes, and pre-production release gates. No application code changed.
+* **Files:** `docs/frontend/PLAN-FE-01.md`, `CODEMAP.md`, `LOG.md`
+* **Validation:** `npm run check:pr` passed. Docs-only change; no build or app tests affected.
+* **Scope:** Plan only. Track 4 (strict CSP, fail-closed `apiMode`, retiring prototype screens) is held until backend hosting.
+
 ### 2026-12-31 PHT — Execute PLAN-BE-13 & PLAN-BE-14 in one hybrid pass
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
