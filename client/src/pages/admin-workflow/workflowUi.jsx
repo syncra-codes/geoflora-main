@@ -9,6 +9,7 @@ import dangerIcon from '../../assets/staff/editor-icon-alert-triangle.svg'
 import chevron from '../../assets/staff/editor-icon-chevron-right.svg'
 import citationIcon from '../../assets/staff/editor-icon-link2.svg'
 import { actor, formatDate, historyPath, publishPath, stages } from './workflowState'
+import './workflow.css'
 
 const icons = { success: successIcon, info: infoIcon, warning: warningIcon, danger: dangerIcon }
 

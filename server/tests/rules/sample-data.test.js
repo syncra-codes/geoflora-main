@@ -27,6 +27,7 @@ test('leaves something to look at on every screen, however often it runs', async
   expect(plants).toHaveLength(10)
   expect(plants.every(plant => plant.status === 'published')).toBe(true)
   for (const plant of plants) {
+    expect(plant.completeness).toBe(100)
     expect(plant.cultivation?.planting?.length).toBeGreaterThan(10)
     expect(plant.cultivation?.maintenance?.length).toBeGreaterThan(10)
   }

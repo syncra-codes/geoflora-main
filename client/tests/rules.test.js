@@ -127,3 +127,8 @@ test('staff portal uses GeoFlora favicon and has no Vite dark-mode starter flash
   assert.equal(fs.existsSync(path.join(clientRoot, 'public', 'favicon.svg')), false)
   assert.doesNotMatch(indexCss, /prefers-color-scheme:\s*dark|#16171d|#aa3bff/)
 })
+
+test('workflowUi imports workflow.css so lazy routes stay styled on direct refresh', () => {
+  const workflowUi = fs.readFileSync(path.join(srcRoot, 'pages', 'admin-workflow', 'workflowUi.jsx'), 'utf8')
+  assert.match(workflowUi, /import\s+['"]\.\/workflow\.css['"]/)
+})

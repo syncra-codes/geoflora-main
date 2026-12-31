@@ -9,6 +9,7 @@ import { NameIssue, Notification, Plant, Record, Sighting, Source, User } from '
 import { submitRequest } from '../services/credential.service.js'
 import { createMailer } from '../services/email.service.js'
 import { saveImage } from '../services/media.service.js'
+import { catalogReadiness } from '../services/readiness.js'
 import { publishRelease } from '../services/release.service.js'
 
 const DAY = 24 * 60 * 60_000
@@ -312,7 +313,7 @@ async function makePlants(sources) {
       sourceLinks: links(['basic', 'overview', 'care', 'uses']),
       status: 'approved',
     },
-  ])
+  ].map(entry => ({ ...entry, completeness: catalogReadiness(entry, sources).completeness })))
   return Object.fromEntries(plants.map(plant => [plant.slug, plant]))
 }
 
