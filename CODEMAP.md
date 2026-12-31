@@ -73,7 +73,8 @@ geoflora-web-backend/
 │   │   └── PLAN-BE-01..15.md # Modular backend plans (foundation, models, auth, workflow, releases, portal, mobile, imports, media/email, testing, frontend integration, automated checks, missing actions, hybrid cleanup, automated verification & E2E)
 │   └── frontend/
 │       ├── PLAN-F-00.md
-│       └── PLAN-FE-01.md   # Client-side security hardening, optimization & consistency plan
+│       ├── PLAN-FE-01.md   # Client-side security hardening, optimization & consistency plan
+│       └── PLAN-FE-02.md   # Client-side UI consistency, design tokens, breakpoints & dynamic content plan
 │
 ├── CODEMAP.md              # This file — codebase structure index
 ├── GUIDE.md                # Developer guide and PR workflow quick reference
