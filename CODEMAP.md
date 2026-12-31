@@ -62,6 +62,7 @@ geoflora-web-backend/
 │   └── package.json        # Server dependencies
 │
 ├── docs/                   # Planning documents & screenshots
+│   ├── LOCAL-SAMPLE-DATA.md # Reference of all sample data seeded into the local MongoDB database
 │   ├── OPEN-ITEMS-KYLE.md  # Decisions, actions and gaps waiting on Kyle
 │   ├── backend/
 │   │   ├── PLAN-B-00.md    # Legacy empty placeholder (retained)
