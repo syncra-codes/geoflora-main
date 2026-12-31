@@ -59,6 +59,15 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-31 PHT — Plan the two missing actions (BE-13)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Documentation
+* **Branch / Commit Ref:** `docs/backend/missing-actions-plan`
+* **Summary:** Plan for marking a source as checked and for applying a Verifier's name decision. No code. The index row for PLAN-BE-12 now says what was merged.
+* **Files:** `docs/backend/PLAN-BE-13.md`, `docs/backend/PLAN-BE-00.md`, `CODEMAP.md`, `LOG.md`
+* **Validation:** Server routes, models and screens named in the plan were read.
+
 ### 2026-12-24 PHT — Coverage floor, missing-test warning and dependency audit (BE-12 C5–C7)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
