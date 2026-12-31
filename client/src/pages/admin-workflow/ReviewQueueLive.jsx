@@ -4,7 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import StaffShell from '../../components/StaffShell'
 import { Badge, Breadcrumb, PageTitle } from './workflowUi'
 import SightingList from './SightingList'
-import { reviews, triage } from '../../services/index.js'
+import NameListLive from './NameListLive'
+import { names, reviews, triage } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { STATUS } from '../../services/plants.service.js'
 import { useLoad } from '../../utils/useLoad.js'
@@ -29,6 +30,7 @@ const views = {
   catalog: ['Catalog', 'Check catalog entries before they go to a Verifier.'],
   gis: ['GIS', 'Named-location records waiting on a review step.'],
   sightings: ['Sightings', 'Photos sent from the app, to be sorted before a Verifier sees them.'],
+  names: ['Names', 'Verifier decisions on unknown plant names, waiting to be applied to a catalog entry.'],
 }
 
 // What waits on the Admin in each tab.
@@ -37,14 +39,15 @@ const loadCounts = async () => {
     reviews.queue({ view: 'catalog', sort: 'oldest', page: 1 }),
     reviews.queue({ view: 'gis', sort: 'oldest', page: 1 }),
     triage.list({ status: 'submitted', page: 1 }),
+    names.list({ applied: false, page: 1 }),
   ])
-  return { catalog: lists[0].total, gis: lists[1].total, sightings: lists[2].total }
+  return { catalog: lists[0].total, gis: lists[1].total, sightings: lists[2].total, names: lists[3].total }
 }
 
 export default function ReviewQueueLive() {
   const [params, setParams] = useSearchParams()
   const view = Object.hasOwn(views, params.get('view')) ? params.get('view') : 'catalog'
-  const counts = useLoad(loadCounts).data
+  const { data: counts, reload: reloadCounts } = useLoad(loadCounts)
 
   return (
     <StaffShell area="Review Queue">
@@ -55,7 +58,9 @@ export default function ReviewQueueLive() {
         {Object.entries(views).map(([key, [label]]) => <button key={key} type="button" aria-pressed={view === key}
           onClick={() => setParams(key === 'catalog' ? {} : { view: key })}>{label}{counts ? ` (${counts[key]})` : ''}</button>)}
       </div>
-      {view === 'sightings' ? <SightingList /> : <EntryList key={view} view={view} />}
+      {view === 'sightings' ? <SightingList />
+        : view === 'names' ? <NameListLive onChanged={reloadCounts} />
+          : <EntryList key={view} view={view} />}
     </StaffShell>
   )
 }

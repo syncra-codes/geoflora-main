@@ -145,3 +145,15 @@ export async function setPlantImage(actor, id, buffer, credit) {
   await Promise.all(old.map(discard))
   return getPlant(id)
 }
+
+export async function removePlantImage(actor, id) {
+  const plant = await findOr404(Plant, id)
+  assertUnlocked(plant)
+  const old = [plant.imageFileId, plant.thumbFileId]
+  await saveEdit('plant', plant, actor, target => target.set({
+    imageFileId: undefined, thumbFileId: undefined, imageCredit: undefined, imageLicense: undefined,
+  }))
+  await audit(actor, 'image_remove', 'plant', plant._id, `${labels.plant(plant)}: picture removed`)
+  await Promise.all(old.map(discard))
+  return getPlant(id)
+}

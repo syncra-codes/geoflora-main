@@ -48,7 +48,7 @@ export default function GisReview() {
         <div><strong>Observation year / confidence</strong><p>2024 · Source-backed named locality · illustrative</p></div>
         <div className="workflow-inset"><strong>Source citation</strong><p>GBIF dataset example · Source record and locality wording must be checked before handoff. Evidence shown here is illustrative.</p></div>
         <div><strong>Possible duplicate</strong><p>Compare with existing approved named-location records before sending for verification.</p></div>
-        <div className="workflow-inset"><strong>Distribution privacy</strong><p>No precise GPS coordinates are stored or displayed. Approved records contribute to province-level shading.</p></div>
+        <div className="workflow-inset"><strong>Distribution privacy</strong><p>Exact coordinates are stored and published with approved records. Uploader identity stays hidden.</p></div>
         <p>Published only through an approved release. Verifier approval does not publish this record.</p>
       </section>
       <Panel title={pending ? 'Before you send' : 'Review status'}>

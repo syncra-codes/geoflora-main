@@ -90,7 +90,8 @@ export default function VerifierNamesLive() {
           <div><strong>{name.datasetRow ? `${name.datasetRow} · ` : ''}{name.label}</strong>
             <p className="staff-caption">{name.question}</p>
             {name.decision && <p className="staff-caption">{[labelOf(name.decision.option), name.decision.correctedName,
-              name.decision.reason, name.decision.reviewerName, when(name.decision.at)].filter(Boolean).join(' · ')}</p>}</div>
+              name.decision.reason, name.decision.reviewerName, when(name.decision.at)].filter(Boolean).join(' · ')}</p>}
+            {name.applied && <p className="staff-caption">Applied to <strong>{name.applied.plantName}</strong></p>}</div>
           <div className="staff-inline"><Badge tone={name.status === 'decided' ? 'success' : 'neutral'}>{name.status === 'decided' ? 'Decided' : 'Open'}</Badge>
             {name.status === 'open' && !readOnly && <button type="button" className="staff-button"
               aria-label={`Decide on ${name.label}`} onClick={() => setOpen(name)}>Decide</button>}</div>

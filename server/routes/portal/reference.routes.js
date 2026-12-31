@@ -4,11 +4,11 @@ import { z } from 'zod'
 import { handle } from '../../middleware/error.middleware.js'
 import { validate, validateQuery } from '../../middleware/validate.middleware.js'
 import { WORKFLOW_STATUSES } from '../../models/shared.js'
-import { decideName, listNames } from '../../services/name.service.js'
+import { applyName, decideName, listAdminNames, listNames } from '../../services/name.service.js'
 import { getPlant, listPlants } from '../../services/plant.service.js'
 import { listRecords } from '../../services/record.service.js'
 import { listSources, sourceUsage } from '../../services/source.service.js'
-import { paging, short } from './fields.js'
+import { flag, objectId, paging, short } from './fields.js'
 
 const search = { q: short.optional(), ...paging }
 const plants = z.strictObject({ status: z.enum(WORKFLOW_STATUSES).optional(), ...search })
@@ -53,6 +53,25 @@ export function nameRoutes() {
   }))
   router.post('/:id/decision', validate(decision), handle(async (req, res) => {
     res.json(await decideName(req.auth.user, req.params.id, req.body))
+  }))
+
+  return router
+}
+
+const adminNames = z.strictObject({ applied: flag.optional(), ...paging })
+const apply = z.strictObject({
+  plantId: objectId,
+  listAsLocalName: z.boolean().default(false),
+})
+
+export function adminNameRoutes() {
+  const router = Router()
+
+  router.get('/', validateQuery(adminNames), handle(async (req, res) => {
+    res.json(await listAdminNames(req.filters))
+  }))
+  router.post('/:id/apply', validate(apply), handle(async (req, res) => {
+    res.json(await applyName(req.auth.user, req.params.id, req.body))
   }))
 
   return router

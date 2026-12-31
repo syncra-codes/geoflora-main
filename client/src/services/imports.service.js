@@ -5,6 +5,10 @@ export function createImports(api) {
   const post = (path, body) => api.request(`${PATH}/${path}`, { method: 'POST', body })
 
   return {
+    async list(page = 1) {
+      const { data, meta } = await api.request(`${PATH}?page=${page}&limit=10`)
+      return { rows: data, total: meta.total }
+    },
     upload(file) {
       const form = new FormData()
       form.append('file', file)
