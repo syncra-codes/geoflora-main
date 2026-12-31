@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-31 PHT — Execute PLAN-BE-13 & PLAN-BE-14 in one hybrid pass
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/all/missing-actions-and-cleanup`
+* **Summary:** Built both `PLAN-BE-13` (Mark source checked, Apply Verifier name decisions) and `PLAN-BE-14` (updated M3 coordinate wording, removed 4 unused legacy scaffolds, added plant editor `scientificSynonyms`/remove image/post comment, recent imports list, and activity log `actorId` filter) in a single test-first pass.
+* **Files:** `server/models/NameIssue.js`, `server/services/{name,plant,import}.service.js`, `server/routes/portal/{index,reference,plants,imports}.routes.js`, `server/tests/smoke/{portal-names-apply,portal-catalog,portal-imports}.test.js`, `server/tests/rules/client-contract.test.js`, `client/src/services/{index,sources,names,plants,imports}.service.js`, `client/src/pages/{sources/SourcesLibraryLive,admin-workflow/ReviewQueueLive,admin-workflow/NameListLive,admin-workflow/ImportLive,admin-workflow/GisReview,plant-editor/PlantEditorLive,verifier/VerifierNamesLive,verifier/VerifierWorkflow,accounts/AccountsLive}.jsx`, `client/src/{components,pages}/index.js` (removed unused `AppShell`, `AdminPanel`, `MapView`, `VerificationQueue`), `client/tests/{names,sources,plants,imports,accounts}.test.js`, `CODEMAP.md`, `LOG.md`, `docs/OPEN-ITEMS-KYLE.md`, `docs/backend/FRONTEND-GAPS.md`
+* **Validation:** Test-first run failed (11 new assertions) before implementation, then passed (105 tests across the 3 smoke suites). Full `npm run check:backend` (ESLint + Jest + coverage floor), client tests, client & public-site lint, public-site typecheck, `build:web`, `check:web`, and `check:pr` run before PR.
+* **Scope:** Manual browser walkthrough via `npm run local` not yet executed in this session. Home page `M4` (`"40 species"`) stays out pending `P3`.
+
 ### 2026-12-24 PHT — Coverage floor, missing-test warning and dependency audit (BE-12 C5–C7)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

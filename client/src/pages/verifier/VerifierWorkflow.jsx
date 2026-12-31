@@ -208,7 +208,7 @@ function Record({ state, setState, openDialog }) {
     <div className="verifier-record-layout"><Panel title="Location evidence">
       <Field label="Plant">{row.name.split(' · ')[0]} · Illustrative record</Field><Field label="Province / named place">{id === 'rizal' ? 'Rizal · Brgy. Sample A · Luzon' : `${row.name.split(' · ')[1]} · Sample place · Luzon`}</Field>
       <Field label="Source type / year">{id === 'rizal' ? 'GBIF · 2023' : id === 'laguna' ? 'iNaturalist · 2022' : 'Sample locality record'}</Field><Field label="Confidence">{id === 'rizal' ? 'Medium' : 'Illustrative'} · Publication remains pending Admin</Field>
-      <p>No precise coordinates are stored. Province shading uses approved named records.</p>
+      <p>Exact coordinates are stored and published with approved records. Uploader identity stays hidden.</p>
       <SourceButton onClick={() => openDialog({ type: 'source', kind: 'record', id })} />
       <button className="staff-button" type="button" onClick={() => openDialog({ type: 'source', kind: 'record', id })}>Compare linked source</button></Panel>
       <div className="verifier-record-actions"><Checks locked={!!decision} values={checks} labels={recordChecks} onToggle={toggle} />
