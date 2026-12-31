@@ -37,7 +37,7 @@ function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <RequireAccess>
-      <Suspense fallback={<p role="status">Loading…</p>}>
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Navigate to="/admin" replace />} />
         <Route path="/catalog" element={apiMode ? <CatalogLive /> : <Catalog />} />

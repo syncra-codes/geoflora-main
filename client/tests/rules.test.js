@@ -118,3 +118,12 @@ test('service files encode dynamic path parameters and avoid browser storage', (
   }
   assert.deepEqual(problems, [], problems.join('\n'))
 })
+
+test('staff portal uses GeoFlora favicon and has no Vite dark-mode starter flash', () => {
+  const indexHtml = fs.readFileSync(path.join(clientRoot, 'index.html'), 'utf8')
+  const indexCss = fs.readFileSync(path.join(srcRoot, 'index.css'), 'utf8')
+  assert.match(indexHtml, /href="\/favicon\.png"/)
+  assert.equal(fs.existsSync(path.join(clientRoot, 'public', 'favicon.png')), true)
+  assert.equal(fs.existsSync(path.join(clientRoot, 'public', 'favicon.svg')), false)
+  assert.doesNotMatch(indexCss, /prefers-color-scheme:\s*dark|#16171d|#aa3bff/)
+})
