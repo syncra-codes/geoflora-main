@@ -23,8 +23,13 @@ test('leaves something to look at on every screen, however often it runs', async
   expect(await ReleaseItem.countDocuments({ releaseId: release._id, itemType: 'plant' })).toBe(2)
   expect(await ReleaseItem.countDocuments({ releaseId: release._id, itemType: 'record' })).toBe(4)
 
-  const statuses = (await Plant.find()).map(plant => plant.status).sort()
+  const plants = await Plant.find()
+  const statuses = plants.map(plant => plant.status).sort()
   expect(statuses).toEqual(['approved', 'draft', 'draft', 'in_verifier_review', 'published', 'published'])
+  for (const plant of plants) {
+    expect(plant.cultivation?.planting?.length).toBeGreaterThan(10)
+    expect(plant.cultivation?.maintenance?.length).toBeGreaterThan(10)
+  }
   expect(await Record.countDocuments({ status: 'in_admin_review' })).toBe(1)
   expect(await Record.countDocuments({ status: 'in_verifier_review' })).toBe(1)
   expect(await Sighting.countDocuments()).toBe(3)

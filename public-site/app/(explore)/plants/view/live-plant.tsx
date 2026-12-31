@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { apiMode, media, plantName, safeHref, type PlantDetail } from "../../../public-api";
+import { apiMode, careItems, media, plantName, safeHref, type PlantDetail } from "../../../public-api";
 import { usePublic } from "../../../use-public";
 import { MiniMap } from "../mini-map";
 
@@ -26,9 +26,9 @@ function Profile({ slug }: { slug: string }) {
     ["Family", plant.family], ["Local names", join(plant.localNames)], ["Also known as", join(plant.scientificSynonyms)],
     ["Parts used", join(plant.partsUsed)], ["Habitat", plant.habitat], ["Season", plant.season],
   ].filter(([, value]) => value);
+  const care = careItems(plant.cultivation);
   const sections = [
     ["Description", plant.description],
-    ["Growing it", Object.entries(plant.cultivation ?? {}).map(([name, value]) => `${name}: ${value}`).join(" · ")],
     ["Reported traditional uses", plant.reportedUses], ["Preparation", plant.preparationNotes], ["Cautions", plant.cautions],
   ].filter(([, value]) => value);
 
@@ -52,6 +52,10 @@ function Profile({ slug }: { slug: string }) {
     <section className="explore-records">
       {facts.length > 0 && <ul>{facts.map(([label, value]) => <li key={label}><h3>{label}</h3><p>{value}</p></li>)}</ul>}
       {sections.map(([title, body]) => <div key={title}><h2>{title}</h2><p>{body}</p></div>)}
+      {care.length > 0 && <div>
+        <h2>How to plant &amp; care for it</h2>
+        <ul>{care.map((item) => <li key={item.key}><h3>{item.label}</h3><p>{item.value}</p></li>)}</ul>
+      </div>}
       <h2>Where it is recorded</h2>
       <MiniMap plant={plant.slug} name={plantName(plant)} />
       <h2>Sources</h2>

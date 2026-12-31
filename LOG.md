@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-31 PHT — Use live plant data on public pages and add planting & care guides
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/all/real-public-data-and-plant-care`
+* **Summary:** Added structured `careItems()` rendering for **"How to plant & care for it"** (`planting`, `light`, `water`, `soil`, `maintenance`, `pests`, `harvest`, `leaves`, `fruit`) on public plant profiles, wired `CatalogPreview` to live `/api/public/plants?limit=6` data when `apiMode` is active, and replaced placeholder text in `server/scripts/sample-data.js` with real Philippine medicinal plant profiles, sources, and full planting/care guides.
+* **Files:** `public-site/app/public-api.ts`, `public-site/app/(explore)/plants/view/live-plant.tsx`, `public-site/app/catalog-preview.tsx`, `public-site/tests/public-api.test.mjs`, `server/scripts/sample-data.js`, `server/tests/rules/sample-data.test.js`, `LOG.md`.
+* **Validation:** `npm run check:web:all`, `npm run lint --prefix server`, `server/tests/rules/sample-data.test.js`, and `npm run check:pr` run under Node 22.
+* **Scope:** Analyst manual audit & changes PR. `talumpunay` remains marked toxic with no preparation notes.
+
 ### 2026-12-31 PHT — Execute PLAN-BE-15 zero-skip verification, optimization gates & E2E smoke
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

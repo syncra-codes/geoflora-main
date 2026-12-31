@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { getPublic, safeHref } from '../app/public-api.ts'
+import { careItems, getPublic, safeHref } from '../app/public-api.ts'
 
 test('safeHref permits only http and https URLs', () => {
   assert.equal(safeHref('https://example.com/source'), 'https://example.com/source')
@@ -23,4 +23,18 @@ test('getPublic parses structured error envelope with status fallback', async ()
   } finally {
     globalThis.fetch = realFetch
   }
+})
+
+test('careItems returns ordered non-empty planting and care fields', () => {
+  assert.deepEqual(careItems(undefined), [])
+  assert.deepEqual(careItems({
+    maintenance: 'Prune after flowering.',
+    planting: '  Use stem cuttings.  ',
+    water: '   ',
+    harvest: 'Pick mature leaves.',
+  }), [
+    { key: 'planting', label: 'How to plant', value: 'Use stem cuttings.' },
+    { key: 'maintenance', label: 'Care & maintenance', value: 'Prune after flowering.' },
+    { key: 'harvest', label: 'Harvesting', value: 'Pick mature leaves.' },
+  ])
 })

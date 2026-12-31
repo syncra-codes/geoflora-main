@@ -20,6 +20,25 @@ export const plantName = (plant: PlantCard) =>
   plant.tagalogName || plant.englishName || plant.scientificName || "Unnamed plant";
 export const media = (url: string) => `${apiBase}${url}`;
 
+export const CARE_LABELS: ReadonlyArray<readonly [string, string]> = [
+  ["planting", "How to plant"],
+  ["light", "Sunlight"],
+  ["water", "Watering"],
+  ["soil", "Soil"],
+  ["maintenance", "Care & maintenance"],
+  ["pests", "Pests & diseases"],
+  ["harvest", "Harvesting"],
+  ["leaves", "Leaves"],
+  ["fruit", "Fruit"],
+];
+
+export function careItems(cultivation?: Record<string, string>) {
+  if (!cultivation) return [];
+  return CARE_LABELS
+    .map(([key, label]) => ({ key, label, value: (cultivation[key] ?? "").trim() }))
+    .filter((item) => item.value !== "");
+}
+
 export function safeHref(url?: string): string | null {
   if (typeof url !== "string") return null;
   const value = url.trim();
