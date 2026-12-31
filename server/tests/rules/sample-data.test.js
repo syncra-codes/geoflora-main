@@ -20,16 +20,19 @@ test('leaves something to look at on every screen, however often it runs', async
   expect(await Province.countDocuments()).toBe(39)
   const release = await Release.findOne({ isLive: true })
   expect(release.version).toBe('1.0.0')
-  expect(await ReleaseItem.countDocuments({ releaseId: release._id, itemType: 'plant' })).toBe(2)
-  expect(await ReleaseItem.countDocuments({ releaseId: release._id, itemType: 'record' })).toBe(4)
+  expect(await ReleaseItem.countDocuments({ releaseId: release._id, itemType: 'plant' })).toBe(10)
+  expect(await ReleaseItem.countDocuments({ releaseId: release._id, itemType: 'record' })).toBe(10)
 
   const plants = await Plant.find()
-  const statuses = plants.map(plant => plant.status).sort()
-  expect(statuses).toEqual(['approved', 'draft', 'draft', 'in_verifier_review', 'published', 'published'])
+  expect(plants).toHaveLength(10)
+  expect(plants.every(plant => plant.status === 'published')).toBe(true)
   for (const plant of plants) {
     expect(plant.cultivation?.planting?.length).toBeGreaterThan(10)
     expect(plant.cultivation?.maintenance?.length).toBeGreaterThan(10)
   }
+  const records = await Record.find()
+  expect(records).toHaveLength(13)
+  expect(records.every(record => record.verificationFlag === 'unverified')).toBe(true)
   expect(await Record.countDocuments({ status: 'in_admin_review' })).toBe(1)
   expect(await Record.countDocuments({ status: 'in_verifier_review' })).toBe(1)
   expect(await Sighting.countDocuments()).toBe(3)
@@ -38,7 +41,7 @@ test('leaves something to look at on every screen, however often it runs', async
 
   const admin = await User.findOne({ email: 'admin@geoflora.test' })
   const { changes, checks } = await pendingChanges(admin)
-  expect(changes.map(change => change.type).sort()).toEqual(['plant', 'record'])
+  expect(changes.map(change => change.type)).toEqual(['record'])
   expect(checks.every(check => check.passed)).toBe(true)
 })
 

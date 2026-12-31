@@ -67,40 +67,48 @@ Seeded idempotently from `server/data/luzon-provinces.geojson` (Natural Earth pu
 | PITAHC Philippine Medicinal Plants Directory | Department of Health — PITAHC | 2023 | Book | `https://pitahc.gov.ph/herbs-directory/` |
 | Philippine Medicinal Plants — StuartXchange | Godofredo U. Stuart Jr., M.D. | 2024 | Other | `https://www.stuartxchange.org/` |
 
-All seeded plant entries cite these two sources on `basic`, `overview`, `care`, and `uses` (or `safety` for `talumpunay`) with locator `Directory entry`.
+All seeded plant entries cite these two sources on `basic`, `overview`, `care`, and `uses` with locator `Directory entry`.
 
 ---
 
 ## 5. Plants (`plants`)
 
-Every seeded plant includes real reference text (`summary`, `description`, `habitat`, `season`, `reportedUses`, `cautions`, and `preparationNotes` for non-toxic plants) plus a full `cultivation` planting and care guide covering: `planting`, `light`, `water`, `soil`, `maintenance`, `pests`, and `harvest`.
+All **10 official DOH-PITAHC medicinal plants** are seeded and published in `v1.0.0`. Every plant includes researched reference text (`summary`, `description`, `habitat`, `season`, `reportedUses`, `preparationNotes`, and `cautions`) plus a full `cultivation` planting and care guide covering: `planting`, `light`, `water`, `soil`, `maintenance`, `pests`, and `harvest`.
 
-| Slug | Tagalog Name | English Name | Scientific Name | Family | Parts Used | Status | Toxic | Photo | Published in `v1.0.0` | Summary |
-| --- | --- | --- | --- | --- | --- | --- | :---: | :---: | :---: | --- |
-| `alibhon` | Alibhon | Blumea | *Blumea lacera* | Asteraceae | `Leaf`, `Root` | `approved` | No | Yes (generated PNG) | Yes | Aromatic annual herb common in open fields and roadsides across Luzon. |
-| `talumpunay` | Talumpunay | Thorn apple | *Datura metel* | Solanaceae | `Leaf`, `Flower` | `approved` | **Yes** (`Leaf`, `Stem`, `Flower`, `Fruit`, `Seed`, `Root`) | No | Yes | Toxic shrubby herb with large trumpet-shaped flowers and spiny seed capsules. |
-| `yerba-buena` | Yerba buena | Mint | *Clinopodium douglasii* | Lamiaceae | `Leaf` | `approved` | No | No | No (ready to publish) | Creeping aromatic mint traditionally used in the Philippines for body aches and discomfort. |
-| `tawa-tawa` | Tawa-tawa | Asthma plant | *Euphorbia hirta* | Euphorbiaceae | `Whole plant`, `Leaf` | `in_verifier_review` | No | No | No | Low branching herb with milky sap common along walkways and open gardens. |
-| `lagundi` | Lagundi | Five-leaved chaste tree | *Vitex negundo* | Lamiaceae | `Leaf` | `draft` | No | No | No | DOH-recognized shrub with five-leaflet aromatic foliage widely used for cough. |
-| `sambong` | Sambong | Ngai camphor | *Blumea balsamifera* | Asteraceae | `Leaf` | `draft` | No | No | No | Tall camphor-scented shrub recognized by DOH-PITAHC for its diuretic uses. |
-
-- **Toxic warning on `talumpunay`:** `"All parts of Talumpunay are severely poisonous and can cause delirium, rapid heartbeat, seizures, or death if ingested."` No `preparationNotes` are stored for `talumpunay`.
+| Slug | Tagalog Name | English Name | Scientific Name | Family | Parts Used | Status | Photo | Published in `v1.0.0` | Summary |
+| --- | --- | --- | --- | --- | --- | --- | :---: | :---: | --- |
+| `akapulko` | Akapulko | Ringworm bush | *Senna alata* | Fabaceae | `Leaf` | `published` | Yes (generated PNG) | Yes | Coarse flowering shrub with bright yellow candle-like spikes traditionally used as a topical antifungal. |
+| `ampalaya` | Ampalaya | Bitter gourd | *Momordica charantia* | Cucurbitaceae | `Leaf`, `Fruit` | `published` | No | Yes | Climbing vine with warty bitter fruits and lobed leaves studied as an adjunct for blood sugar support. |
+| `bawang` | Bawang | Garlic | *Allium sativum* | Amaryllidaceae | `Root`, `Whole plant` | `published` | No | Yes | Pungent bulbous herb widely cultivated for culinary use and studied for cholesterol and blood pressure support. |
+| `bayabas` | Bayabas | Guava | *Psidium guajava* | Myrtaceae | `Leaf`, `Bark`, `Fruit` | `published` | No | Yes | Hardy tropical fruit tree whose aromatic leaves are endorsed as an antiseptic wash and oral rinse. |
+| `lagundi` | Lagundi | Five-leaved chaste tree | *Vitex negundo* | Lamiaceae | `Leaf`, `Flower` | `published` | No | Yes | DOH-recognized shrub with five-leaflet aromatic foliage widely used for cough, asthma, and fever relief. |
+| `niyog-niyogan` | Niyog-niyogan | Rangoon creeper | *Quisqualis indica* | Combretaceae | `Seed` | `published` | No | Yes | Woody climbing vine with fragrant color-changing flowers whose dried mature seeds expel intestinal worms. |
+| `sambong` | Sambong | Ngai camphor | *Blumea balsamifera* | Asteraceae | `Leaf` | `published` | No | Yes | Tall camphor-scented shrub recognized by DOH-PITAHC as a diuretic and aid against urinary stones. |
+| `tsaang-gubat` | Tsaang Gubat | Wild tea | *Carmona retusa* | Boraginaceae | `Leaf` | `published` | No | Yes | Dense small-leafed shrub used as an herbal tea for stomachaches, diarrhea, and fluoride-rich oral care. |
+| `ulasimang-bato` | Ulasimang Bato | Silver bush | *Peperomia pellucida* | Piperaceae | `Whole plant`, `Leaf`, `Stem` | `published` | No | Yes | Succulent translucent herb common in damp shaded yards, endorsed to help lower uric acid in gout. |
+| `yerba-buena` | Yerba Buena | Philippine mint | *Clinopodium douglasii* | Lamiaceae | `Leaf`, `Stem` | `published` | No | Yes | Creeping aromatic mint traditionally used as an analgesic for body aches, headaches, and toothaches. |
 
 ---
 
 ## 6. Distribution Records (`records`)
 
-All sample records use `sourceType: "Manual"`, `sourceLabel: "Sample field visit"`, `sourceId: PITAHC Philippine Medicinal Plants Directory`, and exact GeoJSON `Point` coordinates (`[longitude, latitude]`).
+All 13 sample records use `sourceType: "Manual"`, `sourceLabel: "Sample field visit"`, `sourceId: PITAHC Philippine Medicinal Plants Directory`, `verificationFlag: "unverified"`, and exact GeoJSON `Point` coordinates (`[longitude, latitude]`).
 
-| Plant Slug | Municipality | Coordinates (`lat, lng`) | GeoJSON `[lng, lat]` | Year | Confidence | Status | Published in `v1.0.0` |
-| --- | --- | :---: | :---: | :---: | :---: | --- | :---: |
-| `alibhon` | Samal | `14.77, 120.54` | `[120.54, 14.77]` | 2024 | `high` | `approved` | Yes |
-| `alibhon` | Los Baños | `14.17, 121.24` | `[121.24, 14.17]` | 2023 | `high` | `approved` | Yes |
-| `alibhon` | La Trinidad | `16.45, 120.59` | `[120.59, 16.45]` | 2024 | `high` | `approved` | Yes |
-| `talumpunay` | Camiling | `15.69, 120.41` | `[120.41, 15.69]` | 2024 | `high` | `approved` | Yes |
-| `yerba-buena` | Tanay | `14.50, 121.29` | `[121.29, 14.5]` | 2024 | `high` | `approved` | No (ready to publish) |
-| `lagundi` | Orani | `14.72, 120.45` | `[120.45, 14.72]` | 2024 | `high` | `in_admin_review` | No |
-| `lagundi` | Balanga | `14.68, 120.54` | `[120.54, 14.68]` | 2024 | `medium` | `in_verifier_review` | No |
+| Plant Slug | Municipality | Coordinates (`lat, lng`) | GeoJSON `[lng, lat]` | Year | Confidence | Verification | Status | Published in `v1.0.0` |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | --- | :---: |
+| `akapulko` | Samal | `14.77, 120.54` | `[120.54, 14.77]` | 2024 | `high` | `unverified` | `published` | Yes |
+| `ampalaya` | Los Baños | `14.17, 121.24` | `[121.24, 14.17]` | 2023 | `high` | `unverified` | `published` | Yes |
+| `bawang` | La Trinidad | `16.45, 120.59` | `[120.59, 16.45]` | 2024 | `high` | `unverified` | `published` | Yes |
+| `bayabas` | Camiling | `15.69, 120.41` | `[120.41, 15.69]` | 2024 | `high` | `unverified` | `published` | Yes |
+| `lagundi` | Tanay | `14.50, 121.29` | `[121.29, 14.5]` | 2024 | `high` | `unverified` | `published` | Yes |
+| `niyog-niyogan` | Orani | `14.72, 120.45` | `[120.45, 14.72]` | 2024 | `high` | `unverified` | `published` | Yes |
+| `sambong` | Balanga | `14.68, 120.54` | `[120.54, 14.68]` | 2024 | `high` | `unverified` | `published` | Yes |
+| `tsaang-gubat` | Tagaytay | `14.11, 120.96` | `[120.96, 14.11]` | 2024 | `high` | `unverified` | `published` | Yes |
+| `ulasimang-bato` | San Fernando | `15.03, 120.69` | `[120.69, 15.03]` | 2024 | `high` | `unverified` | `published` | Yes |
+| `yerba-buena` | Lucena | `13.94, 121.62` | `[121.62, 13.94]` | 2024 | `high` | `unverified` | `published` | Yes |
+| `yerba-buena` | Tanay | `14.50, 121.29` | `[121.29, 14.5]` | 2024 | `high` | `unverified` | `approved` | No (ready to publish) |
+| `lagundi` | Orani | `14.72, 120.45` | `[120.45, 14.72]` | 2024 | `high` | `unverified` | `in_admin_review` | No |
+| `lagundi` | Balanga | `14.68, 120.54` | `[120.54, 14.68]` | 2024 | `medium` | `unverified` | `in_verifier_review` | No |
 
 ---
 
@@ -108,7 +116,7 @@ All sample records use `sourceType: "Manual"`, `sourceLabel: "Sample field visit
 
 | Version | Changelog | Published By | Included Items |
 | --- | --- | --- | --- |
-| `1.0.0` | `Initial local release with real plant profiles and planting/care guides.` | `admin@geoflora.test` | Plants: `alibhon`, `talumpunay` · Records: Samal, Los Baños, La Trinidad (`alibhon`), Camiling (`talumpunay`) |
+| `1.0.0` | `Initial local release with the 10 DOH-PITAHC medicinal plants, care guides, and unverified distribution records.` | `admin@geoflora.test` | Plants: all 10 DOH-PITAHC plants · Records: 10 `unverified` Luzon records (1 per plant) |
 
 ---
 
@@ -134,7 +142,7 @@ Each sighting includes a generated placeholder `SAMPLE PHOTO` PNG, `dateSeen` se
 ### Notifications (`notifications`)
 | Type | Recipient | Subject | Status | Attempts | Last Error |
 | --- | --- | --- | --- | :---: | --- |
-| `review_waiting` | `verifier@geoflora.test` | `Waiting for your review: Tawa-tawa` | `failed` | `1` | `Sample failure: no mail server` |
+| `review_waiting` | `verifier@geoflora.test` | `Waiting for your review: Lagundi (Balanga)` | `failed` | `1` | `Sample failure: no mail server` |
 
 ### Credential Change Requests (`credentialrequests`)
 | User | Requested Profession | Reason | Attachment | Status |
@@ -149,8 +157,8 @@ To test **GIS → Excel bulk import**, upload [sample-import.csv](backend/sample
 
 ```csv
 Plant,Latitude,Longitude,Province,Municipality,Source type,Source,Year,Confidence
-Alibhon,14.6802,120.4501,Bataan,Balanga,Excel,Sample spreadsheet,2025,high
-Alibhon,14.6802,120.4501,Bataan,Balanga,Excel,Sample spreadsheet,2025,high
+Akapulko,14.6802,120.4501,Bataan,Balanga,Excel,Sample spreadsheet,2025,high
+Akapulko,14.6802,120.4501,Bataan,Balanga,Excel,Sample spreadsheet,2025,high
 Sample unknown plant,14.6512,120.4702,Bataan,Balanga,Excel,Sample spreadsheet,2025,medium
 Lagundi,14.6712,120.5402,Laguna,Balanga,Excel,Sample spreadsheet,2025,medium
 Lagundi,,,Bataan,Orani,Excel,Sample spreadsheet,2025,low
