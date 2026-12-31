@@ -1,79 +1,103 @@
-# PLAN-FE-02: Full Client-Side UI Consistency, Design-Token Unification, Responsiveness & Dynamic Content Plan
+# PLAN-FE-02: Full Client-Side UI Consistency, Dashboard Redesign, Navigation, Form Guards & Public Polish Plan
 
 > **Status:** Draft for review (no code changes yet)
-> **Scope:** Staff Portal (`client/`) and Public Website (`public-site/`)
+> **Scope:** Staff Portal (`client/`), targeted Verifier-notification endpoint (`server/`), and Public Website (`public-site/`)
 > **Tracking PR:** PR #91 (`feat/all/real-public-data-and-plant-care`)
 > **Target branch:** `dev`
+> **Companion audit:** Local untracked report `docs/audits/VISUAL-UX-AUDIT-2026-12-31_1516-PHT.md`
 
 ---
 
 ## 1. Goal
 
-Standardize typography, button sizes, spacing, colors, and responsive breakpoints across all 20 stylesheets in `client/src/`, remove duplicated global CSS/font imports, and close the remaining hardcoded/placeholder content gaps in `client/` and `public-site/` so every screen is visually consistent, dynamic, and straightforward to maintain across desktop, tablet, and mobile viewports.
+Turn the Staff Portal and Public Website from wireframe-like, inconsistent screens into a clean, cohesive, easy-to-maintain interface — fixing button sizes & placement, font scale, harsh borders, cramped popups, redundant navigation, misleading `Save draft` behavior, crowdsource record visibility, and public-site layout collisions.
 
 ---
 
-## 2. Current Audit Findings
+## 2. Summary of Visual & Code Audit Findings
 
-Automated inspection of `client/src/` and `public-site/app/` found:
-
-| Area | Finding | Impact |
-| --- | --- | --- |
-| **Breakpoints** | **13 different `max-width` breakpoints** across 20 CSS files (`520px`, `620px`, `640px`, `680px`, `700px`, `760px`, `820px`, `960px`, `980px`, `1000px`, `1180px`, `1199px`, `1200px`). | Layouts shift unpredictably between screens as the browser resizes. |
-| **Typography** | **69 hardcoded `font-size` declarations** across 12 CSS files with no shared type-scale tokens. | Headings, labels, captions, and button text vary in size across Admin, Verifier, Super Admin, and Sign-in views. |
-| **Button & Control Sizes** | **44 button rules** across 13 CSS files with mixed heights (`32px`, `40px`, `42px`, `44px`, `48px`), padding, and border-radii. | Buttons and inputs look misaligned side-by-side and feel inconsistent across workflows. |
-| **Colors** | **84 raw hex colors** outside `--staff-*` tokens (including 31 in `staff.css`, 9 in `oversight.css`, 9 in `verifier.css`, 7 in `accounts.css`). | Color updates and contrast tuning require hunting through multiple files. |
-| **Duplicate Global Imports** | `VerifierShell.jsx` and `AdminOversight.jsx` re-import `@fontsource/*` and `staff.css` even though `client/src/main.jsx` loads them globally. | Adds redundant import noise and risks cascade ordering surprises. |
-| **Dynamic Content & UX Gaps** | 1. `client/src/pages/plant-editor/editorParts.jsx:200` (`OverviewFields`) still renders hardcoded `"Plant locations in GIS · Unavailable"` even inside live `PlantEditorLive.jsx`.<br>2. `PlantEditorLive.jsx` has all 9 **"Growing and Care"** inputs (`planting`, `light`, `water`, `soil`, `maintenance`, `pests`, `harvest`, `leaves`, `fruit`) expanded by default, but `ProfilePreview` does not display them yet.<br>3. `public-site/app/(explore)/plants/live-catalog.tsx` + `explore.css`: plant cards without photos sit unevenly beside photo cards (leaving large blank whitespace) and the `Open the distribution map ↗` link sits tightly under the last card.<br>4. `public-site/app/luzon-map.tsx` + `landing-experiences.css`: the `Plant` `<select>` dropdown uses unstyled browser-default appearance and doesn't match the `Choose a province` control below it.<br>5. `public-site/app/(explore)/plants/view/live-plant.tsx` + `explore.css`: headings (`Description`, `Reported traditional uses`, `Preparation`, `Cautions`, `How to plant & care for it`, `Where it is recorded`, `Sources`) collide vertically with body text, and the planting/care section renders as a raw bulleted `<ul>` list instead of a structured grid.<br>6. `public-site/app/hero.tsx` and `public-site/app/landing-features.tsx` still contain static `"Lagundi"` / `"Lagundi and Tawa-tawa"` copy when `apiMode` is active.<br>7. `public-site/app/catalog-preview.tsx`: published plants without uploaded photos render an empty dark-green box instead of a clean botanical placeholder card. | Users see colliding headings, unstyled selects, placeholder copy, or uneven grids even when connected to live MongoDB data. |
+| Category | Key Findings |
+| --- | --- |
+| **CSS Consistency** | **13 different `max-width` breakpoints**, **69 hardcoded `font-size` values**, **44 button rules** (`32px–48px`), and **84 raw hex colors** across 20 CSS files in `client/src/`. Duplicate `@fontsource/*` and `staff.css` imports in `VerifierShell.jsx` and `AdminOversight.jsx`. |
+| **Page Chrome & Buttons** | Giant full-width white rounded breadcrumb card (`Admin > Plant Data`) wastes vertical space; primary CTAs (`Add plant`, `Add source`, `Import for this plant`) sit misaligned under subtitles or below tables; table **`Open`** buttons stretch unnecessarily wide. |
+| **Admin Dashboard** | Harsh `#71695c` borders, uneven `2fr 1fr 1fr` KPI grid, missing `tabular-nums`, raw 5-status text dump (`.dashboard-progress` bar exists in CSS but isn't rendered), cramped activity feed timestamps, and no top-right quick CTA. |
+| **Navigation** | Fixed wide sidebar with no **Collapse / Expand / Auto** toggle, plus redundant `"Back to catalog"` / bottom `"Back to GIS"` buttons where the persistent sidebar already navigates. |
+| **Modals & Forms** | Cramped `SourceDetails` modal with nested bordered box and competing buttons; `Edit source` lacks a checklist to unlink plants (with Verifier notification safeguard); `PlantEditorLive` **`Save draft`** succeeds on an empty/unchanged form (`!dirty`), misleading users; `OverviewFields` still says `"Plant locations in GIS · Unavailable"` in live mode; `ProfilePreview` omits `"Growing and Care"`. |
+| **Tables & Crowdsource** | 2-row filter sprawl on `/catalog` pushes rows down; `GisPlantLive` (`/admin/gis/:plantId`) records table cannot clearly display **crowdsource/sighting submissions** (no origin badge, submitter code, photo thumbnail, or matched pending sightings link). |
+| **Public Site** | `/plants` grid looks uneven when only some plants have photos; `/map` `Plant` `<select>` is unstyled; `/plants/view` headings collide vertically with body copy and care items render as raw `<ul>` bullets; `CatalogPreview` shows an empty box for no-photo plants; static `"Lagundi and Tawa-tawa"` copy remains in `apiMode`. |
 
 ---
 
-## 3. Execution Plan (4 Tracks)
+## 3. Execution Plan (5 Tracks)
 
-### Track 1 — Unified Design Tokens & Control Primitives (`client/src/components/staff.css`)
-1. Add shared CSS custom properties to `.staff` in `client/src/components/staff.css`:
+### Track 1 — Design System, Typography, Buttons & Page Chrome (`client/`)
+1. Add shared design tokens to `.staff` in `client/src/components/staff.css`:
    - **Type scale:** `--staff-text-xs: 12px`, `--staff-text-sm: 14px`, `--staff-text-base: 16px`, `--staff-text-lg: 18px`, `--staff-text-h3: 20px`, `--staff-text-h2: 24px`, `--staff-text-h1: 32px`.
-   - **Spacing scale:** `--staff-space-1: 4px`, `--staff-space-2: 8px`, `--staff-space-3: 12px`, `--staff-space-4: 16px`, `--staff-space-5: 24px`, `--staff-space-6: 32px`.
+   - **Spacing scale (8pt rhythm):** `--staff-space-1: 4px`, `--staff-space-2: 8px`, `--staff-space-3: 12px`, `--staff-space-4: 16px`, `--staff-space-5: 24px`, `--staff-space-6: 32px`.
    - **Radii:** `--staff-radius-sm: 6px`, `--staff-radius-md: 10px`, `--staff-radius-lg: 14px`.
    - **Button/control heights:** `--staff-btn-sm: 36px`, `--staff-btn-md: 42px`, `--staff-btn-lg: 46px`.
-2. Standardize `.staff-button`, `.staff-primary`, `.staff-secondary`, `.staff-ghost`, and `.staff-danger` with consistent padding, height, font size (`--staff-text-sm`), border-radius, and focus rings.
-3. Replace hardcoded `font-size`, button heights, and duplicate raw hex colors in page CSS files with `--staff-*` tokens (`access.css`, `dashboard.css`, `accounts.css`, `oversight.css`, `verifier.css`, `verifierProfile.css`, `workflow.css`, `library.css`, `texts.css`, `editorStates.css`, `listLoading.css`).
+2. Replace heavy wireframe borders (`#71695c` on cards/panels) with subtle hairline borders (`--staff-line`) and unify `.staff-button`, `.staff-primary`, `.staff-secondary`, `.staff-ghost`, and `.staff-danger`.
+3. **Compact inline `Breadcrumb`:** Replace the giant full-width white rounded breadcrumb card in `workflowUi.jsx` with a lightweight inline trail (`Admin › Plant Data`) sitting directly above the page heading.
+4. **Right-aligned `PageTitle` CTAs:** Place primary page actions (`Add plant`, `Add source`, `Import occurrence data`, `Excel bulk import`, `Import for this plant`) consistently on the right side of the `PageTitle` header row (wrapping cleanly below on mobile).
+5. **Compact row `Open` buttons:** Size table `Action` buttons to `width: auto; min-width: 72px; height: var(--staff-btn-sm)` right-aligned inside the `Action` column across `/catalog`, `/admin/gis`, and `/admin/gis/:plantId`.
+6. **Consolidate breakpoints (13 → 3):** Use only `@media (max-width: 1200px)`, `@media (max-width: 960px)`, and `@media (max-width: 640px)` across all `client/src/**/*.css`.
+7. Remove duplicate `@fontsource/*` and `staff.css` imports from `VerifierShell.jsx` and `AdminOversight.jsx`.
 
-### Track 2 — Breakpoint Consolidation & CSS Ownership (`client/src/`)
-1. Consolidate all 13 `max-width` breakpoints down to **3 standard breakpoints**:
-   - **Compact desktop:** `@media (max-width: 1200px)` (absorbs `1180px`, `1199px`, `1200px`)
-   - **Tablet / rail drawer:** `@media (max-width: 960px)` (absorbs `820px`, `960px`, `980px`, `1000px`)
-   - **Mobile:** `@media (max-width: 640px)` (absorbs `520px`, `620px`, `640px`, `680px`, `700px`, `760px`)
-2. Remove duplicate `@fontsource/*` and `staff.css` imports from `client/src/pages/verifier/VerifierShell.jsx` and `client/src/pages/super-admin/AdminOversight.jsx`.
-3. Audit every lazy-loaded route component in `client/src/App.jsx` to verify that every CSS dependency it relies on is imported by that page or its shared UI module (preventing direct-refresh unstyled flashes like the earlier `workflow.css` bug).
+### Track 2 — Admin Dashboard Redesign & Collapsible Navigation (`client/`)
+1. **Admin Dashboard (`DashboardLive.jsx` & `dashboard.css`):**
+   - Welcome header with role eyebrow, concise title, and top-right quick-action CTA (`Add plant` / `Open Review Queue`).
+   - Balanced KPI card row with `font-variant-numeric: tabular-nums` hero numbers, subtle borders, the live segmented `.dashboard-progress` status bar inside **Plant records** (plus clean legend counts instead of a run-on sentence), and bottom-aligned secondary links.
+   - Two-column lower section (`Needs your attention` actionable task rows on the left; `Recent activity` clean timeline list with subtle dividers and neatly aligned timestamps on the right).
+2. **Collapsible Sidebar (`StaffShell.jsx` & `VerifierShell.jsx`):**
+   - Add a sidebar mode toggle supporting **Expanded (`240px`)**, **Collapsed (`68px` icon-only with tooltips)**, and **Auto** (expands on wide desktop, auto-collapses on compact/tablet widths).
+3. **Clean Navigation:**
+   - Remove redundant `"Back to catalog"` links on top-level sidebar pages (such as `Sources Library`) and move bottom-stranded buttons like `Back to GIS` / `Import for this plant` out of the table footer (the inline breadcrumb and `PageTitle` handle both).
 
-### Track 3 — Dynamic Content, Plant Editor & Public-Site Layout Polish (`client/` + `public-site/`)
-1. **`client/src/pages/plant-editor/editorParts.jsx` & `PlantEditorLive.jsx`:**
-   - Replace the hardcoded `"Plant locations in GIS · Unavailable"` chip in `OverviewFields` with a live link to `/admin/gis/${record.id}` showing `${record.recordCount} recorded location(s)` when in `apiMode` and editing a saved plant (keep the unavailable state only for offline preview mode or unsaved new plants).
-   - Add a **"Growing and Care"** summary inside `ProfilePreview` so Admins immediately see `planting` and `maintenance` updates reflected in the preview column as they type.
-2. **Public Catalog (`/plants` — `public-site/app/(explore)/plants/live-catalog.tsx` & `explore.css`):**
-   - Give every plant card a uniform media frame (`aspect-ratio: 4 / 3` or matching card image ratio). When `thumbUrl` is missing, render a clean branded botanical placeholder tile (soft sage/linen surface, subtle leaf mark, consistent alignment) so all cards line up evenly in the 2-column grid instead of leaving awkward blank space beside photo cards.
-   - Add clean vertical spacing between the bottom of the catalog grid and the `Open the distribution map ↗` footer link, and preserve proper top clearance under the floating glass header.
-3. **Luzon Plant Atlas (`/map` — `public-site/app/luzon-map.tsx` & `landing-experiences.css`):**
-   - Style the `Plant` `<select>` filter dropdown cleanly (full width, `min-height: 44px`, consistent padding, warm border, rounded radius, matching font and focus ring) so it matches the `Choose a province` control directly beneath it.
-4. **Public Plant Profile (`/plants/view` — `public-site/app/(explore)/plants/view/live-plant.tsx` & `explore.css`):**
-   - Fix colliding headings and missing vertical rhythm between `Description`, `Reported traditional uses`, `Preparation`, `Cautions`, `How to plant & care for it`, `Where it is recorded`, and `Sources` (clear section spacing, `line-height`, `margin-bottom`, and subtle dividers).
-   - Replace the raw default `<ul><li>` bullet list under **"How to plant & care for it"** with a clean structured 2-column care card/definition grid (`How to plant`, `Sunlight`, `Watering`, `Soil`, `Care & maintenance`, `Pests & diseases`, `Harvesting`) that stacks smoothly on mobile.
-   - Give the `Where it is recorded` mini-map balanced width and breathing room above `Sources`, and handle the no-photo hero state cleanly.
-5. **`public-site/app/catalog-preview.tsx`:**
-   - Render a clean styled botanical placeholder card when a live published plant has no uploaded photo (`imageUrl`/`thumbUrl` missing) instead of an empty dark-green box.
-6. **`public-site/app/landing-features.tsx` & `hero.tsx`:**
-   - Remove hardcoded `"Lagundi and Tawa-tawa"` text in `apiMode` so live public pages reflect database-driven content cleanly.
+### Track 3 — Tables, Modals, Form Safeguards & Crowdsource Support (`client/` + targeted `server/`)
+1. **Single-row Table Toolbar (`/catalog` & list views):**
+   - Consolidate the 2-row filter sprawl into a clean single-row toolbar: Search input + `Filters` toggle popover/drawer + `Sort by` + active filter pills with a single inline `Clear` action.
+2. **Redesigned `SourceDetails` Modal (`SourcesLibraryLive.jsx`):**
+   - Replace the cramped nested bordered box with clean hierarchy: header with source status badge, readable metadata block, clean scrollable `Used in` list, and one organized footer action bar (`Close`, secondary `Mark as checked` / `Report problem`, primary `Edit source`).
+3. **Manage Linked Plants in `Edit source` (with Verifier Notification Safeguard):**
+   - Add an easy checklist inside `Edit source` to check/uncheck plants that cite the source.
+   - **Safety rule:** Unlinking a source from any plant that is already `approved` or `published` must **notify the Verifier** (queue a notification / audit log entry and flag the entry for re-review) so verified citations are never silently dropped.
+   - Requires a small, tested server endpoint/service handler (with Jest smoke + rule test).
+4. **Plant Editor `Save draft` Guard (`PlantEditorLive.jsx`):**
+   - Disable **`Save draft`** when `!dirty` (showing a clear `No changes` / `Saved` state) and block saving an empty brand-new plant without at least an English or Tagalog name, showing inline validation feedback instead of falsely displaying `"Draft saved."`.
+5. **Crowdsource-Ready GIS Records Table (`GisPlantLive` in `GisWorkspaceLive.jsx`):**
+   - Upgrade `/admin/gis/:plantId` records table to clearly display **crowdsource/sighting submissions**: add a **`Source type` badge** (`Sighting` / `Crowdsource` vs `Manual`, `GBIF`, `iNaturalist`, `Excel`), show submitter code / small photo thumbnail when present on sighting-derived records, and include a clear link/section for pending crowd sightings matched to that plant.
+6. **Live Plant Editor Preview & GIS Link (`editorParts.jsx` & `PlantEditorLive.jsx`):**
+   - Replace hardcoded `"Plant locations in GIS · Unavailable"` with a live link to `/admin/gis/${record.id}` showing `${record.recordCount} recorded location(s)` when editing a saved plant in `apiMode`.
+   - Display **"Growing and Care"** summary (`planting` and `maintenance`) inside `ProfilePreview` so Admins see care edits update live.
 
-### Track 4 — Automated Guardrails & Verification
-1. Add assertions to `client/tests/rules.test.js`:
-   - Enforce only the 3 approved `max-width` breakpoints (`1200px`, `960px`, `640px`) across `client/src/**/*.css`.
+### Track 4 — Public Website Layout & Dynamic Polish (`public-site/`)
+1. **Public Catalog (`/plants` — `live-catalog.tsx` & `explore.css`):**
+   - Uniform card media frame (`aspect-ratio: 4 / 3`) with a clean botanical placeholder tile when `thumbUrl` is missing so cards align evenly across the 2-column grid.
+   - Proper spacing between the last row and `Open the distribution map ↗`.
+2. **Luzon Plant Atlas (`/map` — `luzon-map.tsx` & `landing-experiences.css`):**
+   - Style the `Plant` `<select>` dropdown (`width: 100%`, `min-height: 44px`, padding, warm border, radius, matching font/focus ring) to match `Choose a province`.
+3. **Public Plant Profile (`/plants/view` — `live-plant.tsx` & `explore.css`):**
+   - Fix colliding headings and add clean vertical rhythm/dividers between `Description`, `Reported traditional uses`, `Preparation`, `Cautions`, `How to plant & care for it`, `Where it is recorded`, and `Sources`.
+   - Replace the raw `<ul>` bullet list under **"How to plant & care for it"** with a clean 2-column care grid (stacks to 1 column on mobile).
+   - Give the `Where it is recorded` mini-map balanced width and spacing above `Sources`.
+4. **`CatalogPreview`, `landing-features.tsx` & `hero.tsx`:**
+   - Render a clean botanical placeholder card when a live plant has no uploaded photo.
+   - Remove remaining static `"Lagundi and Tawa-tawa"` copy in `apiMode`.
+
+### Track 5 — Automated Guardrails & Verification
+1. Add assertions in `client/tests/rules.test.js`:
+   - Enforce only the 3 approved breakpoints (`1200px`, `960px`, `640px`).
    - Forbid duplicate `@fontsource/*` imports outside `client/src/main.jsx`.
-   - Confirm CSS chunk size remains under the `35 kB` budget in `verify-web-integrity.mjs`.
-2. Run verification once before finalizing PR #91:
+   - Keep CSS ownership rules (`workflowUi.jsx` imports `workflow.css`).
+2. Add tests for:
+   - `Save draft` disabled/guarded on empty or unchanged forms.
+   - Unlinking a source from an `approved`/`published` plant notifying the Verifier.
+   - `GisPlantLive` rendering `Source type` badges for crowdsource/sighting records.
+3. Run once before finalizing PR #91:
    - `npm run check:web:all`
+   - `npm run check:backend` (for the unlink-source server route)
    - `npm run check:pr`
-   - Playwright E2E smoke across desktop (`1440×900`, `1366×768`), tablet (`768×900`), and mobile (`390×844`) — checking button alignment, typography consistency, zero horizontal overflow, and direct refreshes on `/catalog`, `/admin`, `/admin/sources`, `/admin/texts`, and `/plants`.
+   - Playwright E2E smoke across desktop (`1440×900`, `1366×768`), tablet (`768×900`), and mobile (`390×844`).
 
 ---
 
@@ -83,28 +107,40 @@ Automated inspection of `client/src/` and `public-site/app/` found:
 | --- | --- |
 | CSS breakpoints in `client/src/**/*.css` | Only `1200px`, `960px`, and `640px` used (down from 13). |
 | Global font/CSS imports | `@fontsource/*` and `staff.css` imported only in `client/src/main.jsx`. |
-| Button & input heights | All standard buttons match `--staff-btn-sm` (`36px`), `--staff-btn-md` (`42px`), or `--staff-btn-lg` (`46px`). |
-| Live plant editor GIS chip | Shows real `recordCount` and links to `/admin/gis/:plantId` for saved plants in `apiMode`. |
-| Live plant editor care preview | Editing **"How to plant it"** or **"Care and maintenance"** updates `ProfilePreview` immediately. |
-| Public `/plants` catalog grid | Uniform media frame across all cards (clean botanical placeholder when photo is missing), proper spacing before `Open the distribution map ↗`, and clear header spacing. |
-| Public `/map` plant filter | Styled full-width `Plant` dropdown matching the `Choose a province` control directly below it. |
-| Public `/plants/view` profile | Proper spacing/dividers between all headings and body text, 2-column care grid (no raw `<ul>` bullets), and balanced `Where it is recorded` mini-map spacing. |
-| Automated checks | `npm run check:web:all`, `npm run check:pr`, and `npm run test:e2e` pass with zero warnings/errors. |
+| Breadcrumb & `PageTitle` CTAs | Inline breadcrumb (no giant card); primary buttons right-aligned in header row; no stranded bottom buttons. |
+| Table `Open` buttons & toolbar | Compact `Open` buttons (`~72px` wide, `36px` tall); single-row search/filter toolbar on `/catalog`. |
+| Admin Dashboard | Balanced KPI cards with `tabular-nums`, live `.dashboard-progress` bar, soft borders, clean activity timeline. |
+| Collapsible Sidebar | Toggleable between Expanded, Collapsed (icon-only), and Auto; redundant `"Back to catalog"` links removed. |
+| `SourceDetails` & `Edit source` | Clean single-layer modal; checklist to unlink plants notifies Verifier when unlinking from `approved`/`published` entries. |
+| `Save draft` guard | Disabled when unchanged; refuses empty new plant without a name. |
+| GIS crowdsource table | Shows `Source type` badge (`Sighting` / `Crowdsource` vs `Manual`/`GBIF`/`iNaturalist`/`Excel`), photo/submitter info when present, and pending sightings link. |
+| Public `/plants`, `/map`, `/plants/view` | Uniform card frames + placeholder, styled `Plant` `<select>`, clean heading spacing, 2-column care grid, balanced mini-map. |
+| Automated checks | `npm run check:web:all`, `npm run check:backend`, `npm run check:pr`, and `npm run test:e2e` pass. |
 
 ---
 
 ## 5. Open Decisions
 
-1. **Execution scope:** Run all **4 tracks** in one pass on PR #91, or start with **Tracks 1 + 2** (tokens, buttons, fonts, breakpoints) first and do Tracks 3 + 4 after review?
-2. **Dark-mode toggle:** Keep the Staff Portal strictly light mode (matching current `color-scheme: light` and Figma), or plan a future dark mode? *(Default: strictly light mode.)*
+1. **Execution order:** Run all **5 tracks** in one pass on PR #91, or start with **Tracks 1 + 2** (Design System, Dashboard Redesign, Collapsible Sidebar) first and do **Tracks 3–5** next?
+2. **Dark mode:** Keep Staff Portal strictly light mode *(default)*?
 
 ---
 
-## 6. Post-Execution Figma Sync Reminder
+## 6. Deferred / Future Enhancements (Do NOT Execute Yet)
 
-After executing `PLAN-FE-02`, remind **Kyle** to mirror these visual updates in Figma (on his `KYLE MIN FIXES` page):
-- Standardized Staff Portal type scale (`--staff-text-*`) and button sizes (`--staff-btn-sm/md/lg`).
-- Live GIS link chip & **"Growing and Care"** summary inside the Plant Editor `ProfilePreview`.
-- Uniform `/plants` catalog card frame with branded no-photo botanical placeholder tile and updated bottom link spacing.
-- Styled full-width `Plant` dropdown on `/map` matching `Choose a province`.
-- Updated `/plants/view` profile section spacing/dividers, 2-column **"How to plant & care for it"** grid, and balanced mini-map spacing.
+- **Mapbox + Natural Earth Boundary Overlay:** Replace or enhance the shallow standalone Natural Earth SVG map on both the public atlas (`/map`) and Staff Portal GIS workspace (`/admin/gis`) by overlaying the local Natural Earth Luzon province boundary GeoJSON on top of a Mapbox basemap. Deferred until Mapbox API key, billing/free-tier quota, and deployment config are decided.
+
+---
+
+## 7. Post-Execution Figma Sync Reminder
+
+After executing `PLAN-FE-02`, remind **Kyle** to mirror these visual updates on his **`KYLE MIN FIXES`** Figma page:
+- Inline Breadcrumb + right-aligned `PageTitle` CTA buttons + compact `Open` table buttons.
+- Standardized type scale (`--staff-text-*`) and button sizes (`--staff-btn-sm/md/lg`).
+- Redesigned Admin Dashboard KPI cards (`tabular-nums`, status progress bar, soft borders, activity timeline).
+- Collapsible Sidebar (Expanded / Collapsed / Auto) and removal of redundant `"Back to catalog"` links.
+- Single-row Table Toolbar on `/catalog`.
+- Redesigned `SourceDetails` modal and `Edit source` linked-plants checklist.
+- Crowdsource-ready GIS records table (`Source type` badge, photo/submitter details, pending sightings link).
+- Live GIS link chip & `"Growing and Care"` summary in Plant Editor `ProfilePreview`.
+- Public `/plants` uniform card grid + no-photo placeholder, styled `/map` `Plant` dropdown, and `/plants/view` heading spacing + 2-column care grid.
