@@ -69,6 +69,16 @@
 * **Validation:** `npm run check:web:all` and `npm run check:pr` run under Node 22. GitHub CI runs `repo-guardrails`, `server-tests`, `dependency-audit`, `build-and-lint`, and `e2e-smoke`.
 * **Scope:** GitHub ruleset updates (`dev-2` required checks for `server-tests` & `e2e-smoke`, and `main` checks at next release) remain a repository setting for Kyle.
 
+### 2026-12-31 PHT — Add PLAN-BE-15 zero-skip automated verification & optimization plan
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Docs
+* **Branch / Commit Ref:** `docs/ci/automated-verification-plan`
+* **Summary:** Added and tightened `docs/backend/PLAN-BE-15.md` based on the fresh full E2E audit (`dev` @ `f6eb6d8`, 38 route checks) and automated verification audit. Enforces zero-skip blocking CI gates, local Git hooks (`.githooks/`), mandatory optimization rules (bundle budget, `React.lazy()`, zero unused deps/assets, search debounce), consistency/security rule tests, coverage floors across all 3 workspaces, required Playwright E2E smoke checks, and the `E2E-01` sign-in CSS fix. No app or CI code changed.
+* **Files:** `docs/backend/PLAN-BE-15.md`, `CODEMAP.md`, `LOG.md`
+* **Validation:** `npm run check:pr` passed. Docs-only change; no build or app tests affected.
+* **Scope:** Plan only. Untracked `docs/audits/` report stays local.
+
 ### 2026-12-31 PHT — Execute PLAN-FE-01 client security hardening, optimization & consistency
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

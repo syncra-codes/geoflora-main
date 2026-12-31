@@ -81,11 +81,18 @@ test('staff sign-in screens load global staff.css styles directly (E2E-01)', asy
   for (const route of ['/admin/access/sign-in', '/verification/access/sign-in']) {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(route, { waitUntil: 'networkidle' })
-    const styles = await page.locator('.access-card').evaluate(el => {
-      const cs = getComputedStyle(el)
-      return { paddingLeft: parseFloat(cs.paddingLeft), background: cs.backgroundColor }
+    const styles = await page.evaluate(() => {
+      const shell = getComputedStyle(document.querySelector('.staff-access'))
+      const card = getComputedStyle(document.querySelector('.access-card'))
+      const primary = getComputedStyle(document.querySelector('.staff-primary'))
+      return {
+        shellBackground: shell.backgroundColor,
+        cardPaddingTop: parseFloat(card.paddingTop),
+        primaryBackground: primary.backgroundColor,
+      }
     })
-    expect(styles.paddingLeft, `missing card padding on ${route}`).toBeGreaterThan(0)
-    expect(styles.background, `transparent card background on ${route}`).not.toBe('rgba(0, 0, 0, 0)')
+    expect(styles.shellBackground, `missing staff page background on ${route}`).not.toBe('rgba(0, 0, 0, 0)')
+    expect(styles.cardPaddingTop, `missing card vertical padding on ${route}`).toBeGreaterThan(0)
+    expect(styles.primaryBackground, `missing primary button style on ${route}`).not.toBe('rgba(0, 0, 0, 0)')
   }
 })
