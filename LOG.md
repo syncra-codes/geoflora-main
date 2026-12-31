@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-31 PHT — Plan hybrid repo cleanup and polish (PLAN-BE-14)
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Documentation
+* **Branch / Commit Ref:** `docs/all/hybrid-cleanup-plan`
+* **Summary:** Added `docs/backend/PLAN-BE-14.md`, a single-pass hybrid cleanup plan covering preview coordinate wording (`M3`), unused scaffold removal, plant editor completeness (`scientificSynonyms`, remove image, post comment), recent imports listing, and the activity log person (`actorId`) filter, paired with `PLAN-BE-13` (PR #83). Plan only — no code changed.
+* **Files:** `docs/backend/PLAN-BE-14.md`, `docs/backend/PLAN-BE-00.md`, `CODEMAP.md`, `LOG.md`
+* **Validation:** Verified legacy scaffold references, `M3` copy lines, existing `audit.routes.js` `actorId` support, and missing `DELETE /plants/:id/image` route; `npm run check:pr` passed.
+* **Scope:** Plan only, waiting on review and answers to §7 defaults.
+
 ### 2026-12-24 PHT — Coverage floor, missing-test warning and dependency audit (BE-12 C5–C7)
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)
