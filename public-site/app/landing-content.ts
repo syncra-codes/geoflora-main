@@ -1,4 +1,4 @@
-export const supportedPlantCount = 40;
+export const supportedPlantCount = "10+";
 
 export const plants = [
   { name: "Lagundi", scientific: "Vitex negundo", image: "/images/lagundi.webp", id: "lagundi" },
@@ -12,7 +12,7 @@ export const steps = [
 ];
 
 export const faqs = [
-  { question: "Which plants can I identify?", answer: `The app is designed to help identify ${supportedPlantCount} selected Philippine medicinal plant species. Lagundi and Tawa-tawa are the two examples featured on this page.` },
+  { question: "Which plants can I identify?", answer: `The app is designed to help identify ${supportedPlantCount} selected Philippine medicinal plant species.` },
   { question: "What does the map show?", answer: "The map groups documented records by province in Luzon and gives their source and year. The landing preview uses public records for two plants. A past record does not guarantee the plant is still there." },
   { question: "Can I use GeoFlora with a weak connection?", answer: "The mobile app is designed to save selected catalog content on your phone. Loading new map information may require a connection." },
   { question: "What if the suggested match looks wrong?", answer: "Try another clear photo of a single leaf in even light. Compare the result with the reviewed profile and ask someone qualified to identify the plant if you are still unsure." },

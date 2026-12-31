@@ -39,6 +39,13 @@ export function careItems(cultivation?: Record<string, string>) {
     .filter((item) => item.value !== "");
 }
 
+export function featuredPlantsText(names?: string[]): string {
+  const clean = (names ?? []).map((name) => name.trim()).filter(Boolean);
+  if (clean.length >= 2) return `${clean[0]} and ${clean[1]}`;
+  if (clean.length === 1) return clean[0];
+  return "Plant A and Plant B";
+}
+
 export function safeHref(url?: string): string | null {
   if (typeof url !== "string") return null;
   const value = url.trim();

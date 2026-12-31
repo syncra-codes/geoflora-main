@@ -39,7 +39,7 @@ export function Features() {
               <h3>Reviewed plant catalog</h3>
             </div>
             <div>
-              <p>The app’s {supportedPlantCount}-species catalog brings together local and scientific names, sourced reports of traditional uses, and safety warnings. Selected content is designed to stay available on a weak connection.</p>
+              <p>The app’s {supportedPlantCount} species catalog brings together local and scientific names, sourced reports of traditional uses, and safety warnings. Selected content is designed to stay available on a weak connection.</p>
             </div>
           </div>
           <CatalogPreview />

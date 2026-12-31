@@ -43,12 +43,12 @@ function PreviewBody({ items }: { items: DisplayPlant[] }) {
         <div className="catalog-picker" role="group" aria-label="Choose a plant">
           {items.map((item, number) => <button key={item.id} type="button" aria-pressed={safeIndex === number}
             onClick={() => setIndex(number)}>{item.name}</button>)}
-          <MorePlants context="catalog">
+          <MorePlants context="catalog" featuredNames={items.filter((item) => item.live).slice(0, 2).map((item) => item.name)}>
             <Link className="text-link" href="/plants">Browse catalog <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </MorePlants>
         </div>
         <div className="catalog-species" aria-live="polite"><div key={plant.id} className="catalog-species-enter"><h4>{plant.name}</h4><p><em>{plant.scientific}</em></p></div></div>
-        <p>{plant.summary || `Explore examples from the app’s ${supportedPlantCount}-species catalog. See how each profile brings names, growing and care guidance, sources and safety information together.`}</p>
+        <p>{plant.summary || `Explore examples from the app’s ${supportedPlantCount} species catalog. See how each profile brings names, growing and care guidance, sources and safety information together.`}</p>
         <Disclosure title="Full profile preview" variant="profile">
           <div className="catalog-profile-sections disclosure-body">
             <p><Leaf size={17} aria-hidden="true" /><span><strong>Overview and care</strong> · How to plant, care &amp; maintain each species.</span></p>
