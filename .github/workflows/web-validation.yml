@@ -3,6 +3,9 @@ name: Web validation
 on:
   pull_request:
     branches: [dev]
+  push:
+    branches: [dev]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -51,7 +54,6 @@ jobs:
       - name: Test server with its coverage floor
         run: npm run test:coverage --prefix server
 
-  # Not a required check: a new advisory should not block unrelated work.
   dependency-audit:
     runs-on: ubuntu-latest
     steps:
@@ -59,8 +61,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Audit the server's runtime packages
+      - name: Audit server runtime packages
         run: npm audit --prefix server --workspaces=false --omit=dev --audit-level=high
+      - name: Audit staff client runtime packages
+        run: npm audit --prefix client --workspaces=false --omit=dev --audit-level=high
+      - name: Audit public site runtime packages
+        run: npm audit --prefix public-site --workspaces=false --omit=dev --audit-level=high
 
   build-and-lint:
     runs-on: ubuntu-latest
@@ -69,19 +75,43 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check script syntax
+        run: npm run check:scripts
       - name: Install staff client
         run: npm ci --prefix client --workspaces=false
       - name: Install public site
         run: npm ci --prefix public-site --workspaces=false
       - name: Lint staff client (strict)
         run: npm run lint --prefix client -- --max-warnings=0
-      - name: Test staff client
-        run: npm test --prefix client
+      - name: Test staff client with coverage floor
+        run: npm run test:coverage --prefix client
       - name: Lint public site (strict)
         run: npm run lint --prefix public-site -- --max-warnings=0
+      - name: Test public site with coverage floor
+        run: npm run test:coverage --prefix public-site
       - name: Typecheck public site
         run: npm run typecheck --prefix public-site
       - name: Build combined website
         run: npm run build:web
-      - name: Verify web routes & combined bundle integrity
+      - name: Verify web routes, headers, deps & bundle budget
         run: node scripts/verify-web-integrity.mjs --require-dist
+
+  e2e-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install root test tooling
+        run: npm ci --workspaces=false
+      - name: Install staff client
+        run: npm ci --prefix client --workspaces=false
+      - name: Install public site
+        run: npm ci --prefix public-site --workspaces=false
+      - name: Build combined website
+        run: npm run build:web
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright E2E smoke tests
+        run: npm run test:e2e

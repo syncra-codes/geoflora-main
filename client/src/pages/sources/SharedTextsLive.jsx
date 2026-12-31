@@ -7,6 +7,7 @@ import { ActionDialog, Breadcrumb, PageTitle, Panel } from '../admin-workflow/wo
 import { warnings } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
 import TemplateForm from './TemplateForm'
 import './library.css'
 import './texts.css'
@@ -19,12 +20,13 @@ export default function SharedTextsLive() {
   const [adding, setAdding] = useState(false)
   const [selected, setSelected] = useState(null)
   const [query, setQuery] = useState('')
+  const debouncedQuery = useDebouncedValue(query)
   const [type, setType] = useState('')
   const [sort, setSort] = useState('')
   const [page, setPage] = useState(1)
   const [saved, setSaved] = useState(false)
   const rows = (data ?? []).filter(row => (!type || row.type === type) &&
-    row.name.toLowerCase().includes(query.trim().toLowerCase()))
+    row.name.toLowerCase().includes(debouncedQuery.trim().toLowerCase()))
   // An id begins with the time it was made, so the newest has the greatest.
   rows.sort((a, b) => sort ? a.name.localeCompare(b.name) : b.id.localeCompare(a.id))
 

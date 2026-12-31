@@ -12,9 +12,14 @@
     "preview:web": "node scripts/preview-web.mjs",
     "install:all": "npm install && npm install --prefix client && npm install --prefix public-site && npm install --prefix server",
     "lint": "npm run lint --prefix client",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "check:scripts": "node --check scripts/assemble-web.mjs && node --check scripts/ci-guardrails.mjs && node --check scripts/local-test.mjs && node --check scripts/preview-web.mjs && node --check scripts/verify-web-integrity.mjs",
     "check:backend": "npm run lint --prefix server && npm run test:coverage --prefix server",
     "check:pr": "node scripts/ci-guardrails.mjs",
-    "check:web": "node scripts/verify-web-integrity.mjs"
+    "check:web": "node scripts/verify-web-integrity.mjs",
+    "check:web:all": "npm run check:scripts && npm run lint --prefix client -- --max-warnings=0 && npm run test:coverage --prefix client && npm run lint --prefix public-site -- --max-warnings=0 && npm run test:coverage --prefix public-site && npm run typecheck --prefix public-site && npm run build:web && npm run check:web -- --require-dist",
+    "check:all": "npm run check:pr && npm run check:web:all && npm run check:backend",
+    "test:e2e": "playwright test"
   },
   "workspaces": [
     "client",
@@ -24,5 +29,8 @@
     "type": "git",
     "url": "git+https://github.com/geoflora-main.git"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
 }

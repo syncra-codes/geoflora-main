@@ -97,23 +97,27 @@ Every pull request must use [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_RE
 
 ### Automated CI Guardrails (`.github/workflows/web-validation.yml`)
 
-Every PR targeting `dev` runs these jobs automatically (outdated runs are canceled on new pushes):
+Every PR targeting `dev` (plus pushes to `dev` and manual `workflow_dispatch` runs) runs these blocking jobs automatically (outdated runs are canceled on new pushes):
 
 1. **`repo-guardrails` (`npm run check:pr`):**
-   - Validates branch naming (`<type>/<platform>/<short-description>`), Conventional Commit subjects, and full Syncra PR template headings.
-   - Blocks `.env` secrets, private keys, `node_modules/`, `dist-web/`, `server/uploads/`, whitespace/conflict formatting errors (`git diff --check`), unresolved conflict markers, and AI `Co-Authored-By` trailers.
-   - Posts non-blocking advisories when a PR is behind `origin/dev` or edits high-collision shared files (`client/src/App.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/components/AccountMenu.jsx`, `client/src/components/staff.css`, `LOG.md`, `CODEMAP.md`), or changes server code without a server test.
-2. **`server-tests`:** lints `server/` with no warnings allowed, then runs the server tests against a throwaway MongoDB and fails if coverage drops below the floor in `server/package.json`.
-3. **`dependency-audit`:** reports high advisories in the server's runtime packages. It is not meant to be a required check.
+   - Validates branch naming (`<type>/<platform>/<short-description>` — `dev` → `main` release PRs allowed), Conventional Commit subjects, full Syncra PR template headings, non-empty `## How is it tested?`, and zero unchecked `- [ ]` boxes in `## Checklist`.
+   - **Blocks** `.env` secrets, private keys, `node_modules/`, `dist-web/`, `server/uploads/`, `docs/audits/`, `.local-test/`, added diff secret patterns (`mongodb+srv://`, private key blocks, `ghp_`, `AIza`, `sk-`), whitespace/conflict formatting errors (`git diff --check`), unresolved conflict markers, and AI attribution trailers/footers in commits, PRs, or `LOG.md`.
+   - **Blocks** PRs that change code in `server/`, `client/src/`, or `public-site/app/` without a test change in that workspace, or that change any code/scripts/CI without updating `LOG.md`.
+   - Posts non-blocking advisories when a PR is behind `origin/dev` or edits high-collision shared files.
+2. **`server-tests`:** lints `server/` (`--max-warnings=0`), then runs the server tests against a throwaway MongoDB with coverage floors (`98/96/99/98%`).
+3. **`dependency-audit`:** runs `npm audit --omit=dev --audit-level=high` across `server/`, `client/`, and `public-site/`.
 4. **`build-and-lint`:**
-   - Runs warning-free ESLint (`--max-warnings=0`) on `client/` and `public-site/`.
-   - Runs TypeScript typecheck on `public-site/` (`npm run typecheck --prefix public-site`).
-   - Builds the combined website (`npm run build:web`) and verifies core routes, `AccountMenu` links, `vercel.json` rewrites, and `dist-web/` outputs (`npm run check:web -- --require-dist`).
+   - Checks script syntax (`npm run check:scripts`).
+   - Runs warning-free ESLint (`--max-warnings=0`, `no-console: "error"`, `no-alert: "error"` on live code) on `client/` and `public-site/`.
+   - Runs `client` and `public-site` tests with built-in Node 22 coverage floors (`test:coverage`), including architectural/security/optimization rule tests (`client/tests/rules.test.js`, `public-site/tests/rules.test.mjs`).
+   - Runs TypeScript typecheck on `public-site/`.
+   - Builds the combined website (`npm run build:web`) and verifies core routes, `AccountMenu` links, `vercel.json` rewrites + security headers, unused `public-site` dependencies, and bundle-size budgets (`≤ 350 kB` JS chunk, `≤ 35 kB` CSS chunk) via `npm run check:web -- --require-dist`.
+5. **`e2e-smoke`:** runs Playwright (`tests/e2e/smoke.spec.mjs`) against `dist-web/` on desktop (`1440×900`) and mobile (`390×844`), asserting zero console/page/HTTP errors, zero broken visible images, zero horizontal overflow, and styled staff sign-in screens.
+
+Local Git hooks live in `.githooks/` (enabled automatically by `npm install` via `"prepare": "git config core.hooksPath .githooks || true"`). Even if bypassed locally with `--no-verify`, GitHub Actions re-runs every blocking check before merge.
 
 Before pushing, contributors and agents should run:
-- `npm run lint --prefix client -- --max-warnings=0`
-- `npm run lint --prefix public-site -- --max-warnings=0`
-- `npm run typecheck --prefix public-site`
-- `npm run build:web`
-- `npm run check:web`
+- `npm run check:web:all` (scripts syntax, client & public-site lint, tests + coverage floors, typecheck, `build:web`, `check:web -- --require-dist`)
 - `npm run check:pr`
+- `npm run check:backend` (when `server/` changes)
+- `npm run test:e2e` (optional locally; always required in CI)
