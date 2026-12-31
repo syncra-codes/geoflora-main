@@ -1,4 +1,6 @@
 // The Admin's review queue and decisions on catalog entries, over the API.
+import { seg } from './api.js'
+
 const DAY = 24 * 60 * 60 * 1000
 
 const date = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric' })
@@ -22,7 +24,7 @@ export function createReviews(api, { now = () => new Date() } = {}) {
     sourceType: item.sourceType ?? '',
   })
 
-  const post = (id, path, body) => api.request(`/portal/admin/plants/${id}/${path}`, { method: 'POST', body })
+  const post = (id, path, body) => api.request(`/portal/admin/plants/${seg(id)}/${path}`, { method: 'POST', body })
 
   return {
     async queue({ view, q = '', stage, sort, page }) {

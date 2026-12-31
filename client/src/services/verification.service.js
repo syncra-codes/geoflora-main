@@ -1,4 +1,5 @@
 // The Verifier's side of review, over the API: what waits, what each item holds and the decisions.
+import { seg } from './api.js'
 import { placeName } from './gis.service.js'
 import { STATUS, toDraft } from './plants.service.js'
 import { sourceOption, sourceRow } from './sources.service.js'
@@ -67,8 +68,8 @@ export function createVerification(api, { now = () => new Date() } = {}) {
         total: meta.total,
       }
     },
-    entry: async id => toEntry(await api.request(`${PATH}/entries/${id}`)),
-    record: id => api.request(`${PATH}/records/${id}`),
+    entry: async id => toEntry(await api.request(`${PATH}/entries/${seg(id)}`)),
+    record: id => api.request(`${PATH}/records/${seg(id)}`),
     async sightings({ q = '', page }) {
       const params = new URLSearchParams()
       if (q.trim()) params.set('q', q.trim())
@@ -88,9 +89,9 @@ export function createVerification(api, { now = () => new Date() } = {}) {
         total: meta.total,
       }
     },
-    sighting: id => api.request(`${PATH}/sightings/${id}`),
+    sighting: id => api.request(`${PATH}/sightings/${seg(id)}`),
     // The catalog entry a sighting is compared with.
-    referencePlant: async id => toEntry(await api.request(`${PATH}/reference/plants/${id}`)),
+    referencePlant: async id => toEntry(await api.request(`${PATH}/reference/plants/${seg(id)}`)),
     async referencePlants({ q, status, page }) {
       const { data, meta } = await api.request(`${PATH}/reference/plants?${listQuery({ q, status, page })}`)
       return {
@@ -123,12 +124,12 @@ export function createVerification(api, { now = () => new Date() } = {}) {
       const { data, meta } = await api.request(`${PATH}/reference/sources?${listQuery({ q, page })}`)
       return { rows: data.map(sourceRow), total: meta.total }
     },
-    sourceUsage: id => api.request(`${PATH}/reference/sources/${id}/usage`),
+    sourceUsage: id => api.request(`${PATH}/reference/sources/${seg(id)}/usage`),
     async names({ status, page }) {
       const { data, meta } = await api.request(`${PATH}/names?${listQuery({ status, page })}`)
       return { rows: data, total: meta.total }
     },
-    decideName: (id, { option, correctedName = '', reason, link = '' }) => post(`names/${id}/decision`, {
+    decideName: (id, { option, correctedName = '', reason, link = '' }) => post(`names/${seg(id)}/decision`, {
       option, ...(correctedName.trim() && { correctedName: correctedName.trim() }),
       reason: reason.trim(), ...(link.trim() && { link: link.trim() }),
     }),
@@ -145,11 +146,11 @@ export function createVerification(api, { now = () => new Date() } = {}) {
       return api.request(`${PATH}/history?${params}`, { as: 'blob' })
     },
     counts: async () => (await api.request(`${PATH}/sightings/counts`)).data,
-    plantCounts: plantId => api.request(`${PATH}/sightings/counts/${plantId}`),
-    duplicates: async id => (await api.request(`${PATH}/records/${id}/duplicates`)).data,
-    decide: (kind, id, decision, { checks, reason } = {}) => post(`${KINDS[kind]}/${id}/decision`,
+    plantCounts: plantId => api.request(`${PATH}/sightings/counts/${seg(plantId)}`),
+    duplicates: async id => (await api.request(`${PATH}/records/${seg(id)}/duplicates`)).data,
+    decide: (kind, id, decision, { checks, reason } = {}) => post(`${KINDS[kind]}/${seg(id)}/decision`,
       { decision, ...(checks && { checks }), ...(reason !== undefined && { reason: reason.trim() }) }),
-    undo: reviewId => post(`decisions/${reviewId}/undo`),
-    comment: (kind, id, body) => post(`${KINDS[kind]}/${id}/comments`, { body: body.trim() }),
+    undo: reviewId => post(`decisions/${seg(reviewId)}/undo`),
+    comment: (kind, id, body) => post(`${KINDS[kind]}/${seg(id)}/comments`, { body: body.trim() }),
   }
 }

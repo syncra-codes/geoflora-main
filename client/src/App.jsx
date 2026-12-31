@@ -1,36 +1,43 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import RequireAccess from './auth/RequireAccess.jsx'
-import SourcesLibrary from './pages/sources/SourcesLibrary'
-import StaffAccess from './components/StaffAccess'
-import Catalog from './pages/Catalog'
-import AdminOversight from './pages/super-admin/AdminOversight.jsx'
-import Dashboard from './pages/Dashboard'
-import PlantEditor from './pages/plant-editor/PlantEditor.jsx'
-import AdminWorkflow from './pages/admin-workflow/AdminWorkflow.jsx'
-import AccountManagement from './pages/accounts/AccountManagement.jsx'
-import AccountsLive from './pages/accounts/AccountsLive.jsx'
-import DashboardLive from './pages/DashboardLive.jsx'
-import VerifierWorkflow from './pages/verifier/VerifierWorkflow.jsx'
-import VerifierLive from './pages/verifier/VerifierLive.jsx'
-import SharedTexts from './pages/sources/SharedTexts'
-import SourcesLibraryLive from './pages/sources/SourcesLibraryLive'
-import SharedTextsLive from './pages/sources/SharedTextsLive'
-import CatalogLive from './pages/CatalogLive'
-import PlantEditorLive from './pages/plant-editor/PlantEditorLive.jsx'
-import { PublishLive, VersionDetailsLive, VersionHistoryLive } from './pages/admin-workflow/PublishingLive.jsx'
-import ReviewQueueLive from './pages/admin-workflow/ReviewQueueLive.jsx'
-import ReviewRecordLive from './pages/admin-workflow/ReviewRecordLive.jsx'
-import ReviewMapRecordLive from './pages/admin-workflow/ReviewMapRecordLive.jsx'
-import ReviewSightingLive from './pages/admin-workflow/ReviewSightingLive.jsx'
-import DeliveryLogLive from './pages/admin-workflow/DeliveryLogLive.jsx'
-import { GisPlantLive, GisPlantsLive } from './pages/admin-workflow/GisWorkspaceLive.jsx'
-import { ExcelImportLive, OccurrenceImportLive } from './pages/admin-workflow/ImportLive.jsx'
 import { apiMode } from './services/index.js'
+
+const SourcesLibrary = lazy(() => import('./pages/sources/SourcesLibrary'))
+const StaffAccess = lazy(() => import('./components/StaffAccess'))
+const Catalog = lazy(() => import('./pages/Catalog'))
+const AdminOversight = lazy(() => import('./pages/super-admin/AdminOversight.jsx'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const PlantEditor = lazy(() => import('./pages/plant-editor/PlantEditor.jsx'))
+const AdminWorkflow = lazy(() => import('./pages/admin-workflow/AdminWorkflow.jsx'))
+const AccountManagement = lazy(() => import('./pages/accounts/AccountManagement.jsx'))
+const AccountsLive = lazy(() => import('./pages/accounts/AccountsLive.jsx'))
+const DashboardLive = lazy(() => import('./pages/DashboardLive.jsx'))
+const VerifierWorkflow = lazy(() => import('./pages/verifier/VerifierWorkflow.jsx'))
+const VerifierLive = lazy(() => import('./pages/verifier/VerifierLive.jsx'))
+const SharedTexts = lazy(() => import('./pages/sources/SharedTexts'))
+const SourcesLibraryLive = lazy(() => import('./pages/sources/SourcesLibraryLive'))
+const SharedTextsLive = lazy(() => import('./pages/sources/SharedTextsLive'))
+const CatalogLive = lazy(() => import('./pages/CatalogLive'))
+const PlantEditorLive = lazy(() => import('./pages/plant-editor/PlantEditorLive.jsx'))
+const PublishLive = lazy(() => import('./pages/admin-workflow/PublishingLive.jsx').then(m => ({ default: m.PublishLive })))
+const VersionDetailsLive = lazy(() => import('./pages/admin-workflow/PublishingLive.jsx').then(m => ({ default: m.VersionDetailsLive })))
+const VersionHistoryLive = lazy(() => import('./pages/admin-workflow/PublishingLive.jsx').then(m => ({ default: m.VersionHistoryLive })))
+const ReviewQueueLive = lazy(() => import('./pages/admin-workflow/ReviewQueueLive.jsx'))
+const ReviewRecordLive = lazy(() => import('./pages/admin-workflow/ReviewRecordLive.jsx'))
+const ReviewMapRecordLive = lazy(() => import('./pages/admin-workflow/ReviewMapRecordLive.jsx'))
+const ReviewSightingLive = lazy(() => import('./pages/admin-workflow/ReviewSightingLive.jsx'))
+const DeliveryLogLive = lazy(() => import('./pages/admin-workflow/DeliveryLogLive.jsx'))
+const GisPlantLive = lazy(() => import('./pages/admin-workflow/GisWorkspaceLive.jsx').then(m => ({ default: m.GisPlantLive })))
+const GisPlantsLive = lazy(() => import('./pages/admin-workflow/GisWorkspaceLive.jsx').then(m => ({ default: m.GisPlantsLive })))
+const ExcelImportLive = lazy(() => import('./pages/admin-workflow/ImportLive.jsx').then(m => ({ default: m.ExcelImportLive })))
+const OccurrenceImportLive = lazy(() => import('./pages/admin-workflow/ImportLive.jsx').then(m => ({ default: m.OccurrenceImportLive })))
 
 function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <RequireAccess>
+      <Suspense fallback={<p role="status">Loading…</p>}>
       <Routes>
         <Route path="/" element={<Navigate to="/admin" replace />} />
         <Route path="/catalog" element={apiMode ? <CatalogLive /> : <Catalog />} />
@@ -71,6 +78,7 @@ function App() {
         <Route path="/super-admin/accounts/*" element={apiMode ? <AccountsLive role="super_admin" /> : <AdminOversight />} />
         <Route path="*" element={<Navigate to="/catalog" replace />} />
       </Routes>
+      </Suspense>
       </RequireAccess>
     </BrowserRouter>
   )

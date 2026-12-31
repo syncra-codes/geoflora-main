@@ -7,6 +7,7 @@ import { Loading } from './verifierParts'
 import { SECTIONS, verifierStage } from './verifierText.js'
 import { verification } from '../../services/index.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
 
 const base = '/verification/reference'
 const views = { plants: ['Plants', ''], locations: ['Locations', '/locations'], sources: ['Sources', '/sources'] }
@@ -50,9 +51,10 @@ const rowsFor = {
 
 function List({ view }) {
   const [q, setQ] = useState('')
+  const debouncedQ = useDebouncedValue(q)
   const [page, setPage] = useState(1)
   const [source, setSource] = useState(null)
-  const load = useCallback(() => verification[loaders[view]]({ q, page }), [view, q, page])
+  const load = useCallback(() => verification[loaders[view]]({ q: debouncedQ, page }), [view, debouncedQ, page])
   const { data, error, reload } = useLoad(load)
   const [title] = views[view]
 

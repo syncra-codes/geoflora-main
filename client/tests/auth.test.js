@@ -34,7 +34,16 @@ function setup(routes, { remembered = false } = {}) {
     setTimer: (run, delay) => timers.push({ run, delay }),
     clearTimer: id => { if (id) timers[id - 1].cleared = true },
   }
-  return { auth: createAuth({ api, storage, ...clock }), api, calls, values, timers }
+  const storageListeners = []
+  const onStorage = handler => {
+    storageListeners.push(handler)
+    return () => {
+      const index = storageListeners.indexOf(handler)
+      if (index >= 0) storageListeners.splice(index, 1)
+    }
+  }
+  const emitStorage = event => storageListeners.forEach(handler => handler(event))
+  return { auth: createAuth({ api, storage, onStorage, ...clock }), api, calls, values, timers, emitStorage }
 }
 
 test('asks the server nothing for a visitor who never signed in', async () => {
@@ -195,4 +204,23 @@ test('keeps the new session after changing the password', async () => {
 
   assert.deepEqual(calls[1].body, { currentPassword: 'old-password', newPassword: 'NewPassword-12' })
   assert.equal(calls[2].token, 'Bearer t2')
+})
+
+test('signs out when another tab removes the session flag', async () => {
+  const { auth, api, calls, emitStorage } = setup({
+    login: [signedIn('t1')],
+    sessions: [[200, { data: [] }]],
+  })
+
+  await auth.signIn('admin@geoflora.test', 'password-123')
+  assert.equal(auth.getState().status, 'signed-in')
+
+  emitStorage({ key: 'other-key', newValue: null })
+  assert.equal(auth.getState().status, 'signed-in')
+
+  emitStorage({ key: 'geoflora:signed-in', newValue: null })
+  assert.deepEqual(auth.getState(), { status: 'signed-out', user: null, ended: 'signed-out' })
+
+  await api.request('/portal/auth/sessions')
+  assert.equal(calls[1].token, undefined)
 })

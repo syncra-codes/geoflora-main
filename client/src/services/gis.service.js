@@ -1,4 +1,6 @@
 // The Admin's map: plants, their records and the record's way through review, over the API.
+import { seg } from './api.js'
+
 const PATH = '/portal/admin/records'
 
 const text = ['municipality', 'barangay', 'namedPlace', 'sourceLabel', 'datasetTitle', 'datasetUrl', 'license', 'confidenceNote']
@@ -44,7 +46,7 @@ export const savable = draft => Boolean(draft.plantId && draft.sourceLabel.trim(
 
 export function createGis(api) {
   const send = (path, method, body) => api.request(`${PATH}${path}`, { method, body })
-  const step = (id, action, fields) => send(`/${id}/transitions`, 'POST', { action, ...fields })
+  const step = (id, action, fields) => send(`/${seg(id)}/transitions`, 'POST', { action, ...fields })
 
   return {
     async plants({ q = '', page }) {
@@ -66,16 +68,17 @@ export function createGis(api) {
     },
     // One hundred is the server's largest page.
     async records({ plantId, page = 1 }) {
-      const { data, meta } = await api.request(`${PATH}?plantId=${plantId}&page=${page}&limit=100`)
+      const params = new URLSearchParams({ plantId, page, limit: 100 })
+      const { data, meta } = await api.request(`${PATH}?${params}`)
       return { rows: data, total: meta.total }
     },
-    record: id => api.request(`${PATH}/${id}`),
+    record: id => api.request(`${PATH}/${seg(id)}`),
     create: draft => send('', 'POST', toRecordBody(draft)),
-    update: (id, draft) => send(`/${id}`, 'PATCH', toRecordBody(draft)),
-    remove: id => send(`/${id}`, 'DELETE'),
+    update: (id, draft) => send(`/${seg(id)}`, 'PATCH', toRecordBody(draft)),
+    remove: id => send(`/${seg(id)}`, 'DELETE'),
     submit: (id, action) => step(id, action),
     sendToVerifier: (id, checks) => step(id, 'send_to_verifier', { checks }),
     returnWithNotes: (id, reason) => step(id, 'return_with_notes', { reason: reason.trim() }),
-    comment: (id, body) => send(`/${id}/comments`, 'POST', { body: body.trim() }),
+    comment: (id, body) => send(`/${seg(id)}/comments`, 'POST', { body: body.trim() }),
   }
 }

@@ -9,6 +9,7 @@ import { profile } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { when } from '../admin-workflow/reviewText.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { MEDIA_MAX_BYTES, validateUpload } from '../../utils/upload.js'
 import './verifierProfile.css'
 
 const base = '/verification/profile'
@@ -55,6 +56,13 @@ export function VerifierCredentialLive() {
 
   async function submit(event) {
     event.preventDefault()
+    const invalid = validateUpload(file, {
+      maxBytes: MEDIA_MAX_BYTES,
+      types: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+      extensions: ['.pdf', '.jpg', '.jpeg', '.png', '.webp'],
+      label: 'supporting document',
+    })
+    if (invalid) { setFailure(invalid); return }
     setBusy(true)
     setFailure('')
     try {

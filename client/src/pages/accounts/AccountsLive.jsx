@@ -11,6 +11,8 @@ import { accounts } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { when } from '../admin-workflow/reviewText.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
+import { safeHref } from '../../utils/safeHref.js'
 import '../admin-workflow/workflow.css'
 import '../verifier/verifier.css'
 import './accounts.css'
@@ -74,11 +76,12 @@ function AccountList({ role }) {
   const area = AREAS[role]
   const { user } = useAuth()
   const [q, setQ] = useState('')
+  const debouncedQ = useDebouncedValue(q)
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
   const [creating, setCreating] = useState(false)
   const [created, setCreated] = useState(null)
-  const load = useCallback(() => accounts.list({ role, q, status, page }), [role, q, status, page])
+  const load = useCallback(() => accounts.list({ role, q: debouncedQ, status, page }), [role, debouncedQ, status, page])
   const { data, error, reload } = useLoad(load)
   const readOnly = user?.accessLevel === 'read_only'
 
@@ -145,7 +148,10 @@ function CredentialReview({ request, account, readOnly, onDecided }) {
       {request.profession && <Field label="Profession">{`${account.profession || 'Not given'} → ${request.profession}`}</Field>}
       {request.affiliation && <Field label="Affiliation">{`${account.affiliation || 'Not given'} → ${request.affiliation}`}</Field>}
       <Field label="Reason">{request.reason}</Field>
-      <div><a className="staff-button" href={request.evidenceUrl} target="_blank" rel="noreferrer">Open supporting document</a></div>
+      {(() => {
+        const href = safeHref(request.evidenceUrl, { allowRelativeApi: true })
+        return href ? <div><a className="staff-button" href={href} target="_blank" rel="noopener noreferrer">Open supporting document</a></div> : null
+      })()}
       {!readOnly && <>
         <label className="staff-field">Note (needed to return)<textarea name="note" autoComplete="off" maxLength={500} value={note} onChange={event => setNote(event.target.value)} /></label>
         {error && <p role="alert" className="staff-danger-text">{error}</p>}

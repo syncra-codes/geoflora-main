@@ -89,3 +89,14 @@ test('draws the provinces north-up and reads a click back as the same point', ()
   assert.deepEqual(map.unproject(map.project([120.4321, 15.1234])).map(value => Number(value.toFixed(4))), [120.4321, 15.1234])
   assert.ok(map.height > 0)
 })
+
+test('encodes record and plant IDs in GIS requests', async () => {
+  const { gis, calls } = setup()
+  await gis.records({ plantId: 'p/1?a=2' })
+  await gis.record('r/1#x')
+  await gis.remove('r/1#x')
+
+  assert.equal(calls[0].url, '/api/portal/admin/records?plantId=p%2F1%3Fa%3D2&page=1&limit=100')
+  assert.equal(calls[1].url, '/api/portal/admin/records/r%2F1%23x')
+  assert.equal(calls[2].url, '/api/portal/admin/records/r%2F1%23x')
+})

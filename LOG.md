@@ -59,6 +59,16 @@
 
 ## 📋 Changelog Entries
 
+### 2026-12-31 PHT — Execute PLAN-FE-01 client security hardening, optimization & consistency
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Security / Performance
+* **Branch / Commit Ref:** `feat/web/fe-hardening-and-optimization`
+* **Summary:** Executed Tracks 1–3 of `PLAN-FE-01`: encoded URL path params across 8 API services, added `safeHref` for external links, fixed all `npm audit` findings in `client/` and `public-site/`, added cross-tab sign-out sync, added client upload pre-validation matching server limits (5 MB media / 10 MB import), added safe non-CSP security headers to `vercel.json`, added `React.lazy()` route code splitting, removed unused `@turf/turf` and `react-map-gl` plus unused/duplicate assets and dead files, added `AbortSignal` support and 250 ms search debounce across live search screens, fixed duplicate `details[0]` error text in `why()`, aligned `SharedTextsLive.jsx` pagination to 1-based, and parsed structured error envelopes in `public-site`.
+* **Files:** `vercel.json`, `client/package.json`, `client/package-lock.json`, `public-site/package.json`, `public-site/package-lock.json`, `client/src/App.jsx`, `client/src/utils/{safeHref.js,upload.js,useDebouncedValue.js,useLoad.js}`, `client/src/services/{api.js,auth.service.js,index.js,accounts.service.js,gis.service.js,notifications.service.js,plants.service.js,reviews.service.js,sources.service.js,triage.service.js,verification.service.js}`, updated live screens, deleted unused assets/`App.css`/`theme.js`/`PageHeader.jsx`/`ProtectedRoute.jsx`, `public-site/app/{public-api.ts,(explore)/plants/view/live-plant.tsx}`, new/updated tests in `client/tests/` and `public-site/tests/`, `CODEMAP.md`, `LOG.md`.
+* **Validation:** All `client` and `public-site` tests, ESLint (`--max-warnings=0`), `public-site` typecheck, `build:web`, `check:web -- --require-dist`, and `check:pr` run under Node 22.
+* **Scope:** Track 4 (strict CSP, fail-closed `apiMode`, retiring prototype screens) stays held until backend hosting. `names.service.js` and `NameListLive.jsx` also updated with `seg()` and `safeHref()` after merging PR #85.
+
 ### 2026-12-31 PHT — Add PLAN-FE-01 frontend hardening, optimization & consistency plan
 
 * **Author / Contributor:** Kyle Zoleta (PastelSalt)

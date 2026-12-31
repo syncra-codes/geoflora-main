@@ -1,6 +1,8 @@
 // Catalog entries, over the API, and the shape the editor works with.
 import { sourceOption } from './sources.service.js'
 
+import { seg } from './api.js'
+
 const PATH = '/portal/admin/plants'
 const CARE = ['planting', 'light', 'water', 'soil', 'maintenance', 'pests', 'harvest', 'leaves', 'fruit']
 const SECTIONS = ['basic', 'overview', 'care', 'uses', 'safety']
@@ -141,20 +143,20 @@ export function createPlants(api) {
       const { data, meta } = await api.request(`${PATH}?${params}`)
       return { rows: data.map(row), total: meta.total }
     },
-    get: async id => view(await api.request(`${PATH}/${id}`)),
+    get: async id => view(await api.request(`${PATH}/${seg(id)}`)),
     create: draft => send('', 'POST', toBody(draft)),
-    update: (id, draft) => send(`/${id}`, 'PATCH', toBody(draft)),
-    submit: (id, status) => api.request(`${PATH}/${id}/transitions`,
+    update: (id, draft) => send(`/${seg(id)}`, 'PATCH', toBody(draft)),
+    submit: (id, status) => api.request(`${PATH}/${seg(id)}/transitions`,
       { method: 'POST', body: { action: status === 'changes_requested' ? 'resubmit' : 'submit' } }),
     uploadImage(id, file, { imageCredit, imageLicense }) {
       const form = new FormData()
       form.append('image', file)
       form.append('imageCredit', imageCredit)
       form.append('imageLicense', imageLicense)
-      return send(`/${id}/image`, 'POST', form)
+      return send(`/${seg(id)}/image`, 'POST', form)
     },
-    removeImage: id => send(`/${id}/image`, 'DELETE'),
-    comment: (id, body) => api.request(`${PATH}/${id}/comments`, { method: 'POST', body: { body: body.trim() } }),
+    removeImage: id => send(`/${seg(id)}/image`, 'DELETE'),
+    comment: (id, body) => api.request(`${PATH}/${seg(id)}/comments`, { method: 'POST', body: { body: body.trim() } }),
     async duplicates({ english, scientific }) {
       const params = new URLSearchParams()
       if (english.trim()) params.set('english', english.trim())

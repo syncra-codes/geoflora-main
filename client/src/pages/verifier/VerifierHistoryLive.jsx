@@ -7,6 +7,7 @@ import { verification } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { when } from '../admin-workflow/reviewText.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
 
 const tones = { approved: 'success', rejected: 'danger', flagged: 'warning', changes_requested: 'warning' }
 
@@ -20,12 +21,13 @@ function save(blob, name) {
 
 export default function VerifierHistoryLive() {
   const [q, setQ] = useState('')
+  const debouncedQ = useDebouncedValue(q)
   const [decision, setDecision] = useState('')
   const [page, setPage] = useState(1)
   const [open, setOpen] = useState(null)
   const [busy, setBusy] = useState(false)
   const [exportError, setExportError] = useState('')
-  const load = useCallback(() => verification.history({ q, decision, page }), [q, decision, page])
+  const load = useCallback(() => verification.history({ q: debouncedQ, decision, page }), [debouncedQ, decision, page])
   const { data, error, reload } = useLoad(load)
 
   async function exportRows() {

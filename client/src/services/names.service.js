@@ -1,4 +1,6 @@
 // Applying Verifier name decisions to the catalog, for Admins, over the API.
+import { seg } from './api.js'
+
 const PATH = '/portal/admin/names'
 
 export function createNames(api) {
@@ -11,7 +13,7 @@ export function createNames(api) {
       const { data, meta } = await api.request(`${PATH}?${params}`)
       return { rows: data, total: meta.total }
     },
-    apply: (id, { plantId, listAsLocalName = false }) => api.request(`${PATH}/${id}/apply`, {
+    apply: (id, { plantId, listAsLocalName = false }) => api.request(`${PATH}/${seg(id)}/apply`, {
       method: 'POST',
       body: { plantId, listAsLocalName },
     }),

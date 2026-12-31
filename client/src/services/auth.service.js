@@ -3,7 +3,7 @@
 // Only says that there may be a session, so visitors without one never call refresh.
 const FLAG = 'geoflora:signed-in'
 
-export function createAuth({ api, storage, wait, setTimer, clearTimer }) {
+export function createAuth({ api, storage, wait, setTimer, clearTimer, onStorage }) {
   let state = { status: 'checking', user: null, ended: null }
   let timer = null
   let refreshing = null
@@ -58,6 +58,14 @@ export function createAuth({ api, storage, wait, setTimer, clearTimer }) {
       return false
     }
   })
+
+  if (onStorage) {
+    onStorage(event => {
+      if (event.key === FLAG && event.newValue === null && state.status === 'signed-in') {
+        end('signed-out', 'signed-out')
+      }
+    })
+  }
 
   const signIn = async (email, password) => begin(await post('login', { email, password }))
 

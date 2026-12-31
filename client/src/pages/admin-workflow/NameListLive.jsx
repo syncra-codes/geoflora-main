@@ -7,6 +7,7 @@ import { names, triage } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { when } from './reviewText.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { safeHref } from '../../utils/safeHref.js'
 
 const DECISION_LABELS = {
   different_species: 'Use a different species',
@@ -91,7 +92,10 @@ export default function NameListLive({ onChanged }) {
                   item.decision?.reviewerName, item.decision?.at && when(item.decision.at)].filter(Boolean).join(' · ')}
               </p>
               {item.decision?.reason && <p className="staff-caption">{item.decision.reason}</p>}
-              {item.decision?.link && <p className="staff-caption"><a href={item.decision.link} target="_blank" rel="noopener noreferrer">{item.decision.link}</a></p>}
+              {(() => {
+                const href = safeHref(item.decision?.link)
+                return href ? <p className="staff-caption"><a href={href} target="_blank" rel="noopener noreferrer">{href}</a></p> : null
+              })()}
               {item.applied && <p className="staff-caption">Applied to <strong>{item.applied.plantName}</strong> by {item.applied.byName} · {when(item.applied.at)}</p>}
             </div>
             <div className="staff-inline">

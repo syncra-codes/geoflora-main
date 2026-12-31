@@ -40,4 +40,8 @@ export const auth = createAuth({
   wait: delay => new Promise(resolve => window.setTimeout(resolve, delay)),
   setTimer: (run, delay) => window.setTimeout(run, delay),
   clearTimer: id => window.clearTimeout(id),
+  onStorage: handler => {
+    window.addEventListener('storage', handler)
+    return () => window.removeEventListener('storage', handler)
+  },
 })

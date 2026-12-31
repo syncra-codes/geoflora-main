@@ -9,6 +9,7 @@ import { names, reviews, triage } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { STATUS } from '../../services/plants.service.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
 import './workflow.css'
 import './ReviewQueue.css'
 
@@ -68,9 +69,13 @@ export default function ReviewQueueLive() {
 function EntryList({ view }) {
   const gis = view === 'gis'
   const [filters, setFilters] = useState(defaults)
+  const debouncedQ = useDebouncedValue(filters.q)
   const [page, setPage] = useState(1)
 
-  const load = useCallback(() => reviews.queue({ view, ...filters, page }), [view, filters, page])
+  const load = useCallback(
+    () => reviews.queue({ view, q: debouncedQ, stage: filters.stage, sort: filters.sort, page }),
+    [view, debouncedQ, filters.stage, filters.sort, page],
+  )
   const { data: current, error, reload } = useLoad(load)
   const rows = current?.rows ?? []
   const filtered = Boolean(filters.q.trim() || filters.stage)

@@ -1,4 +1,6 @@
 // The delivery log of account and review emails.
+import { seg } from './api.js'
+
 const PATH = '/portal/admin/notifications'
 
 export function createNotifications(api) {
@@ -24,6 +26,6 @@ export function createNotifications(api) {
         total: meta.total,
       }
     },
-    retry: id => api.request(`${PATH}/${id}/retry`, { method: 'POST' }),
+    retry: id => api.request(`${PATH}/${seg(id)}/retry`, { method: 'POST' }),
   }
 }

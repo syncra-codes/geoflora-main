@@ -8,6 +8,7 @@ import { verification } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { when } from '../admin-workflow/reviewText.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
 
 const queuePath = '/verification/queue'
 const review = row => `/verification/${row.type === 'record' ? 'record' : 'entry'}/${row.id}`
@@ -69,14 +70,18 @@ export function VerifierQueueLive() {
 
 function Queue({ view }) {
   const [filters, setFilters] = useState(defaults)
+  const debouncedQ = useDebouncedValue(filters.q)
   const [page, setPage] = useState(1)
   const load = useCallback(async () => {
     const [list, summary] = await Promise.all([
-      verification.queue({ view, ...filters, toxic: filters.toxic || undefined, page }),
+      verification.queue({
+        view, q: debouncedQ, sourceType: filters.sourceType, sort: filters.sort,
+        toxic: filters.toxic || undefined, page,
+      }),
       verification.dashboard(),
     ])
     return { ...list, pending: summary.pending }
-  }, [view, filters, page])
+  }, [view, debouncedQ, filters.sourceType, filters.sort, filters.toxic, page])
   const { data, error, reload } = useLoad(load)
   const rows = data?.rows ?? []
   const filtered = Boolean(filters.q.trim() || filters.toxic || filters.sourceType)

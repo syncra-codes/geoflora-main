@@ -9,6 +9,7 @@ import { plants } from '../services/index.js'
 import { errorText } from '../services/api.js'
 import { STATUS } from '../services/plants.service.js'
 import { useLoad } from '../utils/useLoad.js'
+import { useDebouncedValue } from '../utils/useDebouncedValue.js'
 import './catalog.css'
 
 const pageSize = 10
@@ -27,11 +28,12 @@ export default function CatalogLive() {
   const { user } = useAuth()
   const canAdd = user?.accessLevel !== 'read_only'
   const [filters, setFilters] = useState(defaults)
+  const debouncedSearch = useDebouncedValue(filters.search)
   const [page, setPage] = useState(1)
   const load = useCallback(() => plants.list({
-    q: filters.search, status: filters.status, toxic: filters.toxic, completeness: filters.completeness,
+    q: debouncedSearch, status: filters.status, toxic: filters.toxic, completeness: filters.completeness,
     hasSources: filters.evidence, sort: filters.sort, page,
-  }), [filters, page])
+  }), [debouncedSearch, filters.status, filters.toxic, filters.completeness, filters.evidence, filters.sort, page])
   const { data, error, reload } = useLoad(load)
   const filtered = Object.keys(defaults).some(key => key !== 'sort' && filters[key].trim())
   const empty = data?.total === 0 && !filtered

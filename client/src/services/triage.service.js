@@ -1,4 +1,6 @@
 // Crowd sightings waiting on the Admin: the list, the match to a plant and the triage decision.
+import { seg } from './api.js'
+
 const PATH = '/portal/admin/sightings'
 
 export const SIGHTING_STATUS = {
@@ -15,7 +17,7 @@ export const day = value => (value ? date.format(new Date(value)) : '—')
 
 export function createTriage(api) {
   const post = (path, body) => api.request(`${PATH}/${path}`, { method: 'POST', body })
-  const decide = (id, decision, fields) => post(`${id}/triage`, { decision, ...fields })
+  const decide = (id, decision, fields) => post(`${seg(id)}/triage`, { decision, ...fields })
 
   return {
     async list({ q = '', status, page }) {
@@ -38,7 +40,7 @@ export function createTriage(api) {
         total: meta.total,
       }
     },
-    get: id => api.request(`${PATH}/${id}`),
+    get: id => api.request(`${PATH}/${seg(id)}`),
     async plants() {
       const { data } = await api.request('/portal/admin/gis/plants?limit=100')
       return data.map(plant => {
@@ -46,10 +48,10 @@ export function createTriage(api) {
         return { id: plant.id, name: plant.scientificName ? `${name} (${plant.scientificName})` : name }
       })
     },
-    match: (id, matchedPlantId) => api.request(`${PATH}/${id}`, { method: 'PATCH', body: { matchedPlantId } }),
+    match: (id, matchedPlantId) => api.request(`${PATH}/${seg(id)}`, { method: 'PATCH', body: { matchedPlantId } }),
     send: (id, checks) => decide(id, 'approve', { checks }),
     returnWithNotes: (id, note) => decide(id, 'return', { note: note.trim() }),
     reject: (id, note) => decide(id, 'reject', { note: note.trim() }),
-    comment: (id, body) => post(`${id}/comments`, { body: body.trim() }),
+    comment: (id, body) => post(`${seg(id)}/comments`, { body: body.trim() }),
   }
 }

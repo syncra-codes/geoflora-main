@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { apiMode, media, plantName, type PlantDetail } from "../../../public-api";
+import { apiMode, media, plantName, safeHref, type PlantDetail } from "../../../public-api";
 import { usePublic } from "../../../use-public";
 import { MiniMap } from "../mini-map";
 
@@ -55,11 +55,14 @@ function Profile({ slug }: { slug: string }) {
       <h2>Where it is recorded</h2>
       <MiniMap plant={plant.slug} name={plantName(plant)} />
       <h2>Sources</h2>
-      <ul>{plant.sources.map((source) => <li key={source.title + source.year}>
-        <h3>{source.urlOrRef?.startsWith("http")
-          ? <a href={source.urlOrRef} target="_blank" rel="noopener noreferrer">{source.title}</a> : source.title}</h3>
-        <p>{[source.author, source.year, source.urlOrRef?.startsWith("http") ? "" : source.urlOrRef, join([...new Set(source.locators)])].filter(Boolean).join(" · ")}</p>
-      </li>)}</ul>
+      <ul>{plant.sources.map((source) => {
+        const href = safeHref(source.urlOrRef);
+        return <li key={source.title + source.year}>
+          <h3>{href
+            ? <a href={href} target="_blank" rel="noopener noreferrer">{source.title}</a> : source.title}</h3>
+          <p>{[source.author, source.year, href ? "" : source.urlOrRef, join([...new Set(source.locators)])].filter(Boolean).join(" · ")}</p>
+        </li>;
+      })}</ul>
     </section>
   </>;
 }

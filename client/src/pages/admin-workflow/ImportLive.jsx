@@ -7,9 +7,11 @@ import { ActionDialog, Badge, Breadcrumb, Notice, PageTitle, Panel } from './wor
 import { Loading } from '../verifier/verifierParts'
 import { useAuth } from '../../auth/useAuth.js'
 import { gis, imports } from '../../services/index.js'
-import { errorText } from '../../services/api.js'
+import { errorLines } from '../../services/api.js'
 import { placeName } from '../../services/gis.service.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
+import { IMPORT_MAX_BYTES, validateUpload } from '../../utils/upload.js'
 import './workflow.css'
 import './gisWorkspace.css'
 
@@ -29,7 +31,7 @@ const tabs = [
   ['error', 'Cannot import', row => row.flag === 'error'],
 ]
 const count = (total, word) => `${total} ${word}${total === 1 ? '' : 's'}`
-const why = error => [errorText(error), ...(error.details ?? []).map(detail => detail.message)].join(' ')
+const why = error => errorLines(error).join(' ')
 const rowName = row => row.plant?.tagalogName || row.plant?.englishName || row.plantName || 'No plant named'
 const rowPlace = row => [placeName(row) === 'No place name' ? '' : placeName(row), row.province?.name].filter(Boolean).join(' · ') || 'No place'
 const point = row => row.location && `${row.location.coordinates[1]}, ${row.location.coordinates[0]}`
@@ -235,6 +237,12 @@ export function ExcelImportLive() {
 
   async function upload(event) {
     event.preventDefault()
+    const invalid = validateUpload(file, {
+      maxBytes: IMPORT_MAX_BYTES,
+      extensions: ['.xlsx', '.csv'],
+      label: 'spreadsheet',
+    })
+    if (invalid) { setError(invalid); return }
     setBusy(true)
     setError('')
     try {
@@ -270,12 +278,13 @@ export function ExcelImportLive() {
 
 function Choose({ preset, onStaged }) {
   const [q, setQ] = useState('')
+  const debouncedQ = useDebouncedValue(q)
   const [page, setPage] = useState(1)
   const [picked, setPicked] = useState(() => new Set(preset ? [preset] : []))
   const [sources, setSources] = useState(sourceNames)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const load = useCallback(() => gis.plants({ q, page }), [q, page])
+  const load = useCallback(() => gis.plants({ q: debouncedQ, page }), [debouncedQ, page])
   const { data, error: loadError, reload } = useLoad(load)
 
   const flip = id => setPicked(before => {

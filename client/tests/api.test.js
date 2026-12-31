@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createApiClient } from '../src/services/api.js'
+import { ApiError, createApiClient, errorLines, seg } from '../src/services/api.js'
 
 const json = (status, body) =>
   new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -98,4 +98,38 @@ test('hands back a file as it is', async () => {
   const file = await api.request('/report', { as: 'blob' })
 
   assert.equal(await file.text(), 'a,b')
+})
+
+test('encodes path segments safely', () => {
+  assert.equal(seg('a/b?c#d'), 'a%2Fb%3Fc%23d')
+  assert.equal(seg(123), '123')
+})
+
+test('formats errorLines without duplicating details[0]', () => {
+  const single = new ApiError(400, 'VALIDATION_ERROR', 'Invalid input.', [{ field: 'email', message: 'must be valid' }])
+  assert.deepEqual(errorLines(single), ['Invalid input.', 'email: must be valid'])
+
+  const same = new ApiError(400, 'BAD', 'must be valid', [{ field: '', message: 'must be valid' }])
+  assert.deepEqual(errorLines(same), ['must be valid'])
+
+  const multi = new ApiError(400, 'VALIDATION_ERROR', 'Checks failed.', [
+    { field: '', message: 'First issue.' },
+    { field: '', message: 'Second issue.' },
+  ])
+  assert.deepEqual(errorLines(multi), ['Checks failed.', 'First issue.', 'Second issue.'])
+})
+
+test('forwards AbortSignal and rethrows AbortError unchanged', async () => {
+  const controller = new AbortController()
+  let receivedSignal
+  const abortError = Object.assign(new Error('Aborted'), { name: 'AbortError' })
+  const api = createApiClient({
+    fetch: async (_url, options) => {
+      receivedSignal = options.signal
+      throw abortError
+    },
+  })
+
+  await assert.rejects(api.request('/search', { signal: controller.signal }), error => error === abortError)
+  assert.equal(receivedSignal, controller.signal)
 })
