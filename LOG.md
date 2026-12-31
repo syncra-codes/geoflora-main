@@ -1,63 +1,20 @@
 # GeoFlora (Web & Backend) — Development & Repository Log
 
-### 2026-12-19 PHT — AD-6.1 Publish loading, empty, error and no-results states
-
-* **Author / Contributor:** Mark (cwossant) with Codex
-* **Category:** Feature
-* **Branch / Commit Ref:** `feat/web/publish-states`
-* **Summary:** Publish loading, empty, error and no-results states at `/admin/publish?preview=empty`.
-* **Files:** Under `client/src/pages/admin-workflow/`, Publishing.jsx, PublishState.jsx, publishState.css, useWorkflowPreview.js. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/publish-state-*.webp`.
-* **Figma:** Harry split 856:13113, 856:13286, 856:13475, 856:13664.
-* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Try /admin/publish with preview=loading, empty, error and no-results. Check Refresh, Try again, Clear filters, version history and disabled release controls.
-* **Scope:** Preview states never write a release or change eligibility. Existing local approval and publication checks remain in place.
-
-## 2026-12-13 — AD-2.2 local revision preview
-
-- Created `feat/web/oleander-revision` from `origin/dev`. User explicitly scoped implementation to the five green revision frames; unmarked Add Plant designs are excluded.
-- Added `/catalog/oleander/revise` using the existing editor, safety source picker, review note, readiness gating, resubmit confirmation and Awaiting Verifier result. Submission stores illustrative browser data only; backend integration remains pending.
-- Lint and production client build passed. Browser interaction and visual checks remain pending; Playwright and Chrome DevTools MCP tools are unavailable in this session. No commit, push or PR.
-- Figma parity audit corrected Safety's On/Off control to a dropdown, Whole plant to a checkbox, revision draft restoration, toxicity-dependent warning controls, linked-source readiness notice, and local submission timestamp. Lint, build, and diff checks pass. A read-only merge-tree audit shows shared-file overlap with AD-4 in `App.jsx` and `PlantEditor.jsx`; the eventual branch must be rebased after AD-4 merges into `dev`.
-
-### 2026-12-19 PHT — AD-5 review notifications and crowd sighting triage
-
-* **Author / Contributor:** Mark (cwossant) with Codex
-* **Category:** Feature
-* **Branch / Commit Ref:** `feat/web/review-notifications-triage`
-* **Summary:** review notifications and crowd sighting triage at `/admin/review/triage`.
-* **Files:** Under `client/src/pages/admin-workflow/`, AdminWorkflow.jsx, ReviewFollowup.jsx, followup.css. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/followup-*.webp`.
-* **Figma:** Harry split 856:13855, 856:14041, 856:14225, 1071:15170, 1071:15321, 1071:15332.
-* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Open /admin/review/notification?preview=failed and retry. Verify queued then sent. In triage, toggle checks, add a comment and use Return with notes to open rejection. Test short notes, cancellation and confirmation.
-* **Scope:** Local examples only. No emails, live contributor updates or publication. The map destination is unavailable in the staff preview. AD-5.3 supplies GIS review and AD-5.1 supplies the queue.
-
-> **Repository Scope:** React Web Curation & GIS Portal (`/client`) and Node.js/Express REST API (`/server`).  
-> **Project:** *GeoFlora: A Geospatial Information System and Mobile Catalog for Philippine Medicinal Flora with Computer Vision-Based Leaf Species Identification*  
-> **Conventions:** All timestamps are recorded in Philippine Standard Time (`UTC+8`). Entries are ordered chronologically from the newest update at the top (or reverse-chronologically as the team prefers).
-
-### 2026-12-19 PHT — AD-5.3 Oregano GIS review
-
-* **Author / Contributor:** Mark (cwossant) with Codex
-* **Category:** Feature
-* **Branch / Commit Ref:** `feat/web/gis-record-review`
-* **Summary:** Oregano GIS review at `/admin/review/gis`.
-* **Files:** Under `client/src/pages/admin-workflow/`, AdminWorkflow.jsx, GisReview.jsx, gisReview.css, gisDecision.js. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/gis-review-*.webp`.
-* **Figma:** Harry split 853:11816.
-* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Check the four criteria and send the sample to verification. In a fresh tab, try returning with an empty note, then supply a note. Reload to confirm that a saved decision cannot be repeated.
-* **Scope:** Uses session storage only. AD-5 supplies notification delivery previews and AD-5.1 displays the decision in GIS. No precise coordinates or live handoff.
-
----
-
-### 2026-12-19 PHT — AD-5.1 Catalog and GIS review queues
-
-* **Author / Contributor:** Mark (cwossant) with Codex
-* **Category:** Feature
-* **Branch / Commit Ref:** `feat/web/review-queue-states`
-* **Summary:** Catalog and GIS review queues at `/admin/review?view=gis`.
-* **Files:** Under `client/src/pages/admin-workflow/`, Review.jsx, ReviewQueue.css, gisDecision.js, useWorkflowPreview.js. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/queue-*.webp`.
-* **Figma:** Harry split 853:11609, 856:11629, 856:11802, 856:11991, 856:12180, 856:12371, 856:12544, 856:12733, 856:12922.
-* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Search for Antipolo in GIS, switch to Catalog and filter by stage. Test both views with preview=loading, empty, error and no-results. Try again and Clear filters restore the queue through an 800 ms loading state.
-* **Scope:** The Oregano link needs AD-5.3 for the record page. GIS decisions use tab-local sample data.
+> **Repository Scope:** React Web Curation & GIS Portal (`/client`) and Node.js/Express REST API (`/server`).
+> **Project:** *GeoFlora: A Geospatial Information System and Mobile Catalog for Philippine Medicinal Flora with Computer Vision-Based Leaf Species Identification*
+> **Conventions:** All timestamps are recorded in Philippine Standard Time (`UTC+8`). Entries are strictly ordered in **reverse-chronological order (newest at the top)** directly under `## 📋 Changelog Entries` — never above that heading and never appended at the bottom.
 
 ## 📋 Changelog Entries
+
+### 2026-12-31 PHT — Use live plant data on public pages and add planting & care guides
+
+* **Author / Contributor:** Kyle Zoleta (PastelSalt)
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/all/real-public-data-and-plant-care`
+* **Summary:** Added structured `careItems()` rendering for **"How to plant & care for it"** (`planting`, `light`, `water`, `soil`, `maintenance`, `pests`, `harvest`, `leaves`, `fruit`) on public plant profiles, wired `CatalogPreview` to live `/api/public/plants?limit=6` data when `apiMode` is active, updated public catalog scope copy from `40` to `10+`, added `featuredPlantsText()` so `MorePlants` loads featured plant names dynamically from the API with `"Plant A and Plant B"` fallback when no DB connection is available, replaced the leftover Vite favicon (`favicon.svg`/`icons.svg`) with the GeoFlora logo (`favicon.png`), removed the Vite dark-mode `#16171d` starter CSS and `"Loading…"` / `"Checking your sign-in…"` flash on refresh, imported `workflow.css` directly from `workflowUi.jsx` so lazy routes (`/catalog`, `/admin`, `/admin/sources`, `/admin/texts`) stay styled on direct refresh, computed `completeness` with `catalogReadiness()` in `sample-data.js` so seeded plants show `100%` instead of `0%`, added `docs/frontend/PLAN-FE-02.md` (full UI consistency, Admin Dashboard redesign, collapsible sidebar, button positioning, `Save draft` guard, `SourceDetails`/`Edit source` linked-plants checklist, crowdsource GIS table support, public `/plants`, `/map`, and `/plants/view` layout fixes, deferred Mapbox overlay note, and Figma sync reminder), and seeded all **10 official DOH-PITAHC medicinal plants** (`akapulko`, `ampalaya`, `bawang`, `bayabas`, `lagundi`, `niyog-niyogan`, `sambong`, `tsaang-gubat`, `ulasimang-bato`, `yerba-buena`) in `server/scripts/sample-data.js` with researched botanical profiles, full planting/care guides, and 13 `unverified` Luzon distribution records (10 published in `v1.0.0`, 3 pending/in review). Updated `docs/backend/sample-import.csv`, `docs/LOCAL-SAMPLE-DATA.md`, `server/tests/rules/sample-data.test.js`, lightened `.githooks/pre-push` to run only `scripts/ci-guardrails.mjs`, cleaned up `LOG.md` into strict reverse-chronological order (newest directly under `## 📋 Changelog Entries`), and updated `INSTRUCTIONS.md` to require post-merge local `dev` sync, top-of-log ordering, and pre-PR-only full local verification.
+* **Files:** `public-site/app/public-api.ts`, `public-site/app/(explore)/plants/view/live-plant.tsx`, `public-site/app/(explore)/plants/page.tsx`, `public-site/app/catalog-preview.tsx`, `public-site/app/more-plants.tsx`, `public-site/app/landing-content.ts`, `public-site/app/landing-features.tsx`, `public-site/app/information.ts`, `public-site/tests/public-api.test.mjs`, `client/index.html`, `client/public/favicon.png`, `client/src/index.css`, `client/src/App.jsx`, `client/src/auth/RequireAccess.jsx`, `client/src/pages/admin-workflow/workflowUi.jsx`, `client/tests/rules.test.js`, `server/scripts/sample-data.js`, `server/tests/rules/sample-data.test.js`, `docs/backend/sample-import.csv`, `docs/LOCAL-SAMPLE-DATA.md`, `docs/frontend/PLAN-FE-02.md`, `CODEMAP.md`, `.githooks/pre-push`, `INSTRUCTIONS.md`, `LOG.md`.
+* **Validation:** `npm run check:web:all`, `npm run lint --prefix server`, `server/tests/rules/sample-data.test.js`, and `npm run check:pr` run under Node 22.
+* **Scope:** Analyst manual audit & changes PR. All 10 DOH-PITAHC plants are published with `unverified` Luzon map records.
 
 ### 2026-12-31 PHT — Execute PLAN-BE-15 zero-skip verification, optimization gates & E2E smoke
 
@@ -602,6 +559,58 @@
 * **Files Changed:** `client/src/components/useSignOutDialog.jsx`, `client/src/components/AccountMenu.jsx`, `client/src/components/StaffAccess.jsx`, `client/src/components/StaffShell.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/components/staff.css`, `client/src/pages/sources/SourceDialog.jsx`, `CODEMAP.md`, `GUIDE.md`, `LOG.md`, `docs/staff-log/account-menu-and-source-no-results.md`.
 * **Validation:** `npm run lint`, `npm run build:client`, and desktop/mobile browser checks passed (details recorded in `docs/staff-log/account-menu-and-source-no-results.md`).
 
+### 2026-12-20 · Staff frontend validation
+
+See the [per-module change logs](docs/staff-log/) for contributors, changed files, browser checks and integration notes.
+
+### 2026-12-19 PHT — AD-6.1 Publish loading, empty, error and no-results states
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/publish-states`
+* **Summary:** Publish loading, empty, error and no-results states at `/admin/publish?preview=empty`.
+* **Files:** Under `client/src/pages/admin-workflow/`, Publishing.jsx, PublishState.jsx, publishState.css, useWorkflowPreview.js. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/publish-state-*.webp`.
+* **Figma:** Harry split 856:13113, 856:13286, 856:13475, 856:13664.
+* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Try /admin/publish with preview=loading, empty, error and no-results. Check Refresh, Try again, Clear filters, version history and disabled release controls.
+* **Scope:** Preview states never write a release or change eligibility. Existing local approval and publication checks remain in place.
+
+### 2026-12-19 PHT — AD-5 review notifications and crowd sighting triage
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/review-notifications-triage`
+* **Summary:** review notifications and crowd sighting triage at `/admin/review/triage`.
+* **Files:** Under `client/src/pages/admin-workflow/`, AdminWorkflow.jsx, ReviewFollowup.jsx, followup.css. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/followup-*.webp`.
+* **Figma:** Harry split 856:13855, 856:14041, 856:14225, 1071:15170, 1071:15321, 1071:15332.
+* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Open /admin/review/notification?preview=failed and retry. Verify queued then sent. In triage, toggle checks, add a comment and use Return with notes to open rejection. Test short notes, cancellation and confirmation.
+* **Scope:** Local examples only. No emails, live contributor updates or publication. The map destination is unavailable in the staff preview. AD-5.3 supplies GIS review and AD-5.1 supplies the queue.
+
+> **Repository Scope:** React Web Curation & GIS Portal (`/client`) and Node.js/Express REST API (`/server`).
+> **Project:** *GeoFlora: A Geospatial Information System and Mobile Catalog for Philippine Medicinal Flora with Computer Vision-Based Leaf Species Identification*
+> **Conventions:** All timestamps are recorded in Philippine Standard Time (`UTC+8`). Entries are ordered chronologically from the newest update at the top (or reverse-chronologically as the team prefers).
+
+### 2026-12-19 PHT — AD-5.3 Oregano GIS review
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/gis-record-review`
+* **Summary:** Oregano GIS review at `/admin/review/gis`.
+* **Files:** Under `client/src/pages/admin-workflow/`, AdminWorkflow.jsx, GisReview.jsx, gisReview.css, gisDecision.js. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/gis-review-*.webp`.
+* **Figma:** Harry split 853:11816.
+* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Check the four criteria and send the sample to verification. In a fresh tab, try returning with an empty note, then supply a note. Reload to confirm that a saved decision cannot be repeated.
+* **Scope:** Uses session storage only. AD-5 supplies notification delivery previews and AD-5.1 displays the decision in GIS. No precise coordinates or live handoff.
+
+### 2026-12-19 PHT — AD-5.1 Catalog and GIS review queues
+
+* **Author / Contributor:** Mark (cwossant) with Codex
+* **Category:** Feature
+* **Branch / Commit Ref:** `feat/web/review-queue-states`
+* **Summary:** Catalog and GIS review queues at `/admin/review?view=gis`.
+* **Files:** Under `client/src/pages/admin-workflow/`, Review.jsx, ReviewQueue.css, gisDecision.js, useWorkflowPreview.js. Updated README.md, client/README.md, GUIDE.md, CODEMAP.md and LOG.md. Added desktop and mobile evidence in `docs/screenshots/queue-*.webp`.
+* **Figma:** Harry split 853:11609, 856:11629, 856:11802, 856:11991, 856:12180, 856:12371, 856:12544, 856:12733, 856:12922.
+* **Validation:** `npm run lint`, `npm run lint --prefix public-site`, `npm run build:web` and `git diff --check` passed. Existing Vite chunk advisory. English desktop, tablet and phone checks passed in Chromium. Search for Antipolo in GIS, switch to Catalog and filter by stage. Test both views with preview=loading, empty, error and no-results. Try again and Clear filters restore the queue through an 800 ms loading state.
+* **Scope:** The Oregano link needs AD-5.3 for the record page. GIS decisions use tab-local sample data.
+
 ### 2026-12-17 PHT — AD-AUTH Admin authentication
 
 * **Author / Contributor:** Mark (cwossant) with Codex
@@ -694,6 +703,13 @@
 * **Summary:** Scoped desktop widths to column headers, computed the footer from visible rows, and disabled reset at defaults. Confirmed the Figma Open interaction on 451:6291 targets 24:108, the existing Oleander editor. Reconciled the staff guide and README with the combined public/staff build.
 * **Validation:** Staff lint, production build and diff whitespace checks passed. Vite retained the existing bundle-size warning. Chromium exercised the module states, desktop widths 1366, 1440, 1600 and 1920, tablet 768 and phone 390, and a simulated 75% desktop zoom. Screenshots are under `docs/screenshots/plant-data-*.webp`. Staff UI is English-only. Browser fixtures use illustrative local records.
 
+### `[2026-12-16 01:19 PHT]` — Audit PR requirements and add web validation check
+* **Category:** `Chore`
+* **Summary:** Audited PR #10 against `INSTRUCTIONS.md` and the required PR template. Added a pull-request workflow that installs both locked apps, lints both, and builds the combined website. Expanded Admin Review Queue and Verifier dashboard viewport checks to the repository's required desktop, tablet, and phone widths. The public design has no current Figma frame set; Harry confirmed Figma work comes later. No Jira ticket was supplied for this request. Both are recorded as not applicable to this integration review rather than treated as completed comparisons or a fabricated ticket.
+* **Files changed:** `.github/workflows/web-validation.yml`, `CODEMAP.md`, `README.md`, and `LOG.md`.
+* **Validation:** Playwright direct loads at 1440×900, 1920×1080, 1600×900, 1366×768, 768×900, and 390×844 for `/admin/review` and `/verification`; both had headings, visible actions, and zero horizontal overflow. At 1366×768, a 75% CSS zoom inspection showed the rail, text, controls, and actions without clipping or overflow. The existing implementation has no active localization layer, so three-language validation does not yet apply. CI status is pending this commit's GitHub run.
+* **Branch:** `feat/web/public-landing` from `dev`.
+
 ### 2026-12-15 — AD-2.1 Plant Data local review
 
 #### 2026-12-19 PHT — AD-2.1 Plant Data follow-up
@@ -711,6 +727,20 @@
 Updated Catalog.jsx, catalog.css and the repository guides for Harry’s list, filtered, no-results, empty and load-error frames. Uses illustrative data and the shared staff shell. Add Plant awaits AD-2.2. ESLint and client production build passed (bundle-size warning). Headless Firefox exercised search, clear and retry. All five states fit 1440 px and 390 px viewports without horizontal overflow. English preview only. User visual acceptance and PR review pending.
 
 Rechecked the five Figma prototype interaction sets. Adjusted the desktop table column proportions to match the design. Firefox verified each filter and reset, plus navigation to the existing Oleander editor. Add Plant and sign-out depend on separate flows; list, empty and error states use sample preview data. Three-language testing, backend integration, and complete visual acceptance remain open.
+
+### `[2026-12-15 23:30 PHT]` — Add the public website alongside the staff portal
+* **Category:** `Feat`
+* **Summary:** Imported the existing Next.js public landing codebase into `public-site/`, preserving its pages, content and assets. Added a static export and combined it with the existing Vite staff client so `/` opens the public site while `/admin` and `/verifier` remain staff entry points. Added Next route-data aliases for static client navigation and adjusted the landing metadata to describe the current preview accurately.
+* **Files changed:** `public-site/`, `scripts/assemble-web.mjs`, `scripts/preview-web.mjs`, `vercel.json`, `package.json`, `.gitignore`, `client/src/App.jsx`, `client/index.html`, `docs/screenshots/public-landing-desktop.png`, `docs/screenshots/public-landing-mobile.png`, `README.md`, `GUIDE.md`, `CODEMAP.md`, `client/README.md`, and `LOG.md`.
+* **Validation:** Locked installs completed. `rtk npm run build:web`, `rtk npm run lint --prefix public-site`, `rtk npm run lint`, and `git diff --check` passed. The Next export generated 15 static pages. Playwright checked the combined site at `/` (1440, 390, 360, 768 px), `/map` (360), `/plants` (390), `/plants/lagundi` (768), `/scan` (390), `/admin` (1440, 390), and `/verifier` (1440, 390), with direct loads, page headings, visible image status, and no horizontal overflow. Map-to-scan client navigation worked. Chrome DevTools checked `/`, `/map`, `/admin`, and `/verifier`; after fixing exported route-data aliases, Console had no errors or warnings and Network had no failed requests. Agent-browser checked the public home at 1440 and 390 px; the 390 px screenshot and interactive snapshots matched the existing design. The staff apps are still illustrative previews without authentication; final app download links, support destination, published catalog data, and institutional credits remain release inputs. Vercel deployment was not changed or tested.
+* **Branch:** `feat/web/public-landing` from `dev`.
+
+### 2026-12-13 — AD-2.2 local revision preview
+
+- Created `feat/web/oleander-revision` from `origin/dev`. User explicitly scoped implementation to the five green revision frames; unmarked Add Plant designs are excluded.
+- Added `/catalog/oleander/revise` using the existing editor, safety source picker, review note, readiness gating, resubmit confirmation and Awaiting Verifier result. Submission stores illustrative browser data only; backend integration remains pending.
+- Lint and production client build passed. Browser interaction and visual checks remain pending; Playwright and Chrome DevTools MCP tools are unavailable in this session. No commit, push or PR.
+- Figma parity audit corrected Safety's On/Off control to a dropdown, Whole plant to a checkbox, revision draft restoration, toxicity-dependent warning controls, linked-source readiness notice, and local submission timestamp. Lint, build, and diff checks pass. A read-only merge-tree audit shows shared-file overlap with AD-4 in `App.jsx` and `PlantEditor.jsx`; the eventual branch must be rebased after AD-4 merges into `dev`.
 
 ### 2026-12-13 PHT — Harry AD-4 Sources Library
 
@@ -734,6 +764,21 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
 * **Files Changed:** `client/src/pages/plant-editor/PlantEditor.jsx`, `LOG.md`.
 * **Validation:** Lint and client build passed. Playwright checked all section links and resumed scroll tracking at 1440 × 900 and 390 × 844; `git diff --check` passed. Sample data and Figma parity limitations remain as recorded in draft PR #6.
 * **Branch / Commit Ref:** `feat/web/staff-editor-scroll-controls`, draft PR #6.
+
+### `[2026-12-12 PHT]` — Bruce B1 Verifier frontend preview
+* **Category:** `Feat`
+* **Summary:** Inspected the React/Vite staff preview, repository rules, Admin UI primitives, backend route stubs, shared vault checklist, and approved Bruce Figma frames. Created `feat/web/b1-verifier-ui` from `dev` and implemented a separate Verifier workspace with Harry Light tokens and Figma navigation assets. Added dashboard, Catalog/GIS queues, entry/distribution reviews, source and reason dialogs, check gating, comments, decision outcomes, ten-second undo, and sample status variants. Corrected the narrow-screen rail height and undo navigation discovered during browser checks.
+* **Files changed:** `client/src/App.jsx`; new `client/src/pages/verifier/` and `client/src/assets/verifier/`; `CODEMAP.md`, `GUIDE.md`, `README.md`, and `client/README.md`.
+* **Validation:** Final `npm run lint --prefix client`, `npm run build --prefix client`, and `git diff --check` passed. Initial lint found an unused import and an impure render initializer; both were corrected. Browser checks covered desktop entry/distribution layouts, 390 px entry layout without horizontal overflow, mobile navigation, source preview, check gating, reason validation, flag outcome, successful undo back to the record, and the connection-error variant. All downloaded Verifier assets are non-empty.
+* **Limits:** B1 data, citations, and decisions are local preview fixtures. The server has no complete Verifier decision API, and this module does not update Harry's separate Admin preview state. The user's pre-existing untracked root `package-lock.json` was left intact.
+* **Branch:** `feat/web/b1-verifier-ui` (uncommitted).
+
+### `[2026-12-12 PHT]` — Align B1 verifier placements with Admin workspace
+* **Category:** `Style`
+* **Summary:** Compared Admin and Verifier staff layouts and aligned the B1 breadcrumb, page heading, rail account, segmented queue navigation, and queue filter placement with the Admin reference. Kept Verifier actions and local preview state intact.
+* **Files changed:** `client/src/pages/verifier/VerifierWorkflow.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/pages/verifier/verifier.css`, `CODEMAP.md`, `LOG.md`.
+* **Validation:** `npm run lint --prefix client`, `npm run build --prefix client`, and `git diff --check` passed. Visual viewport review remains pending.
+* **Branch:** `style/web/b1-admin-layout-reference` (uncommitted).
 
 ### `[2026-12-12 14:05 PHT]` — Improve Harry staff readability across screen sizes
 
@@ -968,20 +1013,20 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
   * `MODIFIED`: `/PROJECT-SPECS.md` — Rewrote full project specifications with corrected scope and descriptions.
 * **Branch / Commit Ref:** `main` (uncommitted)
 
-### `[2026-11-13 17:57 PHT]` — Set CSS framework in `README.md` to Material UI
-* **Author / Contributor:** *[Your Name / GitHub Handle]*
-* **Category:** `Docs`
-* **Summary:** Replaced the CSS framework placeholder in `README.md` Tech Stack with the selected framework: Material UI (MUI).
-* **Files Changed:**
-  * `MODIFIED`: `/README.md` — Styling & UI line now reads "Material UI (MUI)".
-* **Branch / Commit Ref:** `main` (uncommitted)
-
 ### `[2026-11-13 17:58 PHT]` — Populate `PROJECT-SPECS.md` with full project specifications
 * **Author / Contributor:** *[Your Name / GitHub Handle]*
 * **Category:** `Docs`
 * **Summary:** Wrote project specifications covering executive summary/scope, system architecture & user pipelines (mobile Flutter field pipeline and React/MERN web portal pipeline), technical stack & components table, security/privacy/data governance, data sourcing & repositories, and evaluation framework & research metrics.
 * **Files Changed:**
   * `ADDED`: `/PROJECT-SPECS.md` — Created project specifications document (file was previously empty).
+* **Branch / Commit Ref:** `main` (uncommitted)
+
+### `[2026-11-13 17:57 PHT]` — Set CSS framework in `README.md` to Material UI
+* **Author / Contributor:** *[Your Name / GitHub Handle]*
+* **Category:** `Docs`
+* **Summary:** Replaced the CSS framework placeholder in `README.md` Tech Stack with the selected framework: Material UI (MUI).
+* **Files Changed:**
+  * `MODIFIED`: `/README.md` — Styling & UI line now reads "Material UI (MUI)".
 * **Branch / Commit Ref:** `main` (uncommitted)
 
 ### `[2026-11-13 17:56 PHT]` — Remove citation markers from `README.md`
@@ -1019,39 +1064,6 @@ Rechecked the five Figma prototype interaction sets. Adjusted the desktop table 
 * **Branch / Commit Ref:** `main` (Initial documentation setup)
 
 ---
-
-### `[2026-12-12 PHT]` — Bruce B1 Verifier frontend preview
-* **Category:** `Feat`
-* **Summary:** Inspected the React/Vite staff preview, repository rules, Admin UI primitives, backend route stubs, shared vault checklist, and approved Bruce Figma frames. Created `feat/web/b1-verifier-ui` from `dev` and implemented a separate Verifier workspace with Harry Light tokens and Figma navigation assets. Added dashboard, Catalog/GIS queues, entry/distribution reviews, source and reason dialogs, check gating, comments, decision outcomes, ten-second undo, and sample status variants. Corrected the narrow-screen rail height and undo navigation discovered during browser checks.
-* **Files changed:** `client/src/App.jsx`; new `client/src/pages/verifier/` and `client/src/assets/verifier/`; `CODEMAP.md`, `GUIDE.md`, `README.md`, and `client/README.md`.
-* **Validation:** Final `npm run lint --prefix client`, `npm run build --prefix client`, and `git diff --check` passed. Initial lint found an unused import and an impure render initializer; both were corrected. Browser checks covered desktop entry/distribution layouts, 390 px entry layout without horizontal overflow, mobile navigation, source preview, check gating, reason validation, flag outcome, successful undo back to the record, and the connection-error variant. All downloaded Verifier assets are non-empty.
-* **Limits:** B1 data, citations, and decisions are local preview fixtures. The server has no complete Verifier decision API, and this module does not update Harry's separate Admin preview state. The user's pre-existing untracked root `package-lock.json` was left intact.
-* **Branch:** `feat/web/b1-verifier-ui` (uncommitted).
-
-### `[2026-12-12 PHT]` — Align B1 verifier placements with Admin workspace
-* **Category:** `Style`
-* **Summary:** Compared Admin and Verifier staff layouts and aligned the B1 breadcrumb, page heading, rail account, segmented queue navigation, and queue filter placement with the Admin reference. Kept Verifier actions and local preview state intact.
-* **Files changed:** `client/src/pages/verifier/VerifierWorkflow.jsx`, `client/src/pages/verifier/VerifierShell.jsx`, `client/src/pages/verifier/verifier.css`, `CODEMAP.md`, `LOG.md`.
-* **Validation:** `npm run lint --prefix client`, `npm run build --prefix client`, and `git diff --check` passed. Visual viewport review remains pending.
-* **Branch:** `style/web/b1-admin-layout-reference` (uncommitted).
-
-### `[2026-12-15 23:30 PHT]` — Add the public website alongside the staff portal
-* **Category:** `Feat`
-* **Summary:** Imported the existing Next.js public landing codebase into `public-site/`, preserving its pages, content and assets. Added a static export and combined it with the existing Vite staff client so `/` opens the public site while `/admin` and `/verifier` remain staff entry points. Added Next route-data aliases for static client navigation and adjusted the landing metadata to describe the current preview accurately.
-* **Files changed:** `public-site/`, `scripts/assemble-web.mjs`, `scripts/preview-web.mjs`, `vercel.json`, `package.json`, `.gitignore`, `client/src/App.jsx`, `client/index.html`, `docs/screenshots/public-landing-desktop.png`, `docs/screenshots/public-landing-mobile.png`, `README.md`, `GUIDE.md`, `CODEMAP.md`, `client/README.md`, and `LOG.md`.
-* **Validation:** Locked installs completed. `rtk npm run build:web`, `rtk npm run lint --prefix public-site`, `rtk npm run lint`, and `git diff --check` passed. The Next export generated 15 static pages. Playwright checked the combined site at `/` (1440, 390, 360, 768 px), `/map` (360), `/plants` (390), `/plants/lagundi` (768), `/scan` (390), `/admin` (1440, 390), and `/verifier` (1440, 390), with direct loads, page headings, visible image status, and no horizontal overflow. Map-to-scan client navigation worked. Chrome DevTools checked `/`, `/map`, `/admin`, and `/verifier`; after fixing exported route-data aliases, Console had no errors or warnings and Network had no failed requests. Agent-browser checked the public home at 1440 and 390 px; the 390 px screenshot and interactive snapshots matched the existing design. The staff apps are still illustrative previews without authentication; final app download links, support destination, published catalog data, and institutional credits remain release inputs. Vercel deployment was not changed or tested.
-* **Branch:** `feat/web/public-landing` from `dev`.
-
-### `[2026-12-16 01:19 PHT]` — Audit PR requirements and add web validation check
-* **Category:** `Chore`
-* **Summary:** Audited PR #10 against `INSTRUCTIONS.md` and the required PR template. Added a pull-request workflow that installs both locked apps, lints both, and builds the combined website. Expanded Admin Review Queue and Verifier dashboard viewport checks to the repository's required desktop, tablet, and phone widths. The public design has no current Figma frame set; Harry confirmed Figma work comes later. No Jira ticket was supplied for this request. Both are recorded as not applicable to this integration review rather than treated as completed comparisons or a fabricated ticket.
-* **Files changed:** `.github/workflows/web-validation.yml`, `CODEMAP.md`, `README.md`, and `LOG.md`.
-* **Validation:** Playwright direct loads at 1440×900, 1920×1080, 1600×900, 1366×768, 768×900, and 390×844 for `/admin/review` and `/verification`; both had headings, visible actions, and zero horizontal overflow. At 1366×768, a 75% CSS zoom inspection showed the rail, text, controls, and actions without clipping or overflow. The existing implementation has no active localization layer, so three-language validation does not yet apply. CI status is pending this commit's GitHub run.
-* **Branch:** `feat/web/public-landing` from `dev`.
-
-## 2026-12-20 · Staff frontend validation
-
-See the [per-module change logs](docs/staff-log/) for contributors, changed files, browser checks and integration notes.
 
 ## 📝 Entry Template (Copy & Paste for Future Updates)
 

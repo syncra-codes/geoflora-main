@@ -8,7 +8,7 @@ export default function RequireAccess({ children }) {
   const { pathname } = useLocation()
   const state = useAuth()
   if (!apiMode || isAccessPath(pathname)) return children
-  if (state.status === 'checking') return <p role="status">Checking your sign-in…</p>
+  if (state.status === 'checking') return null
 
   const to = redirectFor(pathname, state)
   return to ? <Navigate to={to} replace /> : children

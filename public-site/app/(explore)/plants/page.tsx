@@ -31,7 +31,7 @@ export default function PlantsPage() {
         </div>
       </Link>,
     }))} />
-    <p className="explore-note">See the <a href={philMedicUrl}>PhilMedic dataset</a> for the project’s 40-species scope. Featured images are illustrations.</p>
+    <p className="explore-note">See the <a href={philMedicUrl}>PhilMedic dataset</a> for the project’s {supportedPlantCount} species scope. Featured images are illustrations.</p>
     <Link className="text-link" href="/scan">Scan a leaf in the app <ArrowUpRight size={17} aria-hidden="true" /></Link>
   </ExploreFrame>;
 }

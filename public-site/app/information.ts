@@ -7,7 +7,7 @@ export const informationPages: Record<string, InformationPage> = {
     lead: "Preserving knowledge of Philippine medicinal plants, one documented profile at a time.",
     sections: [
       { title: "Made by Syncra", text: "GeoFlora is a capstone project by Syncra. The team is building a leaf identification app, a reviewed plant catalog, and a map of documented distribution in Luzon." },
-      { title: "Our purpose", text: "The project aims to document and preserve knowledge of 40 selected Philippine medicinal plant species through cited traditional-use reports, safety information, and province-level records." },
+      { title: "Our purpose", text: "The project aims to document and preserve knowledge of 10+ selected Philippine medicinal plant species through cited traditional-use reports, safety information, and province-level records." },
       { title: "Institution credit", text: "Placeholder · The institution’s name and approved credit will be added after confirmation.", pending: true },
     ],
   },
@@ -15,7 +15,7 @@ export const informationPages: Record<string, InformationPage> = {
     title: "Sources and credits.",
     lead: "Follow the sources behind the project and this website’s plant records.",
     sections: [
-      { title: "PhilMedic", text: "The PhilMedic dataset defines the project’s 40-species identification scope." },
+      { title: "PhilMedic", text: "The PhilMedic dataset defines the project’s 10+ species identification scope." },
       { title: "Distribution records", text: "The landing map credits GBIF occurrence datasets from Naturalis Biodiversity Center, iNaturalist Research-grade Observations, the WELT Herbarium at Museum of New Zealand Te Papa Tongarewa, and the University of Vermont Pringle Herbarium. Select a province on the landing map to open the dataset citation and observation years." },
       { title: "Geography and imagery", text: "Country and province boundaries come from Natural Earth. The botanical artwork on this landing page is generated imagery used for illustration." },
       { title: "Plant profile citations", text: "Placeholder · The full bibliography, plant-image approvals, and final profile citations are awaiting verification.", pending: true },

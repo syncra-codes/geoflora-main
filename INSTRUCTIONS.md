@@ -4,7 +4,7 @@ These instructions apply to all development work in this repository (both human 
 
 ## Documentation maintenance rules
 
-1. **Keep `LOG.md` current.** Record every action made in this codebase, including file creation, edits, configuration changes, dependency changes, validation commands, and relevant outcomes. Add entries in chronological order with the date, action, affected paths, and result.
+1. **Keep `LOG.md` current (newest at the top).** Record every action made in this codebase, including file creation, edits, configuration changes, dependency changes, validation commands, and relevant outcomes. Always keep entries in strict **reverse-chronological order (newest first)** by adding new entries **directly under `## 📋 Changelog Entries`** — never above that heading and never appended at the bottom. Include the date, action, affected paths, and result.
 2. **Keep `CODEMAP.md` current.** Update it whenever the repository structure, module responsibilities, routes, dependencies, or important data flows change. It is the maintained index for developers and agents, so describe the current codebase rather than planned work.
 3. **Keep `README.md` accurate.** Update project setup, scripts, architecture, and usage information when those details change. Do not retain template or placeholder claims that are not implemented.
 4. **Cross-reference documentation.** When a change affects the project overview or code structure, update all related documentation in the same change.
@@ -93,7 +93,7 @@ Every pull request must use [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_RE
 2. Wait for GitHub checks (lint and tests) to pass. If a check fails, inspect Details, fix the issue, commit, and push to the same branch.
 3. Read all review comments, reply to every comment with a fix or question, and push fixes as new commits on the same branch.
 4. If `dev` has moved ahead and your branch has conflicts, run `git pull origin dev`, resolve conflicts locally, re-test, and push.
-5. **After merging:** Once a module branch is merged into `dev`, switch to `dev`, pull the latest changes, and delete the merged module branch locally and remotely.
+5. **After merging (mandatory general rule for developers and AI agents):** Immediately after any PR is merged into `dev`, sync your local `dev` branch to GitHub (`git checkout dev && git pull --ff-only origin dev && git fetch --prune`) and delete the merged module branch locally and remotely. Always create new branches from an up-to-date `origin/dev` so merged docs and code (such as sample-data docs or plans) are never unexpectedly missing locally.
 
 ### Automated CI Guardrails (`.github/workflows/web-validation.yml`)
 
@@ -114,9 +114,9 @@ Every PR targeting `dev` (plus pushes to `dev` and manual `workflow_dispatch` ru
    - Builds the combined website (`npm run build:web`) and verifies core routes, `AccountMenu` links, `vercel.json` rewrites + security headers, unused `public-site` dependencies, and bundle-size budgets (`≤ 350 kB` JS chunk, `≤ 35 kB` CSS chunk) via `npm run check:web -- --require-dist`.
 5. **`e2e-smoke`:** runs Playwright (`tests/e2e/smoke.spec.mjs`) against `dist-web/` on desktop (`1440×900`) and mobile (`390×844`), asserting zero console/page/HTTP errors, zero broken visible images, zero horizontal overflow, and styled staff sign-in screens.
 
-Local Git hooks live in `.githooks/` (enabled automatically by `npm install` via `"prepare": "git config core.hooksPath .githooks || true"`). Even if bypassed locally with `--no-verify`, GitHub Actions re-runs every blocking check before merge.
+Local Git hooks live in `.githooks/` (enabled automatically by `npm install` via `"prepare": "git config core.hooksPath .githooks || true"`). They stay fast/instant for everyday commits and WIP pushes (`pre-commit`, `commit-msg`, and `pre-push` running only `scripts/ci-guardrails.mjs`) so low-spec devices are not slowed down. Even if bypassed locally with `--no-verify`, GitHub Actions re-runs every blocking check before merge.
 
-Before pushing, contributors and agents should run:
+Full local verification only needs to run **once right before opening or finalizing a PR** (not on every commit or WIP push):
 - `npm run check:web:all` (scripts syntax, client & public-site lint, tests + coverage floors, typecheck, `build:web`, `check:web -- --require-dist`)
 - `npm run check:pr`
 - `npm run check:backend` (when `server/` changes)

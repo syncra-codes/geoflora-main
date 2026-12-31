@@ -2,5 +2,3 @@
 set -e
 
 node scripts/ci-guardrails.mjs
-npm test --prefix client
-npm test --prefix public-site
