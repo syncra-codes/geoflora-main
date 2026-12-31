@@ -8,10 +8,24 @@ export class ApiError extends Error {
   }
 }
 
+// Safe URL path segment encoding for IDs from routes or user input.
+export const seg = value => encodeURIComponent(String(value))
+
 // The server's words, naming the field when it names one.
 export function errorText(error) {
   const first = error.details?.[0]
   return first?.message ? `${first.field}: ${first.message}` : error.message
+}
+
+// Summary plus each detail line, without repeating details[0] when it matches error.message.
+export function errorLines(error) {
+  const details = Array.isArray(error?.details) ? error.details : []
+  const lines = [error.message].filter(Boolean)
+  for (const detail of details) {
+    const text = detail?.field ? `${detail.field}: ${detail.message}` : detail?.message
+    if (text && !lines.includes(text)) lines.push(text)
+  }
+  return lines
 }
 
 const unreachable = status => new ApiError(status, 'UNAVAILABLE', 'The server cannot be reached.')
@@ -21,7 +35,7 @@ export function createApiClient({ base = '/api', fetch = (...args) => globalThis
   let refresh = null
 
   // Anonymous requests (sign-in, refresh) carry no access token.
-  async function send(path, { method = 'GET', body, anonymous = false, as } = {}) {
+  async function send(path, { method = 'GET', body, anonymous = false, as, signal } = {}) {
     const headers = {}
     const upload = body instanceof FormData
     if (body && !upload) headers['Content-Type'] = 'application/json'
@@ -30,9 +44,10 @@ export function createApiClient({ base = '/api', fetch = (...args) => globalThis
     let response
     try {
       response = await fetch(base + path, {
-        method, headers, credentials: 'include', body: body && (upload ? body : JSON.stringify(body)),
+        method, headers, credentials: 'include', signal, body: body && (upload ? body : JSON.stringify(body)),
       })
-    } catch {
+    } catch (error) {
+      if (error?.name === 'AbortError') throw error
       throw unreachable(0)
     }
     if (response.status === 204) return null

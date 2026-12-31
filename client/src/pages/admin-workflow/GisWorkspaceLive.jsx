@@ -10,6 +10,7 @@ import { gis, plants, sources } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { blankRecord, placeName, savable, toRecordDraft } from '../../services/gis.service.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
 import './workflow.css'
 import './gisWorkspace.css'
 
@@ -26,8 +27,9 @@ function LoadState({ error, reload, what }) {
 export function GisPlantsLive() {
   const { user } = useAuth()
   const [q, setQ] = useState('')
+  const debouncedQ = useDebouncedValue(q)
   const [page, setPage] = useState(1)
-  const load = useCallback(() => gis.plants({ q, page }), [q, page])
+  const load = useCallback(() => gis.plants({ q: debouncedQ, page }), [debouncedQ, page])
   const { data, error, reload } = useLoad(load)
 
   return (

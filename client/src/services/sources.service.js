@@ -1,4 +1,6 @@
 // The sources library, over the API.
+import { seg } from './api.js'
+
 const PATH = '/portal/admin/sources'
 const STATUS = { unchecked: 'Unchecked', checked: 'Checked', problem_found: 'Problem found' }
 
@@ -50,9 +52,9 @@ export function createSources(api) {
       return { rows: data.map(sourceOption), total: meta.total }
     },
     create: source => send('', 'POST', fields(source)),
-    update: (id, source) => send(`/${id}`, 'PATCH', fields(source)),
-    report: (id, note) => send(`/${id}/report-problem`, 'POST', { note }),
-    usage: id => api.request(`${PATH}/${id}/usage`),
-    remove: id => send(`/${id}`, 'DELETE'),
+    update: (id, source) => send(`/${seg(id)}`, 'PATCH', fields(source)),
+    report: (id, note) => send(`/${seg(id)}/report-problem`, 'POST', { note }),
+    usage: id => api.request(`${PATH}/${seg(id)}/usage`),
+    remove: id => send(`/${seg(id)}`, 'DELETE'),
   }
 }

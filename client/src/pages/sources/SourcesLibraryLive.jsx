@@ -7,6 +7,7 @@ import { ActionDialog, Badge, Breadcrumb, Notice, PageTitle, Panel } from '../ad
 import { sources } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
 import SourceDialog from './SourceDialog'
 import { sourceTypes } from './library'
 import './library.css'
@@ -72,6 +73,7 @@ function SourceDetails({ record, onClose, onEdit, onReport, onDeleted }) {
 
 export default function SourcesLibraryLive() {
   const [query, setQuery] = useState('')
+  const debouncedQuery = useDebouncedValue(query)
   const [type, setType] = useState('')
   const [sort, setSort] = useState('Recently added')
   const [page, setPage] = useState(1)
@@ -81,7 +83,7 @@ export default function SourcesLibraryLive() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const load = useCallback(
-    () => sources.list({ q: query, type, sort: sorts[sort], page }), [query, type, sort, page])
+    () => sources.list({ q: debouncedQuery, type, sort: sorts[sort], page }), [debouncedQuery, type, sort, page])
   const { data, error: loadError, reload } = useLoad(load)
   const filtered = Boolean(query.trim() || type)
   const empty = data?.total === 0 && !filtered

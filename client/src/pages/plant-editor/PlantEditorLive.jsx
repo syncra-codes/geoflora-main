@@ -16,6 +16,7 @@ import { plants, warnings } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { blankDraft, decisionLabel, readiness, STATUS } from '../../services/plants.service.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { MEDIA_MAX_BYTES, validateUpload } from '../../utils/upload.js'
 import arrow from '../../assets/staff/editor-icon-chevron-right.svg'
 import info from '../../assets/staff/editor-icon-info.svg'
 
@@ -185,7 +186,13 @@ function EditorForm({ initial }) {
 
   async function chooseImage(file) {
     if (!file || readOnly || busy || isNew) return
-    if (!imageTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+    const invalid = validateUpload(file, {
+      maxBytes: MEDIA_MAX_BYTES,
+      types: imageTypes,
+      extensions: ['.jpg', '.jpeg', '.png', '.webp'],
+      label: 'picture',
+    })
+    if (invalid) {
       setImageError('Choose a JPG, PNG or WebP picture up to 5 MB.')
       return
     }

@@ -6,7 +6,7 @@ import { ActionDialog, Badge, Breadcrumb, Notice, PageTitle, Panel, PublishNavig
 import { Loading } from '../verifier/verifierParts'
 import { useAuth } from '../../auth/useAuth.js'
 import { releases } from '../../services/index.js'
-import { errorText } from '../../services/api.js'
+import { errorLines, errorText } from '../../services/api.js'
 import { when } from './reviewText.js'
 import { useLoad } from '../../utils/useLoad.js'
 import './workflow.css'
@@ -20,7 +20,7 @@ const count = (total, word) => `${total} ${word}${total === 1 ? '' : 's'}`
 const holds = counts => [count(counts.plants, 'plant'), count(counts.records, 'map record'), count(counts.sources, 'source'),
   count(counts.warnings, 'shared text')].join(' · ')
 // The server explains what stands in the way, one line per item.
-const why = error => [errorText(error), ...(error.details ?? []).map(detail => detail.message)]
+const why = error => errorLines(error)
 
 function Heading({ title, description }) {
   return (

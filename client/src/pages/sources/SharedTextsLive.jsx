@@ -21,7 +21,7 @@ export default function SharedTextsLive() {
   const [query, setQuery] = useState('')
   const [type, setType] = useState('')
   const [sort, setSort] = useState('')
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useState(1)
   const [saved, setSaved] = useState(false)
   const rows = (data ?? []).filter(row => (!type || row.type === type) &&
     row.name.toLowerCase().includes(query.trim().toLowerCase()))
@@ -32,7 +32,7 @@ export default function SharedTextsLive() {
     setQuery('')
     setType('')
     setSort('')
-    setPage(0)
+    setPage(1)
   }
   async function add(fields) {
     try {
@@ -65,26 +65,26 @@ export default function SharedTextsLive() {
       {error && <button className="staff-button" onClick={reload}>Try again</button>}
     </section> : <Panel title="Search and filter">
       <div className="workflow-filters">
-        <label className="staff-field">Search<input type="search" placeholder="Template name" value={query} onChange={e => { setQuery(e.target.value); setPage(0) }} /></label>
-        <label className="staff-field">Template type<select value={type} onChange={e => { setType(e.target.value); setPage(0) }}>
+        <label className="staff-field">Search<input type="search" placeholder="Template name" value={query} onChange={e => { setQuery(e.target.value); setPage(1) }} /></label>
+        <label className="staff-field">Template type<select value={type} onChange={e => { setType(e.target.value); setPage(1) }}>
           <option value="">All types</option><option>Toxicity</option><option>Preparation</option><option>General</option>
         </select></label>
-        <label className="staff-field">Sort by<select value={sort} onChange={e => { setSort(e.target.value); setPage(0) }}>
+        <label className="staff-field">Sort by<select value={sort} onChange={e => { setSort(e.target.value); setPage(1) }}>
           <option value="">Recently added</option><option>Template name A–Z</option>
         </select></label>
         <button className="staff-button staff-subtle" disabled={!query && !type && !sort} onClick={clear}>Clear filters</button>
       </div>
       {rows.length ? <div className="library-table"><table className="workflow-table template-list" aria-label="Shared app texts">
         <thead><tr>{['Template name', 'Type', 'Action'].map(title => <th key={title} scope="col">{title}</th>)}</tr></thead>
-        <tbody>{rows.slice(page * pageSize, (page + 1) * pageSize).map(row => <tr key={row.id}>
+        <tbody>{rows.slice((page - 1) * pageSize, page * pageSize).map(row => <tr key={row.id}>
           <th scope="row">{row.name}<em className="staff-scientific">{row.detail}</em></th>
           <td data-label="Type">{row.type}</td>
           <td data-label="Action"><button className="staff-button" aria-label={'Open ' + row.name} onClick={() => setSelected(row)}>Open</button></td>
         </tr>)}</tbody>
       </table></div> : <p role="status">No matching templates</p>}
       <footer className="library-footer"><small>Showing {rows.length} {rows.length === 1 ? 'template' : 'templates'}</small>
-        <div className="staff-inline"><button className="staff-button" disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>
-          {page + 1}<button className="staff-button" disabled={(page + 1) * pageSize >= rows.length} onClick={() => setPage(page + 1)}>Next</button></div>
+        <div className="staff-inline"><button className="staff-button" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+          {page}<button className="staff-button" disabled={page * pageSize >= rows.length} onClick={() => setPage(page + 1)}>Next</button></div>
       </footer>
     </Panel>}
     {adding && <TemplateForm close={() => setAdding(false)} submit={add} />}

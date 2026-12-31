@@ -12,6 +12,7 @@ import { errorText } from '../../services/api.js'
 import { day, SIGHTING_STATUS } from '../../services/triage.service.js'
 import { sightingTone } from '../admin-workflow/reviewText.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
 
 const base = '/verification/sightings'
 
@@ -24,8 +25,9 @@ function Tabs({ view }) {
 
 export function VerifierSightingsLive() {
   const [q, setQ] = useState('')
+  const debouncedQ = useDebouncedValue(q)
   const [page, setPage] = useState(1)
-  const load = useCallback(() => verification.sightings({ q, page }), [q, page])
+  const load = useCallback(() => verification.sightings({ q: debouncedQ, page }), [debouncedQ, page])
   const { data, error, reload } = useLoad(load)
   const rows = data?.rows ?? []
 

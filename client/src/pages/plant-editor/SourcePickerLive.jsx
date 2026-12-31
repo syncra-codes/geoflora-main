@@ -11,6 +11,7 @@ import { sources } from '../../services/index.js'
 import { errorText } from '../../services/api.js'
 import { sourceOption } from '../../services/sources.service.js'
 import { useLoad } from '../../utils/useLoad.js'
+import { useDebouncedValue } from '../../utils/useDebouncedValue.js'
 import '../sources/texts.css'
 
 // existing: { sourceId: locator } already linked to the section. known: the sources behind them.
@@ -18,6 +19,7 @@ export default function SourcePickerLive({ section, existing, known, onClose, on
   const searchInput = useRef(null)
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [query, setQuery] = useState('')
+  const debouncedQuery = useDebouncedValue(query)
   const [type, setType] = useState('')
   const [selected, setSelected] = useState(() => Object.keys(existing))
   // Kept as they are picked, since a later search may not list them.
@@ -27,7 +29,7 @@ export default function SourcePickerLive({ section, existing, known, onClose, on
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
-  const load = useCallback(() => sources.options({ q: query, type }), [query, type])
+  const load = useCallback(() => sources.options({ q: debouncedQuery, type }), [debouncedQuery, type])
   const { data, error: loadError, reload } = useLoad(load)
   const rows = data?.rows ?? []
 

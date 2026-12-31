@@ -41,3 +41,16 @@ test('decides a credential request and reads the activity log and dashboard', as
   assert.equal(calls[2].url, '/api/portal/admin/audit-logs?dateFrom=2026-12-01&targetType=user&page=2&limit=20')
   assert.equal(calls[3].url, '/api/portal/admin/dashboard')
 })
+
+test('encodes account and credential request IDs in paths', async () => {
+  const { accounts, calls } = setup()
+  await accounts.get('id/1?x=2')
+  await accounts.change('id/1?x=2', { status: 'active' })
+  await accounts.resetPassword('id/1?x=2')
+  await accounts.decide('req/1#a', 'approve')
+
+  assert.equal(calls[0].url, '/api/portal/admin/accounts/id%2F1%3Fx%3D2')
+  assert.equal(calls[1].url, '/api/portal/admin/accounts/id%2F1%3Fx%3D2')
+  assert.equal(calls[2].url, '/api/portal/admin/accounts/id%2F1%3Fx%3D2/reset-password')
+  assert.equal(calls[3].url, '/api/portal/admin/credential-requests/req%2F1%23a/decide')
+})

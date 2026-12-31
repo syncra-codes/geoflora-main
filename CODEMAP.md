@@ -33,9 +33,8 @@ geoflora-web-backend/
 │   │   ├── assets/verifier/ # Bruce B1 Figma navigation assets
 │   │   ├── auth/           # Route guard and sign-in hooks
 │   │   ├── services/       # API client, sign-in store, role rules
-│   │   ├── utils/          # Helper utilities
-│   │   ├── App.jsx         # Application shell with routing
-│   │   ├── theme.js        # Material UI theme configuration
+│   │   ├── utils/          # Helper utilities (geo, useLoad, useDebouncedValue, safeHref, upload)
+│   │   ├── App.jsx         # Application shell with lazy-loaded routing
 │   │   ├── index.css       # Global styles
 │   │   └── main.jsx        # React entry point
 │   ├── tests/              # Node test runner: API client, sign-in, role rules
@@ -95,9 +94,7 @@ App.jsx and StaffShell.jsx route Admin navigation to pages/Dashboard.jsx and das
 - **components/useSignOutDialog.jsx** — Shared sign-out confirmation dialog state, reused by `StaffSignOut` and `AccountMenu`.
 - **components/AccountMenu.jsx** — AD/VR Account menu: chevron-triggered popover anchored above the rail identity, with name/role, a divider, optional **My account** / **My profile** navigation link, and a Sign out item that opens the shared sign-out confirmation. Dismisses on outside click or Escape. Used by `StaffShell.jsx` and `pages/verifier/VerifierShell.jsx`.
 - **components/StaffShell.jsx**, **components/staff.css** — Staff navigation, Light palette, sticky rail and bottom account area, distinct sticky editor breadcrumb and bounded side columns, independent disclosure styling, custom side scroll progress rail, outlined segments, and shared notice colors and geometry
-- **components/PageHeader.jsx** — Page title/subtitle component
 - **client/src/pages/plant-editor/PlantEditor.jsx, oleander.js, editorStates.css and components/staff.css** — Preview loading, retry, published draft editing, read-only access and saving on the existing Oleander editor.
-- **components/ProtectedRoute.jsx** — Route guard placeholder
 - **pages/Dashboard.jsx**, **pages/dashboard.css** — Admin summary cards, attention items, publication shortcuts and query-driven loading, empty, retry and no-results states at `/admin`.
 - **pages/VerificationQueue.jsx** — Unrouted submission review scaffold
 - **pages/Catalog.jsx**, **pages/catalog.css** — AD-2.1 sample Plant Data list, filters, empty and retry states at `/catalog`. Oleander opens the existing editor.
